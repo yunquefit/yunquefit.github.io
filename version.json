@@ -1,10 +1,10 @@
 {
- "web": 202612041,
+ "web": 202612042,
  "apk": {
   "code": 8,
   "name": "1.7",
   "url": "https://yunquefit.github.io/yunque.apk",
   "notas": "Más seguridad y protección de la app."
  },
- "sha": "4ac6398d8fccf16dc5d70418f4b7d65cadee8eae1f0f93983237d0074ca81157"
+ "sha": "122cbd03c7ca1d553022a45bfb867af73132821aac7ce5109470c0121f945024"
 }
