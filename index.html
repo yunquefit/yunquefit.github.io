@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Descargar YUNQUE</title>
+<meta name="description" content="Descarga YUNQUE: gym, CrossFit, calistenia, kine y nutrición. Android e iPhone.">
+<meta name="theme-color" content="#0c0d10">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0d10;--card:#171a20;--card2:#20242c;--line:#2b2f38;--ink:#f4f6fa;--mut:#9aa3b3;--acc:#ff4f2e;--warm:#ffb020;--ok:#10b981}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px max(5vw,16px,env(safe-area-inset-left)) 48px}
+.hero{display:flex;align-items:center;gap:18px;padding:28px 0 18px}
+.hero img{width:88px;height:88px;border-radius:22px;box-shadow:0 10px 40px rgba(255,79,46,.35)}
+h1{font:800 clamp(44px,9vw,72px)/.95 'Big Shoulders Display',Oswald,sans-serif;margin:0;letter-spacing:.01em}
+.tag{color:var(--mut);margin:6px 0 0}
+.pts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 26px;padding:0;list-style:none}
+.pts li{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13.5px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.card h2{margin:0;font:800 30px 'Big Shoulders Display',sans-serif;display:flex;align-items:center;gap:10px}
+.card h2 svg{width:26px;height:26px}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:800;font-size:17px;padding:15px 18px;border-radius:14px;background:var(--acc);color:#fff}
+.btn.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.meta{color:var(--mut);font-size:13.5px;margin:0}
+ol{margin:0;padding-left:20px}ol li{margin:6px 0;font-size:14.5px}
+b.k{color:var(--warm)}
+.note{margin-top:24px;background:color-mix(in srgb,var(--ok) 10%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 35%,var(--line));border-radius:14px;padding:14px 16px;font-size:14.5px}
+footer{margin-top:28px;color:var(--mut);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}
+footer a{color:var(--mut)}
+.hl{outline:2px solid var(--warm)}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="hero"><img src="logo.svg" alt=""><div><h1>YUNQUE</h1><p class="tag">Tu entrenamiento, tu kine y tu nutrición en un solo lugar.</p></div></header>
+ <ul class="pts"><li>Gym, CrossFit y calistenia</li><li>453 ejercicios con técnica</li><li>Kine por fases</li><li>Nutrición y escáner</li><li>QR de máquinas</li><li>30 días gratis</li></ul>
+ <div class="grid">
+  <section class="card" id="and"><h2><svg viewBox="0 0 24 24" fill="#3ddc84" aria-hidden="true"><path d="M6 9h12v8a1 1 0 0 1-1 1h-1v3h-2v-3h-4v3H8v-3H7a1 1 0 0 1-1-1zm-3 0h2v6H3zm16 0h2v6h-2zM7.5 3.5l1.2 1.7A6.6 6.6 0 0 1 12 4.5c1.2 0 2.3.3 3.3.7l1.2-1.7.8.5-1.2 1.7A5.4 5.4 0 0 1 18 8H6a5.4 5.4 0 0 1 1.9-2.3L6.7 4zM9.5 6.5a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4zm5 0a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4z"/></svg>Android</h2>
+   <a class="btn" href="yunque.apk" download onclick="contar('yunque-descargar·apk',1)">Descargar la app (APK)</a>
+   <p class="meta" id="ver">Versión 1.3 · menos de 1 MB</p>
+   <ol><li>Toca <b class="k">Descargar</b> y abre el archivo.</li><li>Si el teléfono lo pide, permite <b class="k">instalar apps de esta fuente</b>.</li><li>Toca <b class="k">Instalar</b>. Desde ahora se actualiza sola al abrirla.</li></ol>
+  </section>
+  <section class="card" id="ios"><h2><svg viewBox="0 0 24 24" fill="#f4f6fa" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.8-3-.8C7 7.3 5.5 8.2 4.7 9.6c-1.7 2.9-.4 7.2 1.2 9.6.8 1.2 1.7 2.4 2.9 2.4 1.2-.1 1.6-.8 3-.8s1.8.8 3 .7c1.3 0 2.1-1.2 2.8-2.3a10 10 0 0 0 1.3-2.6c-.1 0-2.5-1-2.5-4zM14.2 5.5c.6-.8 1.1-1.8 1-2.9-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.7-1.3z"/></svg>iPhone</h2>
+   <a class="btn alt" href="app/" onclick="contar('yunque-descargar·ios',1)">Abrir YUNQUE en Safari</a>
+   <p class="meta">En iPhone se instala desde Safari, sin App Store.</p>
+   <ol><li>Abre este link en <b class="k">Safari</b>.</li><li>Toca el botón <b class="k">Compartir</b> (cuadrado con flecha hacia arriba).</li><li>Elige <b class="k">Agregar a inicio</b> y luego <b class="k">Agregar</b>. Queda con su ícono, como una app más, y también se actualiza sola.</li></ol>
+  </section>
+ </div>
+ <p class="note">Tus datos quedan guardados en tu teléfono. Lee la <a href="politica.html" style="color:inherit">política de privacidad</a>.</p>
+ <footer><span>YUNQUE · Chile</span><a href="app/">Usar en el navegador</a><a href="politica.html">Privacidad</a></footer>
+</div>
+<script>
+try{var ua=navigator.userAgent;var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);var and=/Android/.test(ua);
+var el=document.getElementById(ios?'ios':and?'and':'');if(el){el.classList.add('hl');el.parentNode.insertBefore(el,el.parentNode.firstChild)}}catch(e){}
+fetch('version.json',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.apk&&j.apk.name)document.getElementById('ver').textContent='Versión '+String(j.apk.name).replace(/[<>]/g,'')+' · menos de 1 MB'}).catch(function(){});
+/* Contador para el panel (mismo servidor que Mimo): 1 visita por teléfono al día; cada descarga se cuenta */
+var API_V='https://script.google.com/macros/s/AKfycbzVAXe-wM8xVHy9DOyh-EbtR9cfySFpLNvnYqR4-ZqMQR1GYJzkrj-Sovw02bKuq2AH/exec';
+function origen(){try{var q=new URLSearchParams(location.search),f=(q.get('f')||q.get('utm_source')||'').toLowerCase();if(f)return f.slice(0,20);var u=navigator.userAgent;
+ if(/musical_ly|Bytedance|TikTok/i.test(u))return 'tiktok';if(/Instagram/i.test(u))return 'instagram';if(/FBAN|FBAV/i.test(u))return 'facebook';
+ var r=document.referrer;if(!r)return 'directo';var h=new URL(r).hostname.replace(/^www\.|^m\./,'');if(h===location.hostname)return 'directo';
+ var ks=['tiktok','instagram','facebook','whatsapp','google','youtube'];for(var i=0;i<ks.length;i++)if(h.indexOf(ks[i])>=0)return ks[i];return h.slice(0,20)}catch(e){return 'directo'}}
+function contar(p,siempre){try{var dia=new Date().toISOString().slice(0,10),k='yv_'+p;if(!siempre&&localStorage.getItem(k)===dia)return;localStorage.setItem(k,dia);
+ fetch(API_V+'?accion=visita&p='+encodeURIComponent(p)+'&f='+encodeURIComponent(origen())+'&t='+Date.now(),{mode:'no-cors',keepalive:true}).catch(function(){})}catch(e){}}
+contar('yunque-descargar');
+</script>
+</body>
+</html>
