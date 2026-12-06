@@ -12446,7 +12446,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
  * - El código del gimnasio sale de ?gym=CODIGO en el enlace (o del QR de la entrada) y queda guardado en el teléfono.
  * - Guarda la última marca para que funcione sin internet (por ejemplo, dentro de la mina).
  * - Si algo falla, la app sigue con la marca YUNQUE de siempre.
- * Uso en la app: <script src="marca/marca.js"><\/script> y luego YunqueMarca.cargar().then(m => ...)
+ * Uso en la app: <script src="marca/marca.js"><\/script> y luego YunqueMarca.cargar({ servidor: URL_DEL_SERVIDOR }).then(m => ...)
+ * Con «servidor», primero pide la marca que el gimnasio editó en el panel (acción «marca»); si falla, usa el archivo.
  */
 (function (raiz) {
   'use strict';
@@ -12476,6 +12477,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
     if (!m.colores.acento) errores.push('colores.acento: obligatorio');
     if (m.colores.fondo && m.colores.texto && contraste(m.colores.fondo, m.colores.texto) < 4.5) errores.push('colores: el texto no se lee sobre el fondo (contraste menor a 4,5)');
+    if (m.colores.tarjeta && m.colores.texto && contraste(m.colores.tarjeta, m.colores.texto) < 4.5) errores.push('colores: el texto no se lee sobre las tarjetas (contraste menor a 4,5)');
     const w = String(cfg.whatsapp || '').replace(/[^\d]/g, '');
     m.whatsapp = w.length >= 8 && w.length <= 15 ? w : '';
     if (cfg.whatsapp && !m.whatsapp) errores.push('whatsapp: número con código de país, ej. +56 9 1234 5678');
@@ -12526,7 +12528,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     doc.querySelectorAll('[data-marca="nombre"]').forEach(e => { e.textContent = m.nombre; });
     doc.querySelectorAll('[data-marca="nombreCorto"]').forEach(e => { e.textContent = m.nombreCorto; });
     doc.querySelectorAll('[data-marca="eslogan"]').forEach(e => { e.textContent = m.eslogan; });
-    doc.querySelectorAll('[data-marca="logo"]').forEach(e => { if (m.logo) { e.src = ruta + m.logo; e.alt = m.nombre; } });
+    doc.querySelectorAll('[data-marca="logo"]').forEach(e => { const src = m.logoData || (m.logo ? ruta + m.logo : ''); if (src) { e.src = src; e.alt = m.nombre; e.hidden = false; } });
     doc.querySelectorAll('[data-marca="whatsapp"]').forEach(e => { if (m.whatsapp) { e.href = 'https://wa.me/' + m.whatsapp; e.hidden = false; } else e.hidden = true; });
     doc.querySelectorAll('[data-marca="direccion"]').forEach(e => { e.textContent = m.direccion; });
     doc.querySelectorAll('[data-marca="horario"]').forEach(e => { e.textContent = m.horario; });
@@ -12570,8 +12572,22 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       try { const g = JSON.parse(leerLS(LS_MARCA) || 'null'); if (g && g.codigo === gym) return aplicar(g, op.doc, op.base); } catch (e) { }
       return null;
     };
+    const f = op.fetch || raiz.fetch.bind(raiz);
+    /* 1) marca editada en el panel (servidor del gimnasio); 2) archivo marca/<CÓDIGO>/config.json; 3) la última guardada */
+    if (op.servidor) {
+      try {
+        const r = await f(op.servidor, { method: 'POST', body: JSON.stringify({ accion: 'marca', gym: gym }) }), j = await r.json();
+        if (j.ok && j.marca) {
+          const v = validar(j.marca);
+          if (v.marca.codigo === gym && v.marca.colores.acento) {
+            v.marca.logoData = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(j.logo || '') ? j.logo : '';
+            guardarLS(LS_MARCA, JSON.stringify(v.marca));
+            return aplicar(v.marca, op.doc, op.base);
+          }
+        }
+      } catch (e) { }
+    }
     try {
-      const f = op.fetch || raiz.fetch.bind(raiz);
       const r = await f((op.base || '') + 'marca/' + gym + '/config.json', { cache: 'no-cache' });
       if (!r.ok) throw new Error('http ' + r.status);
       const v = validar(await r.json());
@@ -12605,6 +12621,8 @@ const SERVIDOR = 'https://script.google.com/macros/s/AKfycbwjfKZwHc1UYogMj3PMXvN
 const ROLN = { coach: 'Coach', kine: 'Kinesiólogo/a', nutri: 'Nutricionista', jefe: 'Jefe de entrenadores' };
 const PARQ = ['Problema al corazón o presión alta', 'Dolor en el pecho', 'Mareos o pérdida de conocimiento (12 meses)', 'Otra enfermedad crónica', 'Toma medicamentos por enfermedad crónica', 'Problema de huesos, articulaciones o músculos', 'Médico indicó actividad solo con supervisión'];
 const $ = s => document.querySelector(s), app = $('#app');
+/* el panel usa solo el color principal, el nombre y el logo del gimnasio: fondo y texto quedan los del panel para que siempre se lea */
+function soloAcento() { const r = document.documentElement.style; ['--bg', '--card', '--ink', '--warm'].forEach(k => r.removeProperty(k)); delete document.documentElement.dataset.temaGym }
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const guardado = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') } catch (e) { return {} } };
 const guardar = o => { try { localStorage.setItem(LS, JSON.stringify(Object.assign(guardado(), o))) } catch (e) { } };
@@ -12612,7 +12630,7 @@ const sesionGuardada = () => { try { return JSON.parse(sessionStorage.getItem(SS
 const sesionGuardar = o => { try { o ? sessionStorage.setItem(SS, JSON.stringify(o)) : sessionStorage.removeItem(SS) } catch (e) { } };
 const MSJ = '¡Hola {nombre}! Te echamos de menos en {gimnasio}. ¿Te esperamos esta semana? Si algo te complica el horario o la rutina, cuéntanos y lo ajustamos.';
 const puede = p => !!(ses && ses.permisos && ses.permisos.includes(p));
-let ses = null, datos = null, pesta = '', yo = null, clientes = [], abierto = '', socioAb = '', cuentasD = null, credNueva = null, saludD = null, bitaD = null, respaldoD = null, filtro = '', contD = null, secAct = 'avisos', contMsg = '';
+let ses = null, datos = null, pesta = '', yo = null, clientes = [], abierto = '', socioAb = '', cuentasD = null, credNueva = null, saludD = null, bitaD = null, respaldoD = null, filtro = '', contD = null, marcaD = null, secAct = 'avisos', contMsg = '', repD = null, planesG = null, clasesD = null;
 
 async function api(accion, extra) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
@@ -12672,7 +12690,7 @@ function vistaClave(forzada, actual) {
   };
   if (!forzada) $('#cVolver').onclick = () => dibujar();
 }
-function salir(msg) { if (ses && ses.token) api('salir'); sesionGuardar(null); ses = datos = yo = cuentasD = saludD = bitaD = respaldoD = credNueva = contD = null; clientes = []; pesta = ''; vistaEntrar(msg) }
+function salir(msg) { if (ses && ses.token) api('salir'); sesionGuardar(null); plantillasD = null; ses = datos = yo = cuentasD = saludD = bitaD = respaldoD = credNueva = contD = repD = planesG = clasesD = null; clientes = []; pesta = ''; vistaEntrar(msg) }
 
 /* ---------- Cargar según el rol ---------- */
 function pestanas() {
@@ -12680,10 +12698,13 @@ function pestanas() {
   if (puede('socios')) t.push(['riesgo', 'En riesgo'], ['todos', 'Socios']);
   if (puede('alumnos')) t.push(['alumnos', 'Mis alumnos']);
   if (puede('salud')) t.push(['salud', 'Salud']);
+  if (puede('membresia')) t.push(['venc', 'Por vencer']);
+  if (puede('socios') || puede('alumnos')) t.push(['clases', 'Clases']);
   if (puede('qr')) t.push(['qr', 'QR de la entrada']);
   if (puede('desafios')) t.push(['desaf', 'Desafíos']);
   if (puede('cuentas')) t.push(['equipo', 'Equipo']);
   if (puede('contenido')) t.push(['cont', 'Contenido']);
+  if (puede('reportes')) t.push(['rep', 'Reportes']);
   if (puede('bitacora')) t.push(['bita', 'Bitácora']);
   if (puede('socios')) t.push(['msj', 'Mensaje']);
   return t;
@@ -12696,6 +12717,9 @@ async function cargar() {
   if (pesta === 'equipo') { const r = await api('cuentas'); cuentasD = r.ok ? r : null }
   if (pesta === 'bita') await cargarBita();
   if (pesta === 'cont') await cargarCont();
+  if (pesta === 'rep') { const r = await api('reportes'); repD = r.ok ? r : null }
+  if (pesta === 'clases') { const r = await api('clase_lista'); clasesD = r.ok ? r.clases : [] }
+  if (puede('membresia') && !planesG) { const r = await api('contenido'); planesG = r.ok ? r.planes : [] }
   return { ok: true };
 }
 async function cargarBita() { const [b, r] = await Promise.all([api('bitacora', { limite: 300 }), api('respaldo_estado')]); bitaD = b.ok ? b : null; respaldoD = r.ok ? r : null }
@@ -12704,7 +12728,7 @@ async function iniciar(aviso) {
   const r = await cargar();
   if (!r.ok) { if (await revisarSesion(r)) return; return salir(msjErr(r)) }
   const g = ses.gimnasio || (datos && datos.gimnasio) || (yo && yo.gimnasio) || { nombre: '', codigo: ses.gym };
-  try { window.YunqueMarca && YunqueMarca.cargar({ gym: g.codigo, base: /\/panel\/?$/.test(location.pathname.replace(/index\.html$/, '')) ? '../' : '' }) } catch (e) { }
+  try { window.YunqueMarca && YunqueMarca.cargar({ gym: g.codigo, servidor: ses.url, base: /\/panel\/?$/.test(location.pathname.replace(/index\.html$/, '')) ? '../' : '' }).then(soloAcento) } catch (e) { }
   document.title = g.nombre + ' · Panel'; $('#quien').textContent = `${ses.nombre} · ${ses.rolNombre || ses.rol} · ${g.nombre}`;
   $('#salir').hidden = false; $('#miClave').hidden = !ses.id || ses.legado;
   const ts = pestanas(); if (!ts.some(x => x[0] === pesta)) pesta = ts.length ? ts[0][0] : '';
@@ -12715,6 +12739,8 @@ async function abrirPesta(k) {
   if (k === 'salud' && !saludD) { app.querySelector('#cuerpo').innerHTML = '<p class="mut">Cargando…</p>'; const r = await api('salud_pendientes'); saludD = r.ok ? r.socios : []; }
   if (k === 'equipo' && !cuentasD) { app.querySelector('#cuerpo').innerHTML = '<p class="mut">Cargando…</p>'; const r = await api('cuentas'); cuentasD = r.ok ? r : { roles: [], cuentas: [] }; }
   if (k === 'cont' && !contD) { app.querySelector('#cuerpo').innerHTML = '<p class="mut">Cargando…</p>'; await cargarCont(); }
+  if (k === 'clases' && !clasesD) { app.querySelector('#cuerpo').innerHTML = '<p class="mut">Cargando…</p>'; const r = await api('clase_lista'); clasesD = r.ok ? r.clases : []; }
+  if (k === 'rep' && !repD) { app.querySelector('#cuerpo').innerHTML = '<p class="mut">Cargando…</p>'; const r = await api('reportes'); repD = r.ok ? r : null; }
   if (k === 'bita' && !bitaD) { app.querySelector('#cuerpo').innerHTML = '<p class="mut">Cargando…</p>'; await cargarBita(); }
   dibujar();
 }
@@ -12722,13 +12748,13 @@ async function abrirPesta(k) {
 /* ---------- Dibujo general ---------- */
 function dibujar(aviso) {
   const d = datos, R = d && d.resumen, ts = pestanas();
-  const kpis = R ? `<div class="kpis"><div class="card kpi"><b>${R.socios}</b>socios</div><div class="card kpi v"><b>${R.hoy}</b>vinieron hoy</div><div class="card kpi r"><b>${R.enRiesgo}</b>en riesgo</div></div>` : '';
-  const vistas = { riesgo: vistaRiesgo, todos: vistaTodos, qr: vistaQr, alumnos: vistaAlumnos, salud: vistaSalud, desaf: vistaDesaf, cont: vistaCont, equipo: vistaEquipo, bita: vistaBita, msj: vistaMsj };
+  const kpis = R ? `<div class="kpis"><div class="card kpi"><b>${R.socios}</b>socios</div><div class="card kpi v"><b>${R.hoy}</b>vinieron hoy</div><div class="card kpi r"><b>${R.enRiesgo}</b>en riesgo</div>${puede('membresia') && (R.porVencer || R.vencidos) ? `<div class="card kpi"><b>${R.porVencer}</b>por vencer</div><div class="card kpi r"><b>${R.vencidos}</b>plan vencido</div>` : ''}</div>` : '';
+  const vistas = { riesgo: vistaRiesgo, todos: vistaTodos, qr: vistaQr, alumnos: vistaAlumnos, salud: vistaSalud, desaf: vistaDesaf, cont: vistaCont, venc: vistaVenc, rep: vistaRep, clases: vistaClases, equipo: vistaEquipo, bita: vistaBita, msj: vistaMsj };
   app.innerHTML = `${aviso ? `<p class="ok" role="status">${esc(aviso)}</p>` : ''}${kpis}
     <div class="tabs noimp" role="tablist">${ts.map(([k, t]) => `<button role="tab" aria-selected="${pesta === k}" data-tab="${k}">${t}${k === 'salud' && saludD && saludD.length ? ` <span class="pill">${saludD.length}</span>` : ''}</button>`).join('')}<button id="recargar" style="margin-left:auto">Actualizar</button></div>
     <div id="cuerpo">${ts.length ? (vistas[pesta] || (() => ''))() : '<div class="card"><p>Tu cuenta no tiene secciones asignadas. Habla con Administración.</p></div>'}</div>`;
   if (pesta === 'todos') pintarTodos();
-  try { window.YunqueMarca && YunqueMarca.aplicar(JSON.parse(localStorage.getItem('yunque-marca') || 'null'), document, '') } catch (e) { }
+  try { window.YunqueMarca && soloAcento(YunqueMarca.aplicar(JSON.parse(localStorage.getItem('yunque-marca') || 'null'), document, '')) } catch (e) { }
 }
 const hace = d => d === 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`;
 const contactos = () => guardado().contactos || {};
@@ -12759,7 +12785,7 @@ function pintarTodos() {
   const pros = (datos.profesionales || []).filter(p => p.cuenta);
   $('#tb').innerHTML = lista.map(s => {
     const asig = (s.asignados || []).map(a => esc(a.nombre)).join(', ');
-    let fila = `<tr><td>${esc(s.nombre)}${s.baja ? ' <span class="tag">de baja</span>' : s.riesgo ? ' <span class="tag">riesgo</span>' : ''}</td><td>${s.ultimaVisita ? hace(s.diasSinVenir) : '—'}</td><td>${s.visitasMes}</td><td class="ocultable">${s.visitas30}</td><td class="ocultable">${asig || '<span class="mut">—</span>'}</td><td><button data-socio="${esc(s.id)}" aria-expanded="${socioAb === s.id}">${socioAb === s.id ? 'Cerrar' : 'Acciones'}</button></td></tr>`;
+    let fila = `<tr><td>${esc(s.nombre)}${s.baja ? ' <span class="tag">de baja</span>' : s.riesgo ? ' <span class="tag">riesgo</span>' : ''}${!s.baja ? tagPlan(s.plan) : ''}</td><td>${s.ultimaVisita ? hace(s.diasSinVenir) : '—'}</td><td>${s.visitasMes}</td><td class="ocultable">${s.visitas30}</td><td class="ocultable">${asig || '<span class="mut">—</span>'}</td><td><button data-socio="${esc(s.id)}" aria-expanded="${socioAb === s.id}">${socioAb === s.id ? 'Cerrar' : 'Acciones'}</button></td></tr>`;
     if (socioAb === s.id) {
       const acc = [];
       if (puede('asistencia_manual') && !s.baja) acc.push(`<button class="pri" data-asis="${esc(s.id)}">Marcar asistencia de hoy</button>`);
@@ -12771,12 +12797,66 @@ function pintarTodos() {
         asigUI = `<div style="margin-top:10px"><b>Profesionales asignados</b>${(s.asignados || []).length ? (s.asignados || []).map(a => `<div class="fila" style="margin-top:4px"><span>${esc(a.nombre)} <span class="pill">${esc(ROLN[a.rol] || a.rol)}</span></span><button data-desasig="${esc(s.id)}|${esc(a.id)}">Quitar</button></div>`).join('') : '<p class="mut">Ninguno.</p>'}
           ${libres.length ? `<div class="fila" style="margin-top:6px"><select data-asigsel="${esc(s.id)}" aria-label="Profesional" style="flex:1;min-width:180px">${libres.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)} · ${esc(ROLN[p.rol] || p.rol)}</option>`).join('')}</select><button data-asig="${esc(s.id)}">Asignar</button></div>` : pros.length ? '' : '<p class="mut">Para asignar, primero crea cuentas de entrenadores, nutri o kine en «Equipo».</p>'}</div>`;
       }
-      fila += `<tr class="det"><td colspan="6"><div class="mut">Alta ${esc(s.alta.slice(0, 10))} · ${s.total} visitas en total${s.baja ? ' · de baja desde ' + esc(s.baja) : ''}</div><div class="fila" style="margin-top:8px">${acc.join('')}</div>${asigUI}</td></tr>`;
+      const renov = puede('membresia') ? formRenovar(s) : '';
+      fila += `<tr class="det"><td colspan="6"><div class="mut">Alta ${esc(s.alta.slice(0, 10))} · ${s.total} visitas en total${s.baja ? ' · de baja desde ' + esc(s.baja) : ''}${s.plan ? ' · plan ' + esc(s.plan.nombre) + ' hasta ' + esc(s.plan.vence) : ' · sin plan registrado'}</div><div class="fila" style="margin-top:8px">${acc.join('')}</div>${renov}${asigUI}</td></tr>`;
     }
     return fila;
   }).join('') || '<tr><td colspan="6" class="mut">Sin resultados</td></tr>';
 }
 
+/* ---------- Membresías (B7) ---------- */
+const MEDIOS_P = [['efectivo', 'Efectivo'], ['transferencia', 'Transferencia'], ['tarjeta', 'Tarjeta (débito o crédito)'], ['webpay', 'Webpay'], ['mercadopago', 'Mercado Pago'], ['flow', 'Flow'], ['otro', 'Otro']];
+const MSJ_V = 'Hola {nombre}, tu plan {plan} en {gimnasio} {vence}. ¿Lo renuevas? Puedes pagar en recepción o por transferencia. ¡Te esperamos!';
+/* fecha local (Chile) en formato aaaa-mm-dd: toISOString da la de Londres y después de las 21:00 ya es «mañana» */
+const diaLocal = (d, mas) => { const x = new Date(d || Date.now()); if (mas) x.setDate(x.getDate() + mas); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') };
+const pesos = n => '$' + Math.round(+n || 0).toLocaleString('es-CL');
+const fechaCL = f => f ? f.slice(0, 10).split('-').reverse().join('-') : '';
+function tagPlan(p) { if (!p) return ''; return p.vencido ? ` <span class="tag">plan vencido hace ${-p.dias} ${p.dias === -1 ? 'día' : 'días'}</span>` : p.dias <= 7 ? ` <span class="tag nv">vence ${p.dias === 0 ? 'hoy' : 'en ' + p.dias + (p.dias === 1 ? ' día' : ' días')}</span>` : ''; }
+const mesesDe = periodo => { const t = String(periodo || '').toLowerCase(); return /a(ñ|n)o|anual/.test(t) ? 12 : /semest/.test(t) ? 6 : /trimes/.test(t) ? 3 : 1 };
+function formRenovar(s) {
+  const P = planesG || [], id = esc(s.id);
+  return `<details style="margin-top:10px"><summary><b>Renovar plan</b></summary><div class="fila" style="align-items:flex-end">
+    <div style="flex:2 1 200px"><label for="rp-plan-${id}">Plan</label><select id="rp-plan-${id}" data-rpplan="${id}">${P.map((p, i) => `<option value="${i}">${esc(p.nombre)} · ${pesos(p.precio)} / ${esc(p.periodo)}</option>`).join('')}<option value="otro">Otro (escribir)</option></select>
+      <input id="rp-otro-${id}" placeholder="Nombre del plan" maxlength="40" style="margin-top:4px" ${P.length ? 'hidden' : ''}></div>
+    <div style="flex:1 1 90px"><label for="rp-meses-${id}">Meses</label><input id="rp-meses-${id}" type="number" min="1" max="24" value="${P.length ? mesesDe(P[0].periodo) : 1}"></div>
+    <div style="flex:1 1 120px"><label for="rp-monto-${id}">Monto ($)</label><input id="rp-monto-${id}" type="number" min="0" inputmode="numeric" value="${P.length ? P[0].precio : ''}"></div>
+    <div style="flex:1 1 170px"><label for="rp-medio-${id}">Medio de pago</label><select id="rp-medio-${id}">${MEDIOS_P.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}</select></div>
+    <div style="flex:1 1 150px"><label for="rp-desde-${id}">Desde (opcional)</label><input id="rp-desde-${id}" type="date"></div></div>
+    <p class="mut">${s.plan && !s.plan.vencido ? 'Le quedan días: el plan nuevo parte el día siguiente al vencimiento (' + esc(fechaCL(s.plan.vence)) + ').' : 'Parte hoy, salvo que elijas otra fecha.'}${P.length ? '' : ' Los planes con precio se cargan en «Contenido → Planes y precios».'}</p>
+    <div class="fila"><button class="pri" data-renovar="${id}">Registrar pago y renovar</button></div></details>`;
+}
+function vistaVenc() {
+  const L = datos.socios.filter(s => !s.baja && s.plan && (s.plan.vencido ? s.plan.dias >= -30 : s.plan.dias <= 7)).sort((a, b) => a.plan.dias - b.plan.dias);
+  const tpl = guardado().msjV || MSJ_V, link = s => 'https://wa.me/' + s.celular.replace(/\D/g, '') + '?text=' + encodeURIComponent(tpl.replace(/\{nombre\}/g, s.nombre.split(' ')[0]).replace(/\{plan\}/g, s.plan.nombre).replace(/\{gimnasio\}/g, datos.gimnasio.nombre).replace(/\{vence\}/g, s.plan.vencido ? 'venció el ' + fechaCL(s.plan.vence) : s.plan.dias === 0 ? 'vence hoy' : 'vence el ' + fechaCL(s.plan.vence)));
+  return `<p class="mut">Planes que vencen en los próximos 7 días o que vencieron hace menos de 30. El recordatorio se abre en tu WhatsApp y tú lo envías (el envío automático necesita la API pagada de WhatsApp).</p>
+    <div class="lista">${L.map(s => `<div class="card socio"><div class="q"><b>${esc(s.nombre)}</b>${tagPlan(s.plan)}<div class="mut">${esc(s.plan.nombre)} · ${s.plan.vencido ? 'venció' : 'vence'} el ${esc(fechaCL(s.plan.vence))} · ${s.visitas30} visitas en 30 días</div></div>
+      <div class="fila">${s.celular ? `<a class="btn wsp" href="${esc(link(s))}" target="_blank" rel="noopener" data-wsp="${esc(s.id)}">Recordar</a>` : ''}<button data-irsocio="${esc(s.id)}">Renovar</button></div></div>`).join('') || '<div class="card"><p class="ok">No hay planes por vencer esta semana.</p></div>'}</div>
+    <details style="margin-top:12px"><summary>Mensaje de recordatorio</summary><textarea id="tplV" rows="4">${esc(tpl)}</textarea><p class="mut">{nombre}, {plan}, {gimnasio} y {vence} se reemplazan solos.</p><div class="fila"><button id="gtplV">Guardar</button></div></details>`;
+}
+function vistaRep() {
+  const R = repD; if (!R) return '<div class="card"><p class="err">No se pudieron cargar los reportes.</p></div>';
+  const S = R.socios, max = Math.max(1, ...R.ingresos.map(x => x.monto)), MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const barras = `<svg viewBox="0 0 360 170" role="img" aria-label="Ingresos de los últimos 6 meses" style="width:100%;max-width:520px">${R.ingresos.map((x, i) => { const h = Math.round(120 * x.monto / max), xx = 12 + i * 58; return `<rect x="${xx}" y="${140 - h}" width="40" height="${h}" rx="4" fill="var(--acc,#ff4f2e)"/><text x="${xx + 20}" y="${134 - h}" fill="#c9d1dc" font-size="10" text-anchor="middle">${x.monto ? pesos(x.monto / 1000).replace('$', '$') + 'k' : ''}</text><text x="${xx + 20}" y="158" fill="#8a93a3" font-size="11" text-anchor="middle">${MES[+x.mes.slice(5) - 1]}</text>` }).join('')}</svg>`;
+  const H = R.entradasPorHora, mx = Math.max(1, ...H.flat()), DIAS_C = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], hs = Array.from({ length: 19 }, (_, i) => i + 5);
+  const calor = `<div style="overflow:auto"><table style="border-collapse:separate;border-spacing:2px;font-size:11px;width:auto"><tr><th></th>${hs.map(h => `<th class="mut" style="font-weight:400">${h}</th>`).join('')}</tr>${H.map((fila, d) => `<tr><th class="mut" style="font-weight:400;text-align:right">${DIAS_C[d]}</th>${hs.map(h => { const v = fila[h], a = v / mx; return `<td title="${DIAS_C[d]} ${h}:00 · ${v} entradas" style="width:22px;height:18px;border-radius:3px;background:${v ? `rgba(255,79,46,${(0.15 + 0.85 * a).toFixed(2)})` : '#1a1f28'}"></td>` }).join('')}</tr>`).join('')}</table></div>`;
+  const kpi = (n, t, c) => `<div class="card kpi ${c || ''}"><b>${n}</b>${t}</div>`;
+  return `<div class="kpis">${kpi(S.activos, 'socios activos', 'v')}${kpi(S.porVencer, 'por vencer (7 días)')}${kpi(S.vencidos, 'plan vencido', 'r')}${kpi(datos ? datos.resumen.enRiesgo : '—', 'en riesgo', 'r')}${kpi(S.altasMes, 'altas este mes')}${kpi(S.bajasMes, 'bajas este mes')}</div>
+    <h2>Ingresos registrados</h2><div class="card">${barras}<p class="mut">Este mes: <b>${pesos(R.ingresos[5].monto)}</b>${Object.keys(R.mediosMes).length ? ' · ' + Object.keys(R.mediosMes).map(k => esc((MEDIOS_P.find(m => m[0] === k) || [k, k])[1]) + ' ' + pesos(R.mediosMes[k])).join(' · ') : ''}. Solo cuenta lo que Recepción registró al renovar.</p></div>
+    <h2>Entradas por día y hora (últimos 30 días)</h2><div class="card">${calor}<p class="mut">Más intenso = más gente. Sirve para decidir horarios de clases y turnos de Recepción.</p></div>
+    <p class="mut">${S.total} socios en total · ${S.conPlan} con plan registrado · ${S.dadosDeBaja} dados de baja.</p>`;
+}
+/* ---------- Clases y reservas (B7.4) ---------- */
+function vistaClases() {
+  const C = clasesD || [], DN = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'], hoy = diaLocal(), marca = puede('asistencia_manual') || puede('alumnos');
+  if (!C.length) return `<div class="card"><p class="mut">No hay clases cargadas. ${puede('contenido') ? 'Agrégalas en «Contenido → Clases», con sus cupos.' : 'Administración las agrega en el panel.'}</p></div>`;
+  let dia = '';
+  return `<p class="mut">Clases de hoy y de los próximos 7 días. Los socios reservan desde la app; si se llena, quedan en lista de espera y suben solos cuando alguien cancela.</p>` + C.map(c => {
+    const enc = c.fecha !== dia ? (dia = c.fecha, `<h2>${c.fecha === hoy ? 'Hoy' : DN[(new Date(c.fecha + 'T12:00').getDay() + 6) % 7]} ${esc(fechaCL(c.fecha).slice(0, 5))}</h2>`) : '';
+    const res = c.lista.filter(x => x.estado !== 'espera'), esp = c.lista.filter(x => x.estado === 'espera');
+    return enc + `<div class="card"><div class="socio"><div class="q"><b>${esc(c.hora)} · ${esc(c.nombre)}</b><div class="mut">${c.cupos ? `${res.length} de ${c.cupos} cupos` : 'Libre, sin reserva'}${esp.length ? ` · ${esp.length} en espera` : ''}${c.sala ? ' · ' + esc(c.sala) : ''}${c.profe ? ' · ' + esc(c.profe) : ''}</div></div></div>
+      ${c.lista.length ? `<table style="margin-top:6px">${c.lista.map((x, i) => `<tr><td>${esc(x.nombre)}</td><td>${x.estado === 'espera' ? '<span class="tag nv">espera ' + (esp.indexOf(x) + 1) + '</span>' : x.estado === 'asistio' ? '<span class="tag ok">asistió</span>' : x.estado === 'falto' ? '<span class="tag">faltó</span>' : 'reservada'}</td><td style="text-align:right">${marca && x.estado !== 'espera' && c.fecha <= hoy ? `<button data-cmar="${esc(x.id)}|${esc(c.id)}|${esc(c.fecha)}|asistio">Asistió</button> <button data-cmar="${esc(x.id)}|${esc(c.id)}|${esc(c.fecha)}|falto">Faltó</button>` : ''}</td></tr>`).join('')}</table>` : ''}</div>`;
+  }).join('');
+}
 /* ---------- QR ---------- */
 function qrSvg(texto) { try { const q = qrcode(0, 'M'); q.addData(texto); q.make(); return q.createSvgTag({ cellSize: 8, margin: 2, scalable: true, alt: 'QR para marcar asistencia' }) } catch (e) { return '<p>No se pudo crear el QR</p>' } }
 function vistaQr() {
@@ -12806,7 +12886,7 @@ function vistaMsj() {
 
 /* ---------- Desafíos ---------- */
 function vistaDesaf() {
-  const d = datos, hoy = new Date(), iso = x => x.toISOString().slice(0, 10), fin = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
+  const d = datos, hoy = new Date(), iso = x => diaLocal(x), fin = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 0);
   const lista = (d.desafios || []).map(x => `<div class="card socio"><div class="q"><b>${esc(x.titulo)}</b><div class="mut">${x.meta} ${x.tipo === 'semanas' ? 'semanas con 3 visitas' : 'visitas'} · del ${esc(x.desde)} al ${esc(x.hasta)}${x.vigente ? '' : ' · terminado'}</div><div><span class="tag nv">${x.logrado} ${x.logrado === 1 ? 'socio lo logró' : 'socios lo lograron'}</span></div></div>${x.vigente ? `<button data-dfin="${esc(x.id)}">Terminar</button>` : ''}</div>`).join('');
   return `<p class="mut">${d.enRanking} ${d.enRanking === 1 ? 'socio participa' : 'socios participan'} en el ranking con apodo. Los socios ven el ranking y los desafíos en la app, en «Ranking del gimnasio»; participar es opcional.</p>
     <div class="lista">${lista || '<div class="card"><p class="mut">Aún no hay desafíos.</p></div>'}</div>
@@ -12851,7 +12931,7 @@ const SECC = {
   maquinas: { t: 'Máquinas', a: 'Cada máquina con su código. Si está «fuera de servicio», la app no la propone. Imprime los QR para pegarlos en cada máquina.', c: [['id', 'Código', 'text', 10], ['nombre', 'Nombre', 'text', 40], ['estado', 'Estado', 'sel', [['ok', 'Funciona'], ['fuera_de_servicio', 'Fuera de servicio']]], ['nota', 'Nota', 'text', 120], ['video', 'Video', 'url']] }
 };
 const nombreEj = k => { const e = (window.YQ_EJ || []).find(x => x[0] === k); return e ? e[1] : '' };
-async function cargarCont() { const r = await api('contenido', { todo: true }); if (!r.ok) { contD = null; return } contD = {}; Object.keys(SECC).forEach(k => { contD[k] = (k === 'videos' ? r.videosLista : r[k]) || [] }); contD._version = r.version }
+async function cargarCont() { const [r, m] = await Promise.all([api('contenido', { todo: true }), api('marca')]); if (!r.ok) { contD = null; return } contD = {}; Object.keys(SECC).forEach(k => { contD[k] = (k === 'videos' ? r.videosLista : r[k]) || [] }); contD._version = r.version; marcaD = { m: (m.ok && m.marca) || { nombre: (ses.gimnasio || {}).nombre || '', colores: { acento: '#ff4f2e', fondo: '#0b0d12', tarjeta: '#151922', texto: '#f2f4f8' }, textos: {}, modulos: {} }, logo: (m.ok && m.logo) || '', logoNuevo: undefined } }
 function campo(sec, i, c, v) {
   const [k, et, tipo, x] = c, id = `c-${sec}-${i}-${k}`, val = v == null ? '' : v, d = `data-ci="${i}" data-cf="${k}" id="${id}"`;
   let inp;
@@ -12862,11 +12942,42 @@ function campo(sec, i, c, v) {
   else inp = `<input ${d} type="${tipo === 'url' ? 'url' : tipo}" value="${esc(val)}"${x ? ` maxlength="${x}"` : ''}${tipo === 'number' ? ' inputmode="numeric" min="0"' : ''}${tipo === 'url' ? ' placeholder="https://…"' : ''}>`;
   return `<div style="flex:${tipo === 'area' || (tipo === 'text' && x > 60) || tipo === 'url' || tipo === 'ej' ? '1 1 100%' : '1 1 140px'}"><label for="${id}">${et}</label>${inp}</div>`;
 }
+function botonesCont() { return `<div class="fila noimp" role="tablist">${Object.keys(SECC).map(k => `<button data-csec="${k}" aria-selected="${k === secAct}" class="${k === secAct ? 'pri' : ''}">${SECC[k].t} (${contD[k].length})</button>`).join('')}<button data-csec="marca" aria-selected="${secAct === 'marca'}" class="${secAct === 'marca' ? 'pri' : ''}">Marca</button></div>` }
+const MODS_N = [['gym', 'Gym'], ['crossfit', 'CrossFit'], ['calistenia', 'Calistenia'], ['kine', 'Kinesiología'], ['nutricion', 'Nutrición'], ['ia_plato', 'Foto del plato'], ['ranking', 'Ranking y desafíos'], ['profesionales', 'Profesionales'], ['asistencia', 'Asistencia con QR'], ['progreso', 'Progreso']];
+function vistaMarca() {
+  const m = marcaD.m, c = m.colores || {}, logo = marcaD.logoNuevo !== undefined ? marcaD.logoNuevo : marcaD.logo, V = window.YunqueMarca ? YunqueMarca.validar(Object.assign({ codigo: ses.gym }, m)) : { errores: [], marca: { textoSobreAcento: '#fff' } };
+  const ctr = (a, b) => a && b && window.YunqueMarca ? Math.round(YunqueMarca.contraste(a, b) * 10) / 10 : null, k1 = ctr(c.fondo, c.texto), k2 = ctr(c.tarjeta, c.texto), sob = V.marca.textoSobreAcento;
+  const col = (k, t) => `<div style="flex:1 1 120px"><label for="mk-${k}">${t}</label><input id="mk-${k}" type="color" data-mk="colores.${k}" value="${esc(c[k] || (k === 'tarjeta' ? c.fondo : '') || '#000000')}" style="height:40px;padding:2px"></div>`;
+  const txt = (k, t, max, area) => { const v = k.split('.').reduce((o, x) => (o || {})[x], m) || ''; return `<div style="flex:1 1 ${area ? '100%' : '220px'}"><label for="mk-${k}">${t}</label>${area ? `<textarea id="mk-${k}" data-mk="${k}" rows="2" maxlength="${max}">${esc(v)}</textarea>` : `<input id="mk-${k}" data-mk="${k}" maxlength="${max}" value="${esc(v)}">`}</div>` };
+  const pv = m.portada && m.portada.texto;
+  return `${botonesCont()}<h2>Marca del gimnasio</h2><p class="mut">Nombre, colores, logo y textos que ven los socios en la app. Se revisa que todo se lea bien antes de guardar.</p>
+  <div class="fila" style="align-items:flex-start;gap:16px">
+    <div style="flex:2 1 360px"><div class="card"><div class="fila">${txt('nombre', 'Nombre', 40)}${txt('nombreCorto', 'Nombre corto (14)', 14)}${txt('eslogan', 'Eslogan', 60)}</div>
+      <div class="fila">${col('acento', 'Color principal')}${col('acento2', 'Color 2')}${col('fondo', 'Fondo')}${col('tarjeta', 'Tarjetas')}${col('texto', 'Texto')}</div>
+      <p class="${(k1 !== null && k1 < 4.5) || (k2 !== null && k2 < 4.5) ? 'err' : 'mut'}">Contraste texto/fondo: ${k1 === null ? '—' : String(k1).replace('.', ',') + (k1 < 4.5 ? ' · muy bajo, no se lee (mínimo 4,5)' : ' · se lee bien')}${k2 !== null ? ' · texto/tarjetas: ' + String(k2).replace('.', ',') + (k2 < 4.5 ? ' · muy bajo, no se lee' : '') : ''}. Sobre el color principal se usa texto ${sob === '#ffffff' ? 'blanco' : 'negro'}.</p>
+      <div class="fila"><div style="flex:1 1 160px"><label for="mk-tema">Tema por defecto</label><select id="mk-tema" data-mk="tema"><option value="">El que elija el socio</option><option value="claro"${m.tema === 'claro' ? ' selected' : ''}>Claro</option><option value="oscuro"${m.tema === 'oscuro' ? ' selected' : ''}>Oscuro</option></select></div>
+        <div style="flex:2 1 220px"><label>Logo (PNG o JPG; se achica solo)</label><div class="fila"><label class="btn" style="margin:0;cursor:pointer">Subir logo<input type="file" id="mkLogo" accept="image/png,image/jpeg,image/webp" hidden></label>${logo ? '<button id="mkSinLogo">Quitar logo</button>' : ''}</div></div></div>
+      <div class="fila">${txt('whatsapp', 'WhatsApp', 20)}${txt('instagram', 'Instagram', 30)}${txt('direccion', 'Dirección', 80)}${txt('horario', 'Horario (texto corto)', 80)}</div>
+      <div class="fila">${txt('textos.bienvenida', 'Bienvenida', 200, 1)}${txt('textos.guia', 'Guía para el socio', 600, 1)}</div>
+      <div class="fila">${txt('portada.texto', 'Aviso de portada', 160)}<div style="flex:1 1 140px"><label for="mk-pd">Desde</label><input id="mk-pd" type="date" data-mk="portada.desde" value="${esc((m.portada || {}).desde || '')}"></div><div style="flex:1 1 140px"><label for="mk-ph">Hasta</label><input id="mk-ph" type="date" data-mk="portada.hasta" value="${esc((m.portada || {}).hasta || '')}"></div></div>
+      <label>Secciones de la app</label><div class="fila">${MODS_N.map(([k, t]) => `<label style="display:flex;gap:6px;align-items:center;margin:4px 10px 4px 0;font-weight:400"><input type="checkbox" data-mkmod="${k}"${(m.modulos || {})[k] !== false ? ' checked' : ''} style="width:auto">${t}</label>`).join('')}</div>
+      ${V.errores.length ? `<p class="err">Revisa: ${esc(V.errores.join(' · '))}</p>` : ''}
+      <div class="fila" style="margin-top:10px"><button class="pri" id="mkGuardar"${V.errores.length ? ' disabled' : ''}>Guardar marca</button></div><p id="cMsg2" class="${/^No/.test(contMsg) ? 'err' : 'ok'}" role="status">${esc(contMsg)}</p></div></div>
+    <div style="flex:1 1 260px;position:sticky;top:80px"><p class="mut" style="margin:0 0 6px">Vista previa</p>
+      <div id="mkPrev" style="width:260px;border-radius:26px;border:6px solid #222;overflow:hidden;background:${esc(c.fondo || '#0b0d12')};color:${esc(c.texto || '#fff')};font-family:system-ui">
+        <div style="padding:14px 14px 8px;display:flex;gap:8px;align-items:center">${logo ? `<img src="${esc(logo)}" alt="" style="height:34px;max-width:90px;object-fit:contain">` : ''}<b style="font-size:17px">${esc(m.nombreCorto || m.nombre || '')}</b></div>
+        ${pv ? `<div style="margin:0 12px 8px;padding:8px 10px;border-radius:10px;background:${esc(c.acento2 || c.tarjeta || '#222')};color:${esc(c.acento2 ? (ctr(c.acento2, '#ffffff') >= 4.5 ? '#fff' : '#111') : c.texto || '#fff')};font-size:13px">${esc(m.portada.texto)}</div>` : ''}
+        <div style="margin:0 12px;padding:12px;border-radius:14px;background:${esc(c.tarjeta || c.fondo || '#151922')}"><div style="font-size:12px;opacity:.75">Hoy · 45 min</div><div style="font-weight:700;margin:4px 0 10px">Pierna y glúteo</div><div style="font-size:13px;opacity:.85">${esc((m.textos || {}).bienvenida || 'Tu rutina, tu asistencia y tus profesionales en un solo lugar.')}</div>
+          <div style="margin-top:12px;padding:10px;border-radius:12px;text-align:center;font-weight:700;background:${esc(c.acento || '#ff4f2e')};color:${sob}">Empezar</div></div>
+        <div style="display:flex;justify-content:space-around;padding:14px 6px;font-size:11px;opacity:.8">${MODS_N.filter(([k]) => ['gym', 'nutricion', 'kine', 'ranking'].includes(k) && (m.modulos || {})[k] !== false).map(([, t]) => `<span>${t}</span>`).join('')}</div></div></div></div>`;
+}
+function logoReducido(file) { return new Promise((ok, mal) => { const img = new Image(); img.onload = () => { const L = 256, k = Math.min(1, L / Math.max(img.width, img.height)), cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k); cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height); let d = cv.toDataURL('image/png'); if (d.length > 45000) d = cv.toDataURL('image/webp', .85); if (d.length > 45000) d = cv.toDataURL('image/jpeg', .8); URL.revokeObjectURL(img.src); d.length > 45000 ? mal() : ok(d) }; img.onerror = mal; img.src = URL.createObjectURL(file) }) }
 function vistaCont() {
   if (!contD) return '<div class="card"><p class="err">No se pudo cargar el contenido.</p></div>';
+  if (secAct === 'marca') return vistaMarca();
   const S = SECC[secAct], L = contD[secAct];
   return `<p class="mut">Lo que cambies aquí lo ven los socios en la app en unos minutos, sin instalar nada nuevo.${contD._version ? ' Último cambio: ' + esc(contD._version) + '.' : ''}</p>
-    <div class="fila noimp" role="tablist">${Object.keys(SECC).map(k => `<button data-csec="${k}" aria-selected="${k === secAct}" class="${k === secAct ? 'pri' : ''}">${SECC[k].t} (${contD[k].length})</button>`).join('')}</div>
+    ${botonesCont()}
     <h2>${S.t}</h2><p class="mut">${S.a}</p>
     ${secAct === 'videos' ? `<datalist id="dlEj">${(window.YQ_EJ || []).map(e => `<option value="${esc(e[0])}">${esc(e[1])} · ${esc(e[2])}</option>`).join('')}</datalist>` : ''}
     <div class="lista">${L.map((x, i) => `<div class="card"><div class="fila" style="align-items:flex-end">${S.c.map(c => campo(secAct, i, c, x[c[0]])).join('')}</div><div class="fila" style="margin-top:8px;justify-content:flex-end">${i > 0 ? `<button data-cup="${i}" aria-label="Subir">↑</button>` : ''}<button data-cdel="${i}">Quitar</button></div></div>`).join('') || '<div class="card"><p class="mut">Aún no hay nada aquí.</p></div>'}</div>
@@ -12931,13 +13042,13 @@ const H3 = t => `<h3 style="font-size:16px;margin:16px 0 4px">${t}</h3>`;
 const PATRONES = () => [...new Set((window.YQ_EJ || []).flatMap(e => (e[3] || '').split(' ').filter(Boolean)))].sort();
 const TIPO_R = { prohibido: 'Prohibido', cargaMax: 'Carga máxima', rango: 'Rango limitado' };
 const encYQC = o => 'YQC-' + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-let ed = null;   /* lo que se está editando en la ficha abierta: rutina (ejercicios y bloques) y plan de nutrición */
+let ed = null, plantillasD = null;   /* lo que se está editando en la ficha abierta: rutina (ejercicios y bloques) y plan de nutrición */
 function edDe(c) {
   if (ed && ed.soc === c.id) return ed;
   const f = c.ficha, pesoU = (f.peso || []).length ? +f.peso[f.peso.length - 1].kg : '';
   const plan = (f.indicaciones || []).find(x => x.clase === 'nutricion' && x.mia);
-  return ed = { soc: c.id, titulo: '', desde: new Date(Date.now() + 864e5).toISOString().slice(0, 10), items: [['', 3, 8, 12, 90, '']], bloques: [{ semanas: 3, nota: 'Volumen' }, { semanas: 1, nota: 'Descarga' }],
-    n: { sexo: 'm', edad: '', talla: '', peso: pesoU, grasa: '', act: 1.55, obj: 0, formula: 'mifflin', protKg: 1.8, grasaPct: 25, revision: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10), nota: plan ? plan.nota || '' : '' },
+  return ed = { soc: c.id, titulo: '', desde: diaLocal(0, 1), items: [['', 3, 8, 12, 90, '']], bloques: [{ semanas: 3, nota: 'Volumen' }, { semanas: 1, nota: 'Descarga' }],
+    n: { sexo: 'm', edad: '', talla: '', peso: pesoU, grasa: '', act: 1.55, obj: 0, formula: 'mifflin', protKg: 1.8, grasaPct: 25, revision: diaLocal(0, 14), nota: plan ? plan.nota || '' : '' },
     comidas: plan ? plan.comidas.map(x => Object.assign({}, x)) : [{ nombre: 'Desayuno', kcal: '', detalle: '' }, { nombre: 'Almuerzo', kcal: '', detalle: '' }, { nombre: 'Once', kcal: '', detalle: '' }, { nombre: 'Cena', kcal: '', detalle: '' }], msg: '' };
 }
 const restrDe = c => (c.ficha.indicaciones || []).filter(x => x.clase === 'restriccion');
@@ -12974,7 +13085,7 @@ function grafico(titulo, pts, unidad, opc) {
 }
 /* exigencia semanal (método de Foster: esfuerzo × minutos). Aviso si la semana supera 1,5 veces el promedio de las 4 anteriores */
 function cargaSemanal(rpe) {
-  const sem = {}; (rpe || []).forEach(x => { const d = new Date((x.dia || x.fecha).slice(0, 10) + 'T12:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = d.toISOString().slice(0, 10); sem[k] = (sem[k] || 0) + (+x.carga || 0) });
+  const sem = {}; (rpe || []).forEach(x => { const d = new Date((x.dia || x.fecha).slice(0, 10) + 'T12:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = diaLocal(d); sem[k] = (sem[k] || 0) + (+x.carga || 0) });
   const L = Object.keys(sem).sort().map(k => ({ x: k, y: sem[k] })); let aviso = '';
   if (L.length >= 3) { const u = L[L.length - 1].y, prev = L.slice(-5, -1), prom = prev.reduce((a, b) => a + b.y, 0) / prev.length; if (prom && u / prom > 1.5) aviso = `La semana del ${L[L.length - 1].x} subió ${Math.round(u / prom * 10) / 10} veces sobre el promedio de las anteriores: más riesgo de lesión. Conviene bajar.`; }
   return { L, aviso };
@@ -13000,7 +13111,7 @@ function seccionFicha(c) {
       <div class="fila" style="margin-top:8px"><button class="pri" data-pfgu="1">Guardar ficha</button></div></details>
     ${H3('Evaluaciones')}${ev.length ? `<div style="overflow:auto"><table><tr><th>Fecha</th><th>Medidas</th><th>Por</th></tr>${ev.map(x => `<tr><td>${esc(x.dia)}</td><td>${MEDIDAS.filter(([k]) => x[k] != null).map(([k, t]) => esc(t.replace(/ \(.*/, '')) + ' ' + esc(x[k])).join(' · ')}${(x.dolor || []).length ? ' · Dolor: ' + x.dolor.map(d => esc(d.zona) + ' ' + d.nivel + '/10').join(', ') : ''}${x.rango ? '<br><small>Rango: ' + esc(x.rango) + '</small>' : ''}${x.pruebas ? '<br><small>Pruebas: ' + esc(x.pruebas) + '</small>' : ''}${x.nota ? '<br><small class="mut">' + esc(x.nota) + '</small>' : ''}</td><td class="mut">${esc(x.autor || '')}</td></tr>`).join('')}</table></div>` : '<p class="mut">Sin evaluaciones.</p>'}
     <details><summary>Nueva evaluación ${kine ? 'de kinesiología' : 'física'}</summary><div class="fila">
-      <div style="flex:1 1 140px"><label for="evDia">Fecha</label><input id="evDia" type="date" value="${new Date().toISOString().slice(0, 10)}"></div>
+      <div style="flex:1 1 140px"><label for="evDia">Fecha</label><input id="evDia" type="date" value="${diaLocal()}"></div>
       ${kine ? `<div style="flex:1 1 100%"><label for="evDolor">Dolor por zona (una por línea: «rodilla derecha 6»)</label><textarea id="evDolor" rows="3" placeholder="rodilla derecha 6&#10;lumbar 2"></textarea></div>
         <div style="flex:1 1 100%"><label for="evRango">Rango de movimiento</label><textarea id="evRango" rows="2" maxlength="400"></textarea></div><div style="flex:1 1 100%"><label for="evPruebas">Pruebas funcionales</label><textarea id="evPruebas" rows="2" maxlength="600"></textarea></div>`
       : MEDIDAS.map(([k, t]) => `<div style="flex:1 1 120px"><label for="ev-${k}">${t}</label><input id="ev-${k}" data-ev="${k}" type="number" step="0.1" inputmode="decimal"></div>`).join('')}
@@ -13020,6 +13131,7 @@ function imprimirInforme(c) {
     <h2>Asistencia</h2><p>${f.asistencia.visitas30} visitas en los últimos 30 días · ${f.asistencia.total} en total${f.asistencia.ultima ? ' · última: ' + esc(f.asistencia.ultima.slice(0, 10)) : ''}</p>
     ${ev.length ? `<h2>Evaluaciones</h2><table>${ev.map(x => `<tr><td>${esc(x.dia)}</td><td>${MEDIDAS.filter(([k]) => x[k] != null).map(([k, t]) => esc(t) + ': ' + esc(x[k])).join(' · ')}${(x.dolor || []).length ? '<br>Dolor: ' + x.dolor.map(d => esc(d.zona) + ' ' + d.nivel + '/10').join(', ') : ''}${x.rango ? '<br>Rango: ' + esc(x.rango) : ''}${x.pruebas ? '<br>Pruebas: ' + esc(x.pruebas) : ''}</td><td class="mut">${esc(x.autor || '')}</td></tr>`).join('')}</table>` : ''}
     ${G.html ? '<h2>Progreso</h2>' + G.html : ''}${G.aviso ? `<p><b>Aviso:</b> ${esc(G.aviso)}</p>` : ''}
+    ${(() => { const fa = (f.indicaciones || []).find(x => x.clase === 'fase'), al = (f.indicaciones || []).find(x => x.clase === 'alta'); return fa ? `<h2>Recuperación</h2><p><b>${esc(fa.nombre)}</b>${fa.zona ? ' · ' + esc(fa.zona) : ''} desde ${esc(fechaCL(fa.desde))}. ${esc(fa.objetivo || '')}</p>${fa.criterios ? `<p>Para avanzar: ${esc(fa.criterios)}</p>` : ''}` : al ? `<h2>Alta de kinesiología</h2><p>${esc(fechaCL(al.dia))} · ${esc(al.autor || '')}: ${esc(al.resumen)}</p>${al.recomendaciones ? `<p>Recomendaciones: ${esc(al.recomendaciones)}</p>` : ''}` : '' })()}
     ${R.length ? `<h2>Restricciones de kinesiología</h2><ul>${R.map(r => `<li>${esc(r.ejercicio ? nombreEj(r.ejercicio) || r.ejercicio : 'Patrón ' + r.patron)}: ${TIPO_R[r.tipo]}${r.tipo === 'cargaMax' ? ' ' + esc(r.valor) + ' kg' : r.tipo === 'rango' ? ' ' + esc(r.valor) : ''}${r.hasta ? ' hasta ' + esc(r.hasta) : ''}. ${esc(r.motivo || '')}</li>`).join('')}</ul>` : ''}
     ${nut ? `<h2>Plan de nutrición</h2><p>${nut.kcal} kcal · proteína ${nut.prot} g · carbohidratos ${nut.carb} g · grasas ${nut.gras} g · aprobado por ${esc(nut.aprobadoPor || '')}${nut.revision ? ' · próximo control ' + esc(nut.revision) : ''}</p>${(nut.comidas || []).map(m => `<div><b>${esc(m.nombre)}</b>${m.kcal ? ' (' + m.kcal + ' kcal)' : ''}: ${esc(m.detalle)}</div>`).join('')}` : ''}
     <p class="mut" style="margin-top:30px">Documento con datos de salud: entregar solo al socio o a quien él autorice.</p></body>`);
@@ -13039,11 +13151,23 @@ function seccionIndicaciones(c) {
       <div style="flex:1 1 140px"><label for="rHasta">Hasta</label><input id="rHasta" type="date"></div>
       <div style="flex:1 1 100%"><label for="rMot">Motivo (lo ve el socio)</label><input id="rMot" maxlength="200" placeholder="Ej: rodilla en fase 1"></div></div>
       <div class="fila" style="margin-top:8px"><button class="pri" data-rguardar="${id}">Guardar restricción</button></div></details>`);
+  /* Fase de recuperación y alta (B4.1, B4.5) */
+  const fase = (f.indicaciones || []).find(x => x.clase === 'fase'), alta = (f.indicaciones || []).find(x => x.clase === 'alta');
+  out.push(H3('Recuperación') + (fase ? `<div><b>${esc(fase.nombre)}</b>${fase.zona ? ' · ' + esc(fase.zona) : ''} <span class="mut">desde ${esc(fechaCL(fase.desde))} · ${esc(fase.autor || '')}</span>${fase.objetivo ? `<div>Objetivo: ${esc(fase.objetivo)}</div>` : ''}${fase.criterios ? `<div class="mut" style="white-space:pre-line">Para avanzar: ${esc(fase.criterios)}</div>` : ''}</div>` : alta ? `<p class="ok">Alta dada el ${esc(fechaCL(alta.dia))} por ${esc(alta.autor || '')}: ${esc(alta.resumen)}</p>${alta.recomendaciones ? `<p class="mut">${esc(alta.recomendaciones)}</p>` : ''}` : '<p class="mut">Sin proceso de recuperación.</p>'));
+  if (['kine', 'jefe'].includes(rol)) out.push(`<details><summary>${fase ? 'Pasar a la siguiente fase' : 'Iniciar recuperación'}</summary><div class="fila">
+      <div style="flex:0 1 90px"><label for="faN">N.º</label><input id="faN" type="number" min="1" max="10" value="${fase ? (fase.numero || 1) + 1 : 1}"></div>
+      <div style="flex:2 1 220px"><label for="faNom">Nombre de la fase</label><input id="faNom" maxlength="60" placeholder="Ej: Fase 2 · Fuerza"></div>
+      <div style="flex:1 1 160px"><label for="faZona">Zona</label><input id="faZona" maxlength="40" value="${esc(fase ? fase.zona || '' : '')}"></div>
+      <div style="flex:1 1 100%"><label for="faObj">Objetivo</label><input id="faObj" maxlength="300"></div>
+      <div style="flex:1 1 100%"><label for="faCri">Criterios para avanzar (lo ve el socio)</label><textarea id="faCri" rows="2" maxlength="600" placeholder="Ej: dolor ≤ 3/10 al caminar · flexión ≥ 110°"></textarea></div></div>
+      <div class="fila" style="margin-top:8px"><button class="pri" data-fagu="1">Guardar fase</button></div></details>
+    ${fase ? `<details><summary>Dar el alta</summary><label for="alRes">Resumen (lo ve el socio y sale en el informe)</label><textarea id="alRes" rows="2" maxlength="800"></textarea><label for="alRec">Recomendaciones</label><textarea id="alRec" rows="2" maxlength="800"></textarea><p class="mut">Al dar el alta se cierran la fase y tus restricciones.</p><div class="fila"><button class="pri" data-algu="1">Dar el alta</button></div></details>` : ''}`);
   /* Rutina por bloques: entrenador, jefe o kine */
   if (['coach', 'jefe', 'kine'].includes(rol)) {
     const mias = (f.indicaciones || []).filter(x => x.clase === 'rutina' && x.mia);
     out.push(H3('Rutina por bloques') + mias.map(x => `<div class="fila" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span><b>${esc(x.titulo)}</b> · ${x.semanas} semanas${x.desde ? ' desde ' + esc(x.desde) : ''} <span class="pill">${x.estado === 'aprobado' ? 'enviada' : 'borrador'}</span><br><small class="mut">${(x.bloques || []).map(b => b.semanas + ' sem ' + esc(b.nota)).join(' → ')}</small></span><span class="fila">${x.estado !== 'aprobado' ? `<button data-rapr="${esc(x.id)}">Aprobar y enviar</button>` : ''}<button data-iret="${esc(x.id)}">Retirar</button></span></div>`).join(''));
     out.push(`<details${E.items.some(i => i[0]) ? ' open' : ''}><summary>Armar rutina nueva</summary>
+      ${(plantillasD || []).length || ['coach', 'jefe'].includes(rol) ? `<div class="fila" style="align-items:flex-end">${(plantillasD || []).length ? `<div style="flex:2 1 220px"><label for="ruPla">Partir de una plantilla del gimnasio</label><select id="ruPla"><option value="">—</option>${plantillasD.map(x => `<option value="${esc(x.id)}">${esc(x.titulo)} · ${esc(x.nivel)}</option>`).join('')}</select></div><button data-plcar="1">Cargar</button>` : ''}${['coach', 'jefe'].includes(rol) ? '<button data-plgu="1">Guardar como plantilla</button>' : ''}</div>` : ''}
       <div class="fila"><div style="flex:2 1 220px"><label for="ruTit">Título</label><input id="ruTit" data-ed="titulo" value="${esc(E.titulo)}" placeholder="Ej: Fuerza 1"></div><div style="flex:1 1 140px"><label for="ruDesde">Desde</label><input id="ruDesde" type="date" data-ed="desde" value="${esc(E.desde)}"></div></div>
       <label>Ejercicios (máximo 15)</label>
       ${E.items.map((it, i) => { const ch = it[0] ? choque(c, it[0]) : []; return `<div class="fila" style="align-items:flex-end;margin-top:4px">
@@ -13099,7 +13223,7 @@ function vistaAlumnos() {
     <h2>Tus alumnos (${clientes.length})</h2>
     <div class="lista">${clientes.length ? clientes.map(c => `<div class="card"><div class="socio"><div class="q"><b>${esc(c.nombre)}</b>
       <div class="mut">${c.asistencia.ultima ? 'Última visita ' + esc(c.asistencia.ultima.slice(0, 10)) : 'Sin visitas'} · ${c.asistencia.visitas30} en 30 días</div>
-      <div class="mut">Comparte contigo: ${c.permisos.length ? c.permisos.map(esc).join(', ') : 'nada aún'}${c.datosNuevos ? ` · ${c.datosNuevos} registros` : ''}</div>${c.alerta ? `<div class="err">⚠ Marcó dolor ${esc(c.alerta.zona)} ${esc(c.alerta.nivel)}/10 esta semana</div>` : ''}</div>
+      <div class="mut">Comparte contigo: ${c.permisos.length ? c.permisos.map(esc).join(', ') : 'nada aún'}${c.datosNuevos ? ` · ${c.datosNuevos} registros` : ''}</div>${c.alerta ? `<div class="err">⚠ Marcó dolor ${esc(c.alerta.zona)} ${esc(c.alerta.nivel)}/10 esta semana</div>` : ''}${c.control ? `<div class="${c.control.vencido ? 'err' : 'ok'}">${c.control.vencido ? '⚠ Control atrasado' : 'Control'}: ${esc(fechaCL(c.control.fecha))}</div>` : ''}</div>
       <div class="fila">${c.celular ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${esc(c.celular.replace(/\D/g, ''))}">WhatsApp</a>` : ''}<button data-ver="${esc(c.id)}">${abierto === c.id ? 'Cerrar' : 'Ver ficha y enviar'}</button></div></div>${abierto === c.id ? tablaCli(c) : ''}</div>`).join('') : '<div class="card"><p class="mut">Aún no tienes alumnos. Envíales tu código o pide que te los asignen.</p></div>'}</div>
     <p id="pmsg" class="ok" role="status"></p>`;
 }
@@ -13110,6 +13234,7 @@ const confirmar = (t, txt) => { if (t.dataset.seguro === '1') return true; t.dat
 async function recargarSocios() { const r = await api('socios'); if (r.ok) datos = r; else await revisarSesion(r) }
 app.addEventListener('input', e => {
   const Dd = e.target.dataset;
+  if (Dd.mk && marcaD) { const ks = Dd.mk.split('.'); let o = marcaD.m; for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]] = o[ks[i]] || {}; o[ks[ks.length - 1]] = e.target.value; if (e.target.type === 'color' || ['tema'].includes(Dd.mk)) { const f = document.activeElement && document.activeElement.id; dibujar(); if (f && $('#' + f)) $('#' + f).focus() } else { const pr = app.querySelector('#mkPrev'); if (pr) { const tmp = document.createElement('div'); tmp.innerHTML = vistaMarca(); pr.replaceWith(tmp.querySelector('#mkPrev')) } } return }
   if (ed && (Dd.ed || Dd.it || Dd.bl || Dd.nu || Dd.co)) {
     const v = e.target.value;
     if (Dd.ed) ed[Dd.ed] = v;
@@ -13124,6 +13249,9 @@ app.addEventListener('input', e => {
   else if (e.target.id === 'bQuien' || e.target.id === 'bSocio') $('#tbB').innerHTML = filasBita($('#bQuien').value.toLowerCase().trim(), $('#bSocio').value.toLowerCase().trim());
 });
 app.addEventListener('change', async e => {
+  if (e.target.dataset.mkmod && marcaD) { marcaD.m.modulos = marcaD.m.modulos || {}; marcaD.m.modulos[e.target.dataset.mkmod] = e.target.checked; return dibujar() }
+  if (e.target.id === 'mkLogo') { const f = e.target.files[0]; if (!f) return; try { marcaD.logoNuevo = await logoReducido(f); contMsg = 'Logo listo. Recuerda guardar.' } catch (x) { contMsg = 'No se pudo usar esa imagen. Prueba con un PNG o JPG más chico.' } return dibujar() }
+  if (e.target.dataset.rpplan) { const id = e.target.dataset.rpplan, v = e.target.value, p = (planesG || [])[+v]; $(`#rp-otro-${id}`).hidden = v !== 'otro'; if (p) { $(`#rp-meses-${id}`).value = mesesDe(p.periodo); $(`#rp-monto-${id}`).value = p.precio } return }
   if (e.target.dataset.cf && contD) { const i = +e.target.dataset.ci; contD[secAct][i][e.target.dataset.cf] = e.target.value; return }
   if (e.target.id !== 'foto') return; const f = e.target.files[0]; if (!f) return;
   const foto = await reducir(f); $('#pmsg').textContent = 'Subiendo foto…'; const r = await api('pro_perfil', { foto });
@@ -13133,7 +13261,7 @@ app.addEventListener('click', async e => {
   const t = e.target.closest('button,a[data-wsp]'); if (!t || !ses) return;
   const D = t.dataset;
   if (D.tab) return abrirPesta(D.tab);
-  if (t.id === 'recargar') { t.disabled = true; saludD = pesta === 'salud' ? null : saludD; cuentasD = pesta === 'equipo' ? null : cuentasD; bitaD = pesta === 'bita' ? null : bitaD; contD = pesta === 'cont' ? null : contD; return iniciar() }
+  if (t.id === 'recargar') { t.disabled = true; saludD = pesta === 'salud' ? null : saludD; cuentasD = pesta === 'equipo' ? null : cuentasD; bitaD = pesta === 'bita' ? null : bitaD; contD = pesta === 'cont' ? null : contD; repD = pesta === 'rep' ? null : repD; clasesD = pesta === 'clases' ? null : clasesD; return iniciar() }
   if (D.wsp) { const c = contactos(); c[D.wsp] = Date.now(); guardar({ contactos: c }); return }
   if (t.id === 'imprimir') return window.print();
   if (t.id === 'imprimirDesc') return imprimirDescarga();
@@ -13146,6 +13274,15 @@ app.addEventListener('click', async e => {
   if (D.asis) { t.disabled = true; const r = await api('asistencia_manual', { socio: D.asis }); await recargarSocios(); dibujar(); $('#sMsg').textContent = r.ok ? (r.repetido ? 'Ya tenía la asistencia marcada hace poco.' : 'Asistencia marcada.') : msjErr(r); return }
   if (D.bajaSocio) { if (!confirmar(t, '¿Dar de baja? Toca de nuevo')) return; const r = await api('socio_baja', { socio: D.bajaSocio }); await recargarSocios(); dibujar(); $('#sMsg').textContent = r.ok ? 'Membresía dada de baja. ' + (r.avisos || '') : msjErr(r); return }
   if (D.alta) { const r = await api('socio_alta', { socio: D.alta }); await recargarSocios(); dibujar(); $('#sMsg').textContent = r.ok ? 'Membresía reactivada.' : msjErr(r); return }
+  if (D.cmar) { const [socio, clase, dia, estado] = D.cmar.split('|'); const r = await api('clase_marcar', { socio, clase, dia, estado }); const q = await api('clase_lista'); if (q.ok) clasesD = q.clases; return dibujar(r.ok ? '' : msjErr(r)) }
+  if (D.renovar) {
+    const id = D.renovar, q = k => $(`#rp-${k}-${id}`), sel = q('plan').value, P = planesG || [];
+    const plan = sel === 'otro' ? q('otro').value.trim() : (P[+sel] || {}).nombre;
+    const r = await api('membresia_renovar', { socio: id, plan, meses: +q('meses').value, monto: +q('monto').value, medio: q('medio').value, desde: q('desde').value });
+    await recargarSocios(); dibujar(); $('#sMsg').textContent = r.ok ? `Pago registrado. ${plan} hasta el ${fechaCL(r.plan.vence)}.` : r.error === 'datos' ? 'Revisa el plan, los meses (1 a 24), el monto y el medio de pago.' : msjErr(r); repD = null; return;
+  }
+  if (D.irsocio) { pesta = 'todos'; filtro = (datos.socios.find(x => x.id === D.irsocio) || {}).nombre || ''; socioAb = D.irsocio; dibujar(); const d = app.querySelector('tr.det details'); if (d) d.open = true; return }
+  if (t.id === 'gtplV') { guardar({ msjV: $('#tplV').value.trim() || MSJ_V }); return dibujar('Mensaje guardado.') }
   if (D.asig) { const cuenta = app.querySelector(`[data-asigsel="${D.asig}"]`).value; t.disabled = true; const r = await api('asignar', { socio: D.asig, cuenta }); await recargarSocios(); dibujar(); $('#sMsg').textContent = r.ok ? 'Asignado. El profesional ya lo ve en su lista.' : msjErr(r); return }
   if (D.desasig) { const [socio, cuenta] = D.desasig.split('|'); const r = await api('desasignar', { socio, cuenta }); await recargarSocios(); dibujar(); $('#sMsg').textContent = r.ok ? 'Asignación quitada.' : msjErr(r); return }
   /* desafíos */
@@ -13173,6 +13310,14 @@ app.addEventListener('click', async e => {
   if (D.cclave) { if (!confirmar(t, '¿Clave nueva? Toca de nuevo')) return; const r = await api('cuenta_clave', { id: D.cclave }); if (!r.ok) return cMsg(D.cclave).textContent = msjErr(r); const c = cuentasD.cuentas.find(x => x.id === D.cclave); credNueva = { titulo: 'Clave nueva creada.', nombre: c.nombre, usuario: r.usuario, clave: r.claveTemporal }; cuentasD = null; return abrirPesta('equipo') }
   if (D.probaja) { if (!confirmar(t, '¿Seguro? Toca de nuevo')) return; const r = await api('pro_baja', { pro: D.probaja }); if (r.ok) { await recargarSocios(); dibujar() } else t.textContent = 'No se pudo'; return }
   /* contenido */
+  if (t.id === 'mkSinLogo') { marcaD.logoNuevo = ''; contMsg = 'Sin logo. Recuerda guardar.'; return dibujar() }
+  if (t.id === 'mkGuardar') {
+    const body = { marca: marcaD.m }; if (marcaD.logoNuevo !== undefined) body.logo = marcaD.logoNuevo;
+    t.disabled = true; const r = await api('marca_guardar', body);
+    if (r.ok) { marcaD.m = r.marca; if (marcaD.logoNuevo !== undefined) { marcaD.logo = marcaD.logoNuevo; marcaD.logoNuevo = undefined } contMsg = 'Marca guardada. Los socios la ven la próxima vez que abran la app.'; try { soloAcento(YunqueMarca.aplicar(Object.assign({ logoData: marcaD.logo }, YunqueMarca.validar(Object.assign({ codigo: ses.gym }, r.marca)).marca), document, '')) } catch (x) { } }
+    else contMsg = 'No se guardó: ' + (r.error === 'logo' ? 'el logo debe ser PNG o JPG y pesar poco.' : r.errores ? 'revisa ' + r.errores.join(', ') + '.' : msjErr(r));
+    return dibujar();
+  }
   if (D.csec) { secAct = D.csec; contMsg = ''; return dibujar() }
   if (t.id === 'cAdd') { const nuevo = {}; SECC[secAct].c.forEach(c => { nuevo[c[0]] = c[2] === 'dia' ? 'lun' : c[2] === 'sel' ? c[3][0][0] : '' }); contD[secAct].push(nuevo); contMsg = ''; dibujar(); const f = app.querySelectorAll('.lista .card'); f[f.length - 1].querySelector('input,textarea,select').focus(); return }
   if (D.cdel) { contD[secAct].splice(+D.cdel, 1); contMsg = 'Quitado. Recuerda guardar.'; return dibujar() }
@@ -13198,6 +13343,10 @@ app.addEventListener('click', async e => {
       else app.querySelectorAll('[data-ev]').forEach(x => { if (x.value !== '') datos[x.dataset.ev] = +x.value });
       const r = await api('indicacion_guardar', { socio: c.id, tipo: 'evaluacion', datos }); return refrescarFicha(c, r.ok ? 'Evaluación guardada.' : 'No se pudo: ' + (r.error === 'datos' ? 'completa al menos una medida (los valores deben ser razonables).' : msjErr(r)));
     }
+    if (D.fagu) { const datos = { numero: +$('#faN').value, nombre: $('#faNom').value.trim(), zona: $('#faZona').value.trim(), objetivo: $('#faObj').value.trim(), criterios: $('#faCri').value.trim() }; const r = await api('indicacion_guardar', { socio: c.id, tipo: 'fase', datos }); return refrescarFicha(c, r.ok ? 'Fase guardada. El socio la ve en la app.' : 'No se pudo: ' + (r.error === 'datos' ? 'ponle nombre a la fase.' : msjErr(r))) }
+    if (D.algu) { if (!confirmar(t, '¿Dar el alta? Toca de nuevo')) return; const r = await api('indicacion_guardar', { socio: c.id, tipo: 'alta', datos: { resumen: $('#alRes').value.trim(), recomendaciones: $('#alRec').value.trim() } }); return refrescarFicha(c, r.ok ? 'Alta registrada. Se cerraron la fase y tus restricciones.' : 'No se pudo: ' + (r.error === 'datos' ? 'escribe un resumen.' : msjErr(r))) }
+    if (D.plcar) { const x = (plantillasD || []).find(p => p.id === $('#ruPla').value); if (!x) return; ed.titulo = x.titulo; ed.items = x.items.map(i => i.slice()); ed.bloques = (x.bloques || []).map(b => Object.assign({}, b)); ed.msg = 'Plantilla cargada: ajústala para ' + c.nombre.split(' ')[0] + '.'; return dibujar() }
+    if (D.plgu) { const items = ed.items.filter(i => i[0]); if (ed.titulo.trim().length < 3 || !items.length) { ed.msg = 'No: ponle título y al menos un ejercicio.'; return dibujar() } const r = await api('plantilla_guardar', { plantilla: { titulo: ed.titulo.trim(), nivel: 'todos', items, bloques: ed.bloques } }); if (r.ok) { const pl = await api('plantillas'); if (pl.ok) plantillasD = pl.plantillas } ed.msg = r.ok ? 'Guardada como plantilla del gimnasio.' : 'No se pudo: ' + msjErr(r); return dibujar() }
     if (D.itadd) { ed.items.push(['', 3, 8, 12, 90, '']); return dibujar() }
     if (D.itdel) { ed.items.splice(+D.itdel, 1); if (!ed.items.length) ed.items.push(['', 3, 8, 12, 90, '']); return dibujar() }
     if (D.bladd) { ed.bloques.push({ semanas: 1, nota: '' }); return dibujar() }
@@ -13237,7 +13386,7 @@ app.addEventListener('click', async e => {
   if (D.ver) {
     abierto = abierto === D.ver ? '' : D.ver; dibujar(); if (!abierto) return;
     const c = clientes.find(x => x.id === abierto); if (c.ficha) return;
-    const r = await api('ficha', { socio: abierto }); if (r.ok) { c.ficha = r.ficha; c.rolF = r.rol; c.envios = r.ficha.envios || c.envios } else { abierto = ''; await revisarSesion(r) } return dibujar(r.ok ? '' : msjErr(r));
+    const [r, pl] = await Promise.all([api('ficha', { socio: abierto }), plantillasD ? Promise.resolve(null) : api('plantillas')]); if (pl && pl.ok) plantillasD = pl.plantillas; if (r.ok) { c.ficha = r.ficha; c.rolF = r.rol; c.envios = r.ficha.envios || c.envios } else { abierto = ''; await revisarSesion(r) } return dibujar(r.ok ? '' : msjErr(r));
   }
   if (t.id === 'gperfil') { const r = await api('pro_perfil', { especialidad: $('#esp').value, whatsapp: $('#wsp').value }); if (r.ok) { yo.profesional = r.profesional; dibujar('Perfil guardado') } return }
   if (D.enviar) {
