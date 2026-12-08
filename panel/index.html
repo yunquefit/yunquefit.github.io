@@ -12809,6 +12809,8 @@ function pestanas() {
   if (puede('salud')) t.push(['salud', 'Salud']);
   if (puede('membresia')) t.push(['venc', 'Por vencer']);
   if (puede('socios') || puede('alumnos')) t.push(['clases', 'Clases']);
+  if (['admin', 'jefe', 'kine', 'nutri', 'coach'].includes(ses.rol)) t.push(['serv', 'Solicitudes']);
+  if (puede('socios')) t.push(['com', 'Comentarios']);
   if (puede('qr')) t.push(['qr', 'QR de la entrada']);
   if (puede('desafios')) t.push(['desaf', 'Desafíos']);
   if (puede('cuentas')) t.push(['equipo', 'Equipo']);
@@ -12824,7 +12826,7 @@ function tarjetaOcup() {
   const o = ocupD; if (!o) return '';
   const N = { vacio: ['Vacío', 'var(--mut)'], tranquilo: ['Tranquilo', 'var(--ok)'], medio: ['Movido', 'var(--warm2,#f59e0b)'], lleno: ['Lleno', 'var(--bad)'] }[o.nivel] || ['', 'var(--mut)'];
   const hs = o.hoy.slice(6, 24), m = Math.max(1, ...hs);
-  return `<div class="card ocup"><div class="oc-t"><span class="punto" style="background:${N[1]}"></span><div><b>${o.ahora}</b> ${o.ahora === 1 ? 'persona' : 'personas'} ahora <span class="tag" style="background:color-mix(in srgb,${N[1]} 16%,transparent);color:${N[1]}">${N[0]}</span><small class="mut">Lo típico de hoy, hora a hora</small></div></div>
+  return `<div class="card ocup"><div class="oc-t"><span class="punto" style="background:${N[1]}"></span><div><b>${o.ahora}</b>${o.capacidad ? ' de ' + o.capacidad : ''} ${o.ahora === 1 && !o.capacidad ? 'persona' : 'personas'} ahora <span class="tag" style="background:color-mix(in srgb,${N[1]} 16%,transparent);color:${N[1]}">${N[0]}</span><small class="mut">Lo típico de hoy, hora a hora</small></div></div>
     ${hs.every(v => !v) ? '<p class="mut" style="margin:0">La curva aparece con las primeras semanas de entradas por QR.</p>' : `<div class="barras" role="img" aria-label="Ocupación típica de hoy por hora">${hs.map((v, i) => `<i title="${i + 6}:00 · ${v}" class="${i + 6 === o.hora ? 'ya' : ''}" style="height:${Math.max(4, Math.round(v / m * 100))}%"></i>`).join('')}</div>
     <div class="horas mut"><span>6</span><span>12</span><span>18</span><span>23</span></div>`}</div>`;
 }
@@ -12836,7 +12838,9 @@ async function cargar() {
   if (pesta === 'equipo') { const r = await api('cuentas'); cuentasD = r.ok ? r : null }
   if (pesta === 'bita') await cargarBita();
   if (pesta === 'cont') await cargarCont();
-  if (pesta === 'rep') { const r = await api('reportes'); repD = r.ok ? r : null }
+  if (pesta === 'rep') { const [r, u] = await Promise.all([api('reportes'), api('uso')]); repD = r.ok ? r : null; usoD = u.ok ? u : null }
+  if (pesta === 'serv') { const r = await api('solicitudes'); servD = r.ok ? r : { error: r } }
+  if (pesta === 'com') { const r = await api('comentarios'); comD = r.ok ? r : { error: r } }
   if (pesta === 'clases') { const r = await api('clase_lista'); clasesD = r.ok ? r.clases : [] }
   if (puede('membresia') && !planesG) { const r = await api('contenido'); planesG = r.ok ? r.planes : [] }
   return { ok: true };
@@ -12860,7 +12864,9 @@ async function abrirPesta(k) {
   if (k === 'equipo' && !cuentasD) { app.querySelector('#cuerpo').innerHTML = cargador(); const r = await api('cuentas'); cuentasD = r.ok ? r : { roles: [], cuentas: [] }; }
   if (k === 'cont' && !contD) { app.querySelector('#cuerpo').innerHTML = cargador(); await cargarCont(); }
   if (k === 'clases' && !clasesD) { app.querySelector('#cuerpo').innerHTML = cargador(); const r = await api('clase_lista'); clasesD = r.ok ? r.clases : []; }
-  if (k === 'rep' && !repD) { app.querySelector('#cuerpo').innerHTML = cargador(); const r = await api('reportes'); repD = r.ok ? r : null; }
+  if (k === 'rep' && !repD) { app.querySelector('#cuerpo').innerHTML = cargador(); const [r, u] = await Promise.all([api('reportes'), api('uso')]); repD = r.ok ? r : null; usoD = u.ok ? u : null; }
+  if (k === 'serv') { app.querySelector('#cuerpo').innerHTML = cargador(); const r = await api('solicitudes'); servD = r.ok ? r : { error: r }; }
+  if (k === 'com') { app.querySelector('#cuerpo').innerHTML = cargador(); const r = await api('comentarios'); comD = r.ok ? r : { error: r }; }
   if (k === 'bita' && !bitaD) { app.querySelector('#cuerpo').innerHTML = cargador(); await cargarBita(); }
   dibujar();
 }
@@ -12884,13 +12890,13 @@ const ICONOS = { riesgo: 'M12 3l9 16H3zM12 10v4M12 17h.01', todos: 'M16 19v-1a4 
   qr: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3', desaf: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3',
   equipo: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1', cont: 'M4 5h16M4 10h16M4 15h10M4 20h7', rep: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
   bita: 'M9 4h6M9 4a2 2 0 0 0-2 2v0h10v0a2 2 0 0 0-2-2M7 6H5v15h14V6h-2M9 12h6M9 16h6', msj: 'M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z',
-  recargar: 'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5' };
+  recargar: 'M21 12a9 9 0 1 1-2.6-6.4M21 4v5h-5', serv: 'M22 12h-4l-3 9L9 3l-3 9H2', com: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2zM8 9h8M8 13h5' };
 const icono = k => ICONOS[k] ? `<svg viewBox="0 0 24 24" aria-hidden="true" style="width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none"><path d="${ICONOS[k]}"/></svg>` : '';
 function dibujar(aviso) {
   const d = datos, R = d && d.resumen, ts = pestanas();
   const kpis = R ? `<div class="kpis"><div class="card kpi"><b>${R.socios}</b>socios</div><div class="card kpi v"><b>${R.hoy}</b>vinieron hoy</div><div class="card kpi r"><b>${R.enRiesgo}</b>en riesgo</div>${puede('membresia') && (R.porVencer || R.vencidos) ? `<div class="card kpi"><b>${R.porVencer}</b>por vencer</div><div class="card kpi r"><b>${R.vencidos}</b>plan vencido</div>` : ''}</div>` : '';
-  const vistas = { riesgo: vistaRiesgo, todos: vistaTodos, qr: vistaQr, alumnos: vistaAlumnos, salud: vistaSalud, desaf: vistaDesaf, cont: vistaCont, venc: vistaVenc, rep: vistaRep, clases: vistaClases, equipo: vistaEquipo, bita: vistaBita, msj: vistaMsj };
-  $('#nav').innerHTML = ts.map(([k, t]) => `<button role="tab" aria-selected="${pesta === k}" data-tab="${k}">${icono(k)}<span>${t}</span>${k === 'salud' && saludD && saludD.length ? ` <span class="pill">${saludD.length}</span>` : ''}</button>`).join('');
+  const vistas = { riesgo: vistaRiesgo, todos: vistaTodos, qr: vistaQr, alumnos: vistaAlumnos, salud: vistaSalud, desaf: vistaDesaf, cont: vistaCont, venc: vistaVenc, rep: vistaRep, serv: vistaServ, com: vistaCom, clases: vistaClases, equipo: vistaEquipo, bita: vistaBita, msj: vistaMsj };
+  $('#nav').innerHTML = ts.map(([k, t]) => `<button role="tab" aria-selected="${pesta === k}" data-tab="${k}">${icono(k)}<span>${t}</span>${k === 'salud' && saludD && saludD.length ? ` <span class="pill">${saludD.length}</span>` : ''}${k === 'serv' && servD && servD.nuevas ? ` <span class="pill">${servD.nuevas}</span>` : ''}${k === 'com' && comD && comD.nuevos ? ` <span class="pill">${comD.nuevos}</span>` : ''}</button>`).join('');
   const sel = $('#nav [aria-selected=true]'); if (sel && innerWidth < 900) sel.scrollIntoView({ block: 'nearest', inline: 'center' });
   const tit = (ts.find(x => x[0] === pesta) || [0, 'Panel'])[1];
   app.innerHTML = `<div class="cabeza noimp"><h1>${tit}</h1><button id="recargar" title="Volver a cargar los datos">${icono('recargar')}<span class="ocultable">Actualizar</span></button></div>${aviso ? `<p class="ok" role="status">${esc(aviso)}</p>` : ''}${pesta === 'rep' ? '' : kpis}${pesta === 'riesgo' || pesta === 'rep' ? tarjetaOcup() : ''}
@@ -13039,7 +13045,49 @@ function vistaRep() {
   return `<div class="kpis">${kpi(S.activos, 'socios activos', 'v')}${kpi(S.porVencer, 'por vencer (7 días)')}${kpi(S.vencidos, 'plan vencido', 'r')}${kpi(datos ? datos.resumen.enRiesgo : '—', 'en riesgo', 'r')}${kpi(S.altasMes, 'altas este mes')}${kpi(S.bajasMes, 'bajas este mes')}</div>
     <h2>Ingresos registrados</h2><div class="card">${barras}<p class="mut">Este mes: <b>${pesos(R.ingresos[5].monto)}</b>${Object.keys(R.mediosMes).length ? ' · ' + Object.keys(R.mediosMes).map(k => esc((MEDIOS_P.find(m => m[0] === k) || [k, k])[1]) + ' ' + pesos(R.mediosMes[k])).join(' · ') : ''}. Solo cuenta lo que Recepción registró al renovar.</p></div>
     <h2>Entradas por día y hora (últimos 30 días)</h2><div class="card">${calor}<p class="mut">Más intenso = más gente. Sirve para decidir horarios de clases y turnos de Recepción.</p></div>
-    <p class="mut">${S.total} socios en total · ${S.conPlan} con plan registrado · ${S.dadosDeBaja} dados de baja.</p>`;
+    <p class="mut">${S.total} socios en total · ${S.conPlan} con plan registrado · ${S.dadosDeBaja} dados de baja.</p>${vistaUso()}`;
+}
+/* ---------- C14 · Lo más usado del gimnasio (en Reportes) ---------- */
+let usoD = null, servD = null, comD = null;
+function vistaUso() {
+  const U = usoD; if (!U) return '';
+  const P = U.populares || [], M = U.maquinas || [], est = P.filter(x => x.estrellas != null).sort((a, b) => b.estrellas - a.estrellas || b.votos - a.votos);
+  const nom = k => esc(nombreEj(k) || k), mx = Math.max(1, ...P.map(x => x.veces));
+  const barra = (v, m) => `<span style="display:inline-block;height:8px;border-radius:4px;background:var(--acc);width:${Math.max(3, Math.round(v / m * 120))}px;vertical-align:middle;margin-right:6px"></span>`;
+  return `<h2>Lo más hecho en el gimnasio (30 días)</h2><div class="card">${P.length ? `<table><tr><th>Ejercicio</th><th>Veces</th><th>Nota</th></tr>${P.slice(0, 15).map(x => `<tr><td>${nom(x.ex)}</td><td>${barra(x.veces, mx)}${x.veces}</td><td>${x.estrellas != null ? '★ ' + String(x.estrellas).replace('.', ',') + ` <small class="mut">(${x.votos})</small>` : '—'}</td></tr>`).join('')}</table>` : '<p class="mut">Aparece cuando los socios comparten sus sesiones o valoran ejercicios (se muestra solo lo que hicieron 3 personas o más).</p>'}
+    ${est.length ? `<p><b>Mejor valorados:</b> ${est.slice(0, 5).map(x => nom(x.ex) + ' ★ ' + String(x.estrellas).replace('.', ',')).join(' · ')}</p>` : ''}
+    <p class="mut">Basado en ${U.sesiones || 0} sesiones compartidas y ${U.visitas || 0} entradas por QR${U.calculado ? ' · calculado ' + esc(U.calculado) : ''}. <button data-usorec="1">Recalcular ahora</button></p></div>
+    <h2>Máquinas más ocupadas</h2><div class="card">${M.length ? `<table><tr><th>Máquina</th><th>Ocupada</th><th>Hora con más fila</th><th>Uso por hora (6 a 23)</th></tr>${M.slice(0, 12).map(m => { const hs = m.horas.slice(6, 24), t = Math.max(1, ...hs); return `<tr><td>${esc(m.nombre)}</td><td>${m.pct}%</td><td>${esc(m.hora)}</td><td><span style="display:inline-flex;gap:1px;align-items:flex-end;height:22px">${hs.map(v => `<i style="display:block;width:5px;height:${Math.max(1, Math.round(v / t * 22))}px;background:var(--acc);opacity:${v ? 1 : .25}"></i>`).join('')}</span></td></tr>` }).join('')}</table><p class="mut">% estimado del horario de apertura en que la máquina está en uso (se proyecta desde las sesiones compartidas a todas las entradas). Sirve para decidir qué máquina comprar o cómo repartir horarios.</p>` : '<p class="mut">Para verlo, en Contenido → Máquinas escribe qué ejercicios se hacen en cada una.</p>'}</div>`;
+}
+/* ---------- C9 · Solicitudes de evaluación y señales (bandeja por rol) ---------- */
+const ROL_N = { kine: 'Kinesiología', nutri: 'Nutrición', coach: 'Entrenador personal' }, EST_S = { nueva: 'Nueva', contactada: 'Contactada', cerrada: 'Cerrada' };
+function vistaServ() {
+  const D = servD; if (!D || D.error) return `<div class="card"><p class="err">No se pudieron cargar las solicitudes${D ? ': ' + esc(msjErr(D.error)) : ''}.</p></div>`;
+  const todos = ['admin', 'jefe'].includes(ses.rol), abiertas = D.solicitudes.filter(x => x.estado !== 'cerrada'), cerradas = D.solicitudes.filter(x => x.estado === 'cerrada');
+  const wsp = x => 'https://wa.me/' + x.celular.replace(/\D/g, '') + '?text=' + encodeURIComponent(`Hola ${x.nombre.split(' ')[0]}, te escribo de ${(datos && datos.gimnasio.nombre) || (ses.gimnasio || {}).nombre || 'tu gimnasio'} por la evaluación que pediste en la app. ¿Cuándo te acomoda?`);
+  const fila = x => `<div class="card socio"><div class="q"><b>${esc(x.nombre || 'Socio')}</b> <span class="tag">${esc(ROL_N[x.rol] || x.rol)}</span> <span class="tag ${x.estado === 'nueva' ? 'nv' : x.estado === 'cerrada' ? '' : 'ok'}">${EST_S[x.estado] || x.estado}</span>
+      <div class="mut">Pidió el ${esc(x.fecha.slice(0, 10).split('-').reverse().join('/'))}${x.motivo ? ' · «' + esc(x.motivo) + '»' : ''}${x.por ? ' · ' + esc(x.por) : ''}</div></div>
+    <div class="fila">${x.celular ? `<a class="btn wsp" href="${esc(wsp(x))}" target="_blank" rel="noopener" data-solwsp="${esc(x.id)}">WhatsApp</a>` : ''}${x.estado !== 'contactada' ? `<button data-solest="${esc(x.id)}|contactada">Contactada</button>` : ''}${x.estado !== 'cerrada' ? `<button data-solest="${esc(x.id)}|cerrada">Cerrar</button>` : `<button data-solest="${esc(x.id)}|nueva">Reabrir</button>`}</div></div>`;
+  return `<p class="mut">Socios que pidieron una evaluación desde la app${todos ? '' : ' para ' + esc(ROL_N[ses.rol] || '')}. La pidieron ellos: puedes escribirles. Los servicios y precios se editan en Contenido → Servicios.</p>
+    ${abiertas.length ? `<div class="lista">${abiertas.map(fila).join('')}</div>` : `<div class="card">${vacioSvg('Sin solicitudes pendientes.')}</div>`}
+    ${todos ? `<h2>Señales compartidas</h2><div class="card"><p class="mut">Socios que aceptaron compartir señales con los profesionales (solo ellos ven quiénes): ${Object.keys(ROL_N).map(k => esc(ROL_N[k]) + ' ' + ((D.senalesPorRol || {})[k] || 0)).join(' · ')}.</p></div>`
+      : `<h2>Posibles interesados</h2><p class="mut">Socios que aceptaron que veas sus señales (por ejemplo, dolor alto). No tienes su celular: aparecerán arriba si piden contacto. Puedes saludarlos en el gimnasio u ofrecerles el servicio en la próxima clase.</p>
+      ${D.senales.length ? `<div class="lista">${D.senales.map(x => `<div class="card socio"><div class="q"><b>${esc(x.nombre || 'Socio')}</b><div class="mut">${x.motivos.map(esc).join(' · ')} · desde ${esc(x.fecha.slice(0, 10).split('-').reverse().join('/'))}</div></div></div>`).join('')}</div>` : '<div class="card"><p class="mut">Nadie por ahora.</p></div>'}`}
+    ${cerradas.length ? `<details><summary>Cerradas (${cerradas.length})</summary><div class="lista">${cerradas.slice(0, 60).map(fila).join('')}</div></details>` : ''}`;
+}
+/* ---------- C14 · Caja de comentarios ---------- */
+const EST_C = { nuevo: 'Nuevo', leido: 'Leído', respondido: 'Respondido' };
+function vistaCom() {
+  const D = comD; if (!D || D.error) return `<div class="card"><p class="err">No se pudieron cargar los comentarios${D ? ': ' + esc(msjErr(D.error)) : ''}.</p></div>`;
+  const col = { Reclamo: 'var(--bad)', 'Máquina mala': 'var(--warm2,#f59e0b)', Felicitación: 'var(--ok)' };
+  const wsp = x => 'https://wa.me/' + x.celular.replace(/\D/g, '') + '?text=' + encodeURIComponent(`Hola ${x.nombre.split(' ')[0]}, gracias por tu comentario en la app de ${(datos && datos.gimnasio.nombre) || ''}. `);
+  const L = D.comentarios, f = x => `<div class="card socio"><div class="q"><b>${esc(x.nombre || 'Socio')}</b> <span class="tag" style="${col[x.tipo] ? `background:color-mix(in srgb,${col[x.tipo]} 16%,transparent);color:${col[x.tipo]}` : ''}">${esc(x.tipo)}</span> <span class="tag ${x.estado === 'nuevo' ? 'nv' : 'ok'}">${EST_C[x.estado] || x.estado}</span>
+      <div style="margin:6px 0;white-space:pre-wrap">${esc(x.texto)}</div><div class="mut">${esc(x.fecha.slice(0, 16).replace('T', ' '))}${x.por ? ' · ' + esc(x.por) : ''}</div></div>
+    <div class="fila">${x.celular ? `<a class="btn" href="${esc(wsp(x))}" target="_blank" rel="noopener" data-comwsp="${esc(x.id)}">Responder por WhatsApp</a>` : ''}${x.estado === 'nuevo' ? `<button data-comest="${esc(x.id)}|leido">Leído</button>` : ''}${x.estado !== 'respondido' ? `<button data-comest="${esc(x.id)}|respondido">Respondido</button>` : ''}</div></div>`;
+  const nuevos = L.filter(x => x.estado === 'nuevo'), resto = L.filter(x => x.estado !== 'nuevo');
+  return `<p class="mut">Sugerencias, reclamos y felicitaciones que mandan los socios desde la app, y los comentarios al terminar una sesión. ${L.filter(x => x.tipo === 'Máquina mala' && x.estado !== 'respondido').length ? '<b>Hay máquinas reportadas:</b> márcalas «fuera de servicio» en Contenido → Máquinas para que la app no las proponga.' : ''}</p>
+    ${nuevos.length ? `<div class="lista">${nuevos.map(f).join('')}</div>` : `<div class="card">${vacioSvg('Sin comentarios nuevos.')}</div>`}
+    ${resto.length ? `<details><summary>Anteriores (${resto.length})</summary><div class="lista">${resto.slice(0, 100).map(f).join('')}</div></details>` : ''}`;
 }
 /* ---------- Clases y reservas (B7.4) ---------- */
 function vistaClases() {
@@ -13146,7 +13194,9 @@ const SECC = {
   planes: { t: 'Planes y precios', a: 'Lo que el socio ve en «Planes». El precio va en pesos, sin puntos.', c: [['nombre', 'Plan', 'text', 40], ['precio', 'Precio ($)', 'number'], ['periodo', 'Período', 'text', 20], ['detalle', 'Detalle', 'text', 200]] },
   recetas: { t: 'Recetas', a: 'Recetas propias del gimnasio, con video si tienen.', c: [['titulo', 'Título', 'text', 60], ['kcal', 'kcal', 'number'], ['prot', 'Proteína (g)', 'number'], ['carb', 'Carbohidratos (g)', 'number'], ['gras', 'Grasas (g)', 'number'], ['ingredientes', 'Ingredientes', 'area', 600], ['pasos', 'Preparación', 'area', 1500], ['video', 'Video (YouTube, Vimeo o Drive)', 'url']] },
   videos: { t: 'Videos propios', a: 'Un video grabado en el gimnasio reemplaza al de YouTube para ese ejercicio. Elige a quién se muestra.', c: [['ejercicio', 'Ejercicio', 'ej'], ['url', 'Video (YouTube, Vimeo o Drive)', 'url'], ['para', 'Para', 'sel', [['todos', 'Todos'], ['principiantes', 'Principiantes'], ['kine', 'Pacientes de kine']]]] },
-  maquinas: { t: 'Máquinas', a: 'Cada máquina con su código. Si está «fuera de servicio», la app no la propone. Imprime los QR para pegarlos en cada máquina.', c: [['id', 'Código', 'text', 10], ['nombre', 'Nombre', 'text', 40], ['estado', 'Estado', 'sel', [['ok', 'Funciona'], ['fuera_de_servicio', 'Fuera de servicio']]], ['nota', 'Nota', 'text', 120], ['video', 'Video', 'url']] }
+  maquinas: { t: 'Máquinas', a: 'Cada máquina con su código. Si está «fuera de servicio», la app no la propone. Imprime los QR para pegarlos en cada máquina.', c: [['id', 'Código', 'text', 10], ['nombre', 'Nombre', 'text', 40], ['estado', 'Estado', 'sel', [['ok', 'Funciona'], ['fuera_de_servicio', 'Fuera de servicio']]], ['nota', 'Nota', 'text', 120], ['video', 'Video', 'url'], ['ejercicios', 'Ejercicios que se hacen en ella (códigos separados por coma; sirve para «máquinas más ocupadas»)', 'text', 300]] },
+  servicios: { t: 'Servicios', a: 'Kinesiología, nutrición o entrenador personal que se cobran aparte del plan. La app se lo ofrece al socio cuando le sirve (por ejemplo, si anota dolor). Si un rol no tiene servicio, la app no ofrece nada de ese rol.', c: [['rol', 'Profesional', 'sel', [['kine', 'Kinesiología'], ['nutri', 'Nutrición'], ['coach', 'Entrenador personal']]], ['nombre', 'Servicio', 'text', 50], ['precio', 'Precio ($)', 'number'], ['periodo', 'Por', 'text', 20], ['detalle', 'Detalle', 'text', 240]] },
+  aforo: { t: 'Aforo', a: 'Cuántas personas caben a la vez y cuánto se queda alguien en promedio. La app usa este dato para cambiar máquinas por alternativas cuando el gimnasio está lleno. Con capacidad 0 se compara con la hora más llena típica del gimnasio.', uno: 1, c: [['capacidad', 'Capacidad (personas a la vez)', 'number'], ['minutos', 'Minutos que se queda una persona', 'number']] }
 };
 const nombreEj = k => { const e = (window.YQ_EJ || []).find(x => x[0] === k); return e ? e[1] : '' };
 async function cargarCont() { const [r, m] = await Promise.all([api('contenido', { todo: true }), api('marca')]); if (!r.ok) { contD = null; return } contD = {}; Object.keys(SECC).forEach(k => { contD[k] = (k === 'videos' ? r.videosLista : r[k]) || [] }); contD._version = r.version; marcaD = { m: (m.ok && m.marca) || { nombre: (ses.gimnasio || {}).nombre || '', colores: { acento: '#ff4f2e', fondo: '#0b0d12', tarjeta: '#151922', texto: '#f2f4f8' }, textos: {}, modulos: {} }, logo: (m.ok && m.logo) || '', logoNuevo: undefined } }
@@ -13199,7 +13249,7 @@ function vistaCont() {
     <h2>${S.t}</h2><p class="mut">${S.a}</p>
     ${secAct === 'videos' ? `<datalist id="dlEj">${(window.YQ_EJ || []).map(e => `<option value="${esc(e[0])}">${esc(e[1])} · ${esc(e[2])}</option>`).join('')}</datalist>` : ''}
     <div class="lista">${L.map((x, i) => `<div class="card"><div class="fila" style="align-items:flex-end">${S.c.map(c => campo(secAct, i, c, x[c[0]])).join('')}</div><div class="fila" style="margin-top:8px;justify-content:flex-end">${i > 0 ? `<button data-cup="${i}" aria-label="Subir">↑</button>` : ''}<button data-cdel="${i}">Quitar</button></div></div>`).join('') || '<div class="card"><p class="mut">Aún no hay nada aquí.</p></div>'}</div>
-    <div class="fila" style="margin-top:10px"><button id="cAdd">Agregar</button><button class="pri" id="contGuardar">Guardar ${S.t.toLowerCase()}</button>${secAct === 'maquinas' && L.length ? '<button id="qrMaq">Imprimir QR de las máquinas</button>' : ''}</div>
+    <div class="fila" style="margin-top:10px">${S.uno && L.length ? '' : '<button id="cAdd">Agregar</button>'}<button class="pri" id="contGuardar">Guardar ${S.t.toLowerCase()}</button>${secAct === 'maquinas' && L.length ? '<button id="qrMaq">Imprimir QR de las máquinas</button>' : ''}</div>
     <p id="cMsg2" class="${/^No|revisa/i.test(contMsg) ? 'err' : 'ok'}" role="status">${esc(contMsg)}</p>`;
 }
 function imprimirQrMaquinas() {
@@ -13317,7 +13367,38 @@ function graficosDe(c) {
   ev.filter(x => x.dolor).forEach(x => x.dolor.forEach(d => (zonas[d.zona] = zonas[d.zona] || []).push({ x: x.dia, y: d.nivel })));
   Object.keys(zonas).forEach(z => g.push(grafico('Dolor · ' + z, zonas[z], '/10', { min: 0, max: 10, linea: 7 })));
   const cs = cargaSemanal(f.rpe); g.push(grafico('Exigencia semanal (esfuerzo × minutos)', cs.L, 'UA'));
+  g.push(somatocarta(ev.filter(x => x.somatotipo).sort((a, b) => a.dia < b.dia ? -1 : 1)));
   return { html: g.filter(Boolean).join(''), aviso: cs.aviso };
+}
+/* Composición corporal: pliegues (mm), perímetros y diámetros (cm). El servidor calcula % de grasa y somatotipo (Heath-Carter). */
+const PLI = [['triceps', 'Tríceps'], ['subescapular', 'Subescapular'], ['biceps', 'Bíceps'], ['cresta', 'Cresta ilíaca'], ['supraespinal', 'Supraespinal'], ['abdominal', 'Abdominal'], ['muslo', 'Muslo'], ['pantorrilla', 'Pantorrilla'], ['pecho', 'Pecho'], ['axilar', 'Axilar']];
+const PER = [['brazoRelajado', 'Brazo relajado'], ['brazoContraido', 'Brazo contraído'], ['pecho', 'Pecho'], ['cintura', 'Cintura'], ['cadera', 'Cadera'], ['muslo', 'Muslo'], ['pantorrilla', 'Pantorrilla']];
+const DIA = [['humero', 'Húmero (biepicondilar)'], ['femur', 'Fémur (biepicondilar)'], ['muneca', 'Muñeca']];
+function formComposicion(u) {
+  u = u || {}; const n = (g, k, t, paso) => `<div style="flex:1 1 110px"><label for="cp-${g}-${k}">${t}</label><input id="cp-${g}-${k}" data-cp="${g}.${k}" type="number" step="${paso || 0.1}" inputmode="decimal"></div>`;
+  return `<details><summary>Nueva evaluación de composición corporal (pliegues y somatotipo)</summary>
+    <p class="mut">Con 4 pliegues (bíceps, tríceps, subescapular y cresta ilíaca) más sexo y edad se calcula el % de grasa (Durnin-Womersley). Sin ellos, con pecho, abdominal y muslo (hombres) o tríceps, cresta y muslo (mujeres): Jackson-Pollock. El somatotipo necesita tríceps, subescapular, supraespinal, pantorrilla, brazo contraído, pantorrilla (perímetro), húmero y fémur.</p>
+    <div class="fila"><div style="flex:1 1 140px"><label for="cpDia">Fecha</label><input id="cpDia" type="date" value="${diaLocal()}"></div>
+      <div style="flex:1 1 110px"><label for="cpSexo">Sexo</label><select id="cpSexo"><option value="">—</option><option value="h"${u.sexo === 'h' ? ' selected' : ''}>Hombre</option><option value="m"${u.sexo === 'm' ? ' selected' : ''}>Mujer</option></select></div>
+      <div style="flex:1 1 90px"><label for="cpEdad">Edad</label><input id="cpEdad" type="number" inputmode="numeric" value="${esc(u.edad || '')}"></div>
+      ${n('b', 'peso', 'Peso (kg)')}${n('b', 'talla', 'Talla (cm)')}</div>
+    <h4 style="margin:10px 0 4px">Pliegues (mm)</h4><div class="fila">${PLI.map(([k, t]) => n('pliegues', k, t, .5)).join('')}</div>
+    <h4 style="margin:10px 0 4px">Perímetros (cm)</h4><div class="fila">${PER.map(([k, t]) => n('perimetros', k, t)).join('')}</div>
+    <h4 style="margin:10px 0 4px">Diámetros óseos (cm)</h4><div class="fila">${DIA.map(([k, t]) => n('diametros', k, t)).join('')}</div>
+    <div class="fila"><div style="flex:1 1 100%"><label for="cpNota">Nota</label><input id="cpNota" maxlength="400"></div></div>
+    <div class="fila" style="margin-top:8px"><button class="pri" data-cpgu="1">Calcular y guardar</button></div></details>`;
+}
+/* somatocarta: X = ecto − endo, Y = 2·meso − (endo + ecto); la última evaluación resaltada */
+function somatocarta(L) {
+  if (!L.length) return ''; const W = 300, H = 260, X = x => W / 2 + x * 15, Y = y => 150 - y * 9, u = L[L.length - 1].somatotipo;
+  const tipo = (() => { const { endo: a, meso: b, ecto: c } = u, m = Math.max(a, b, c); return m === b ? (a > c + .5 ? 'mesomorfo-endomorfo' : c > a + .5 ? 'mesomorfo-ectomorfo' : 'mesomorfo') : m === a ? (b > c + .5 ? 'endomorfo-mesomorfo' : 'endomorfo') : (b > a + .5 ? 'ectomorfo-mesomorfo' : 'ectomorfo'); })();
+  return `<figure style="margin:8px 0;flex:1 1 300px"><figcaption style="font-weight:600">Somatotipo <span class="mut">${[u.endo, u.meso, u.ecto].join(' · ').replace(/\./g, ',')} · ${tipo}</span></figcaption>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Somatocarta" style="width:100%;max-width:420px;background:var(--field);border-radius:10px">
+      <path d="M${X(0)},${Y(12)} Q${X(9)},${Y(6)} ${X(8)},${Y(-8)} Q${X(0)},${Y(-12)} ${X(-8)},${Y(-8)} Q${X(-9)},${Y(6)} ${X(0)},${Y(12)}Z" fill="none" stroke="#8a93a3" stroke-opacity=".5"/>
+      <line x1="${X(0)}" y1="${Y(12)}" x2="${X(0)}" y2="${Y(-2)}" stroke="#8a93a3" stroke-opacity=".35"/><line x1="${X(0)}" y1="${Y(-2)}" x2="${X(-8)}" y2="${Y(-8)}" stroke="#8a93a3" stroke-opacity=".35"/><line x1="${X(0)}" y1="${Y(-2)}" x2="${X(8)}" y2="${Y(-8)}" stroke="#8a93a3" stroke-opacity=".35"/>
+      <text x="${X(0)}" y="14" text-anchor="middle" fill="#8a93a3" font-size="11">Mesomorfo (músculo)</text><text x="8" y="${H - 8}" fill="#8a93a3" font-size="11">Endomorfo (grasa)</text><text x="${W - 8}" y="${H - 8}" text-anchor="end" fill="#8a93a3" font-size="11">Ectomorfo (delgado)</text>
+      ${L.length > 1 ? `<path d="${L.map((e, i) => `${i ? 'L' : 'M'}${X(e.somatotipo.x).toFixed(1)},${Y(e.somatotipo.y).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--acc,#ff4f2e)" stroke-dasharray="3 3"/>` : ''}
+      ${L.map((e, i) => `<circle cx="${X(e.somatotipo.x).toFixed(1)}" cy="${Y(e.somatotipo.y).toFixed(1)}" r="${i === L.length - 1 ? 6 : 3.5}" fill="var(--acc,#ff4f2e)" opacity="${i === L.length - 1 ? 1 : .45}"><title>${esc(e.dia)}</title></circle>`).join('')}</svg></figure>`;
 }
 function seccionFicha(c) {
   const f = c.ficha, rol = c.rolF || ses.rol, per = (f.indicaciones || []).find(x => x.clase === 'perfil') || {}, ev = (f.indicaciones || []).filter(x => x.clase === 'evaluacion').sort((a, b) => a.dia < b.dia ? 1 : -1);
@@ -13327,7 +13408,7 @@ function seccionFicha(c) {
     <details><summary>Editar datos de la ficha</summary><div class="fila">${[['objetivo', 'Objetivo', 120], ['plan', 'Plan vigente', 60], ['alergias', 'Alergias', 200], ['contactoEmergencia', 'Contacto de emergencia', 80]].map(([k, t, m]) => `<div style="flex:1 1 220px"><label for="pf-${k}">${t}</label><input id="pf-${k}" data-pf="${k}" maxlength="${m}" value="${esc(per[k] || '')}"></div>`).join('')}
       ${[['condiciones', 'Condiciones de salud', 400], ['habitos', 'Hábitos (sueño, trabajo, deporte)', 400]].map(([k, t, m]) => `<div style="flex:1 1 100%"><label for="pf-${k}">${t}</label><textarea id="pf-${k}" data-pf="${k}" rows="2" maxlength="${m}">${esc(per[k] || '')}</textarea></div>`).join('')}</div>
       <div class="fila" style="margin-top:8px"><button class="pri" data-pfgu="1">Guardar ficha</button></div></details>
-    ${H3('Evaluaciones')}${ev.length ? `<div style="overflow:auto"><table><tr><th>Fecha</th><th>Medidas</th><th>Por</th></tr>${ev.map(x => `<tr><td>${esc(x.dia)}</td><td>${MEDIDAS.filter(([k]) => x[k] != null).map(([k, t]) => esc(t.replace(/ \(.*/, '')) + ' ' + esc(x[k])).join(' · ')}${(x.dolor || []).length ? ' · Dolor: ' + x.dolor.map(d => esc(d.zona) + ' ' + d.nivel + '/10').join(', ') : ''}${x.rango ? '<br><small>Rango: ' + esc(x.rango) + '</small>' : ''}${x.pruebas ? '<br><small>Pruebas: ' + esc(x.pruebas) + '</small>' : ''}${x.nota ? '<br><small class="mut">' + esc(x.nota) + '</small>' : ''}</td><td class="mut">${esc(x.autor || '')}</td></tr>`).join('')}</table></div>` : '<p class="mut">Sin evaluaciones.</p>'}
+    ${H3('Evaluaciones')}${ev.length ? `<div style="overflow:auto"><table><tr><th>Fecha</th><th>Medidas</th><th>Por</th></tr>${ev.map(x => `<tr><td>${esc(x.dia)}</td><td>${MEDIDAS.filter(([k]) => x[k] != null).map(([k, t]) => esc(t.replace(/ \(.*/, '')) + ' ' + esc(x[k])).join(' · ')}${(x.dolor || []).length ? ' · Dolor: ' + x.dolor.map(d => esc(d.zona) + ' ' + d.nivel + '/10').join(', ') : ''}${x.tipo === 'composicion' ? '<br><small>' + [x.imc ? 'IMC ' + x.imc : '', x.cinturaCadera ? 'cintura/cadera ' + x.cinturaCadera : '', x.sumaPliegues ? 'Σ pliegues ' + x.sumaPliegues + ' mm' : '', x.somatotipo ? 'somatotipo ' + [x.somatotipo.endo, x.somatotipo.meso, x.somatotipo.ecto].join(' · ') : '', x.metodo ? esc(x.metodo) : ''].filter(Boolean).join(' · ').replace(/\./g, ',') + '</small>' : ''}${x.rango ? '<br><small>Rango: ' + esc(x.rango) + '</small>' : ''}${x.pruebas ? '<br><small>Pruebas: ' + esc(x.pruebas) + '</small>' : ''}${x.nota ? '<br><small class="mut">' + esc(x.nota) + '</small>' : ''}</td><td class="mut">${esc(x.autor || '')}</td></tr>`).join('')}</table></div>` : '<p class="mut">Sin evaluaciones.</p>'}
     <details><summary>Nueva evaluación ${kine ? 'de kinesiología' : 'física'}</summary><div class="fila">
       <div style="flex:1 1 140px"><label for="evDia">Fecha</label><input id="evDia" type="date" value="${diaLocal()}"></div>
       ${kine ? `<div style="flex:1 1 100%"><label for="evDolor">Dolor por zona (una por línea: «rodilla derecha 6»)</label><textarea id="evDolor" rows="3" placeholder="rodilla derecha 6&#10;lumbar 2"></textarea></div>
@@ -13335,6 +13416,7 @@ function seccionFicha(c) {
       : MEDIDAS.map(([k, t]) => `<div style="flex:1 1 120px"><label for="ev-${k}">${t}</label><input id="ev-${k}" data-ev="${k}" type="number" step="0.1" inputmode="decimal"></div>`).join('')}
       <div style="flex:1 1 100%"><label for="evNota">Nota</label><input id="evNota" maxlength="400"></div></div>
       <div class="fila" style="margin-top:8px"><button class="pri" data-evgu="${kine ? 'kine' : 'fisica'}">Guardar evaluación</button></div></details>
+    ${kine ? '' : formComposicion(ev.find(x => x.tipo === 'composicion'))}
     ${G.aviso ? `<p class="err">⚠ ${esc(G.aviso)}</p>` : ''}${G.html ? H3('Progreso') + `<div class="fila" style="align-items:flex-start">${G.html}</div>` : ''}
     ${sesn ? `<p class="mut">Sesiones registradas por la app: ${sesn} · tonelaje total ${Math.round(f.sesion.reduce((a, x) => a + (+x.tonelaje || 0), 0)).toLocaleString('es-CL')} kg</p>` : ''}
     <div class="fila" style="margin-top:8px"><button data-informe="${esc(c.id)}">Imprimir informe (PDF)</button></div>`;
@@ -13483,7 +13565,7 @@ app.addEventListener('click', async e => {
   const t = e.target.closest('button,a[data-wsp]'); if (!t || !ses) return;
   const D = t.dataset;
   if (D.tab) return abrirPesta(D.tab);
-  if (t.id === 'recargar') { t.disabled = true; saludD = pesta === 'salud' ? null : saludD; cuentasD = pesta === 'equipo' ? null : cuentasD; bitaD = pesta === 'bita' ? null : bitaD; contD = pesta === 'cont' ? null : contD; repD = pesta === 'rep' ? null : repD; clasesD = pesta === 'clases' ? null : clasesD; return iniciar() }
+  if (t.id === 'recargar') { t.disabled = true; saludD = pesta === 'salud' ? null : saludD; cuentasD = pesta === 'equipo' ? null : cuentasD; bitaD = pesta === 'bita' ? null : bitaD; contD = pesta === 'cont' ? null : contD; repD = pesta === 'rep' ? null : repD; servD = pesta === 'serv' ? null : servD; comD = pesta === 'com' ? null : comD; clasesD = pesta === 'clases' ? null : clasesD; return iniciar() }
   if (D.wsp) { const c = contactos(); c[D.wsp] = Date.now(); guardar({ contactos: c }); return }
   if (t.id === 'imprimir') return window.print();
   if (t.id === 'kioscoAbrir') return abrirKiosco();
@@ -13565,6 +13647,9 @@ app.addEventListener('click', async e => {
     else contMsg = 'No se guardó: ' + (r.error === 'logo' ? 'el logo debe ser PNG o JPG y pesar poco.' : r.errores ? 'revisa ' + r.errores.join(', ') + '.' : msjErr(r));
     return dibujar();
   }
+  if (D.solest) { const [id, e] = D.solest.split('|'); t.disabled = true; const r = await api('solicitud_estado', { id, estado: e }); const x = await api('solicitudes'); servD = x.ok ? x : servD; return dibujar(r.ok ? 'Listo.' : 'No se pudo: ' + msjErr(r)) }
+  if (D.comest) { const [id, e] = D.comest.split('|'); t.disabled = true; const r = await api('comentario_estado', { id, estado: e }); const x = await api('comentarios'); comD = x.ok ? x : comD; return dibujar(r.ok ? 'Listo.' : 'No se pudo: ' + msjErr(r)) }
+  if (D.usorec) { t.disabled = true; const u = await api('uso', { recalcular: true }); usoD = u.ok ? u : usoD; return dibujar(u.ok ? 'Recalculado.' : 'No se pudo: ' + msjErr(u)) }
   if (D.csec) { secAct = D.csec; contMsg = ''; return dibujar() }
   if (t.id === 'cAdd') { const nuevo = {}; SECC[secAct].c.forEach(c => { nuevo[c[0]] = c[2] === 'dia' ? 'lun' : c[2] === 'sel' ? c[3][0][0] : '' }); contD[secAct].push(nuevo); contMsg = ''; dibujar(); const f = app.querySelectorAll('.lista .card'); f[f.length - 1].querySelector('input,textarea,select').focus(); return }
   if (D.cdel) { contD[secAct].splice(+D.cdel, 1); contMsg = 'Quitado. Recuerda guardar.'; return dibujar() }
@@ -13589,6 +13674,12 @@ app.addEventListener('click', async e => {
       if (D.evgu === 'kine') { datos.dolor = $('#evDolor').value.split('\n').map(l => { const m = /^(.+?)\s+(\d{1,2})\s*(\/\s*10)?$/.exec(l.trim()); return m ? { zona: m[1], nivel: +m[2] } : null }).filter(Boolean); datos.rango = $('#evRango').value.trim(); datos.pruebas = $('#evPruebas').value.trim() }
       else app.querySelectorAll('[data-ev]').forEach(x => { if (x.value !== '') datos[x.dataset.ev] = +x.value });
       const r = await api('indicacion_guardar', { socio: c.id, tipo: 'evaluacion', datos }); return refrescarFicha(c, r.ok ? 'Evaluación guardada.' : 'No se pudo: ' + (r.error === 'datos' ? 'completa al menos una medida (los valores deben ser razonables).' : msjErr(r)));
+    }
+    if (D.cpgu) {
+      const datos = { tipo: 'composicion', dia: $('#cpDia').value, sexo: $('#cpSexo').value, edad: +$('#cpEdad').value || '', nota: $('#cpNota').value.trim(), pliegues: {}, perimetros: {}, diametros: {} };
+      app.querySelectorAll('[data-cp]').forEach(x => { if (x.value === '') return; const [g, k] = x.dataset.cp.split('.'); if (g === 'b') datos[k] = +x.value; else datos[g][k] = +x.value });
+      const r = await api('indicacion_guardar', { socio: c.id, tipo: 'evaluacion', datos });
+      return refrescarFicha(c, r.ok ? 'Composición guardada: el % de grasa y el somatotipo quedaron calculados.' : 'No se pudo: ' + (r.error === 'datos' ? 'faltan peso y talla (con valores razonables).' : msjErr(r)));
     }
     if (D.fagu) { const datos = { numero: +$('#faN').value, nombre: $('#faNom').value.trim(), zona: $('#faZona').value.trim(), objetivo: $('#faObj').value.trim(), criterios: $('#faCri').value.trim() }; const r = await api('indicacion_guardar', { socio: c.id, tipo: 'fase', datos }); return refrescarFicha(c, r.ok ? 'Fase guardada. El socio la ve en la app.' : 'No se pudo: ' + (r.error === 'datos' ? 'ponle nombre a la fase.' : msjErr(r))) }
     if (D.algu) { if (!confirmar(t, '¿Dar el alta? Toca de nuevo')) return; const r = await api('indicacion_guardar', { socio: c.id, tipo: 'alta', datos: { resumen: $('#alRes').value.trim(), recomendaciones: $('#alRec').value.trim() } }); return refrescarFicha(c, r.ok ? 'Alta registrada. Se cerraron la fase y tus restricciones.' : 'No se pudo: ' + (r.error === 'datos' ? 'escribe un resumen.' : msjErr(r))) }
