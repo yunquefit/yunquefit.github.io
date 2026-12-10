@@ -1,0 +1,70 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>YUNQUE · Ventas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c0d10;color:#eef0f4;font:15px/1.5 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:20px 14px;display:flex;flex-direction:column;gap:14px}
+h1{margin:0;font-size:24px}h2{margin:0 0 8px;font-size:17px}.card{background:#171a20;border:1px solid #2a303c;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+input{font:15px system-ui;color:#eef0f4;background:#0f1217;border:1px solid #2a303c;border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+button{font:600 15px system-ui;color:#111;background:#ff4f2e;border:0;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}button.sec{background:#212631;color:#eef0f4;border:1px solid #2a303c}
+.fila{display:flex;gap:8px;flex-wrap:wrap}.fila>*{flex:1 1 160px}.mut{color:#9aa3b3;font-size:13px}label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.item{border-top:1px solid #2a303c;padding-top:8px;display:flex;flex-direction:column;gap:4px}.cod{font:700 20px ui-monospace,monospace;letter-spacing:4px;color:#ffd27a}
+.est{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#212631}a{color:#ffd27a}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>YUNQUE · Ventas</h1>
+<p class="mut">Solo para Braulio. Crea códigos de demo, mira los pedidos y manda el link de la mantención.</p>
+<form class="card" id="fEntrar"><label for="clave">Tu clave de administrador (ADMIN_CLAVE)</label><input id="clave" type="password" autocomplete="current-password" required><button type="submit">Entrar</button><div class="mut" id="eEntrar" role="alert"></div></form>
+<section id="dentro" hidden>
+  <form class="card" id="fDemo"><h2>Nuevo código de demo</h2>
+    <div class="fila"><label>Para (gimnasio)<input id="para" maxlength="60" placeholder="Gimnasio Brutal"></label><label>Horas<input id="horas" type="number" min="1" max="72" value="24"></label></div>
+    <button type="submit">Crear código</button><div id="nuevo"></div></form>
+  <div class="card"><div class="fila" style="align-items:center"><h2 style="margin:0">Pedidos</h2><button class="sec" type="button" id="recargar" style="flex:0 0 auto">Actualizar</button></div><div class="mut" id="resumen"></div><div id="pedidos"></div></div>
+  <div class="card"><h2>Códigos de demo</h2><div id="demos"></div></div>
+</section>
+</main>
+<script>
+'use strict';
+const SRV = 'https://script.google.com/macros/s/AKfycbwjfKZwHc1UYogMj3PMXvNcNf7LBbFqmwABpzxOP-Jen1FPNuPbLL6MEaqA7rhC-Loh/exec';
+const DEMO = 'https://yunquefit.github.io/demo/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pesos = n => '$' + String(Math.round(n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+let clave = '';
+try { clave = sessionStorage.getItem('yunque-ventas') || ''; } catch (e) { }
+async function api(accion, datos) { const r = await fetch(SRV, { method: 'POST', body: JSON.stringify(Object.assign({ accion, clave }, datos || {})) }); return r.json(); }
+const ESTADOS = { pendiente: 'Sin pagar', adelanto: 'Adelanto pagado', pagado: 'Implementación pagada', activo: 'Activo', 'a convenir': 'A convenir' };
+async function cargar() {
+  const [p, d] = await Promise.all([api('pedidos'), api('demos')]);
+  if (!p.ok) { $('#dentro').hidden = true; $('#fEntrar').hidden = false; $('#eEntrar').textContent = p.error === 'clave' ? 'Clave incorrecta (o demasiados intentos: espera 15 min).' : 'No se pudo conectar.'; return; }
+  $('#fEntrar').hidden = true; $('#dentro').hidden = false;
+  $('#resumen').textContent = `Cupos fundador libres: ${p.cuposFundador} de 3.` + (p.modoPrueba ? ' Pagos en MODO PRUEBA: falta MP_TOKEN en el servidor.' : '');
+  $('#pedidos').innerHTML = p.pedidos.length ? p.pedidos.map(x => `<div class="item"><b>${esc(x.gimnasio)} <span class="est">${esc(ESTADOS[x.estado] || x.estado)}</span></b>
+    <span>${esc(x.contacto)} · <a href="https://wa.me/${esc(x.celular.replace(/\D/g, ''))}" target="_blank" rel="noopener">${esc(x.celular)}</a> · ${esc(x.correo)}</span>
+    <span class="mut">${esc(x.fecha)} · ${x.socios} socios · implementación ${pesos(x.implementacion)}${x.fundador ? ' (fundador)' : ''} · adelanto ${pesos(x.adelanto)} · saldo ${pesos(x.saldo)} · mantención ${pesos(x.mantencion)}/mes</span>
+    <span class="mut">Colores ${esc(x.colores)} · ${x.logo ? `<a href="${esc(x.logo)}" target="_blank" rel="noopener">logo</a>` : 'sin logo'} · ${esc(x.modificaciones || 'sin ajustes')}</span>
+    ${x.suscripcion ? `<span class="mut">Mantención: ${esc(x.suscripcion.split('|')[1] || '')}</span>` : ''}
+    ${x.estado === 'pagado' && !x.suscripcion ? `<button class="sec" type="button" data-mant="${esc(x.id)}">Crear link de la mantención</button>` : ''}<span class="mut">${esc(x.id)}</span></div>`).join('') : '<p class="mut">Aún no hay pedidos.</p>';
+  if (d.ok) $('#demos').innerHTML = d.demos.length ? d.demos.map(x => `<div class="item"><span><span class="cod">${esc(x.codigo)}</span> ${esc(x.para)} <span class="est">${esc(x.estado)}</span></span>
+    <span class="mut">Creado ${esc(x.creado)}${x.vence ? ' · vence ' + esc(x.vence) : ''} · ${x.usos} entradas</span></div>`).join('') : '<p class="mut">Aún no hay códigos.</p>';
+}
+function mensaje(c, para) { return `Hola${para ? ' ' + para : ''}! Te dejo la demo de YUNQUE: la app de tus socios y el panel de tu gimnasio, funcionando. Dura 24 horas desde que la abres.\n${DEMO}?codigo=${c}\nCódigo: ${c}`; }
+$('#fEntrar').addEventListener('submit', e => { e.preventDefault(); clave = $('#clave').value; try { sessionStorage.setItem('yunque-ventas', clave); } catch (x) { } cargar(); });
+$('#fDemo').addEventListener('submit', async e => {
+  e.preventDefault(); const r = await api('demo_crear', { para: $('#para').value, horas: +$('#horas').value });
+  if (!r.ok) { $('#nuevo').textContent = 'No se pudo crear.'; return; }
+  const m = mensaje(r.codigo, r.para);
+  $('#nuevo').innerHTML = `<p><span class="cod">${esc(r.codigo)}</span></p>${r.llaveLista ? '' : '<p class="mut">OJO: falta DEMO_LLAVE en el servidor; la demo no abrirá.</p>'}
+    <div class="fila"><a href="https://wa.me/?text=${encodeURIComponent(m)}" target="_blank" rel="noopener"><button type="button" style="width:100%">Mandar por WhatsApp</button></a><button class="sec" type="button" id="copiar">Copiar mensaje</button></div>`;
+  $('#copiar').onclick = () => navigator.clipboard && navigator.clipboard.writeText(m).then(() => { $('#copiar').textContent = 'Copiado'; });
+  $('#para').value = ''; cargar();
+});
+document.addEventListener('click', async e => {
+  if (e.target.id === 'recargar') return cargar();
+  const id = e.target.dataset && e.target.dataset.mant; if (!id) return;
+  const r = await api('pedido_mantencion', { id });
+  if (r.prueba) return alert('Modo prueba: falta MP_TOKEN en el servidor.');
+  if (!r.ok) return alert('No se pudo crear el link.');
+  const m = `Hola! Tu app YUNQUE ya está funcionando. Este es el link para activar la mantención mensual (${pesos(r.monto)} al mes, con tu tarjeta):\n${r.url}`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(m), '_blank', 'noopener'); cargar();
+});
+if (clave) cargar();
+</script>
+</body></html>
