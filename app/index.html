@@ -21,6 +21,41 @@
     tapa();addEventListener('DOMContentLoaded',tapa);setTimeout(tapa,1500);
   }
 }catch(e){}})();
+</script><script>
+/* YUNQUE · Demo de muestra: si la app se arma con YUNQUE_DEMO_HORAS=24, deja de funcionar a las 24 h de abrirse la primera vez. En la versión normal (0) no hace nada. */
+(function(){
+  var HORAS=0;/*DEMO_HORAS*/
+  var CONTACTO='¿Te gustó? Escríbeme por Instagram @brauw.brauw o al +56 9 8799 7283 y te armo tu app con el logo y los colores de tu gimnasio.';/*DEMO_CONTACTO*/
+  var PANEL='https://yunquefit.github.io/demo/';/* demo del panel del gimnasio (CLAUDE 2): pide el código de 6 letras que manda Braulio */
+  try{var q=new URLSearchParams(location.search).get('demo');if(q!==null&&+q>0)HORAS=+q}catch(e){}
+  if(!(HORAS>0))return;
+  var K='yunque-demo-ini',ini=0;
+  try{ini=+localStorage.getItem(K)||0;if(!ini){ini=Date.now();localStorage.setItem(K,String(ini))}}catch(e){ini=Date.now()}
+  var fin=ini+HORAS*3600e3;
+  function bloquear(){
+    document.documentElement.innerHTML='<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Demo terminada</title></head><body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b0f14;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px"><div style="max-width:340px"><div style="font-size:52px">⏱️</div><h1 style="font-size:24px;margin:12px 0 8px">Tu demo terminó</h1><p style="opacity:.8;line-height:1.5;margin:0 0 14px">Esta app era una versión de muestra y duraba 1 día.</p><p style="opacity:.8;line-height:1.5;margin:0 0 18px">'+CONTACTO+'</p><a href="'+PANEL+'" style="display:block;background:#ff4f2e;color:#111;font-weight:700;text-decoration:none;border-radius:12px;padding:14px">Ver el panel del gimnasio</a><a href="https://www.instagram.com/brauw.brauw/" style="display:block;color:#ffd27a;margin-top:14px">Instagram @brauw.brauw</a></div></body>';
+  }
+  function chequear(){if(Date.now()>=fin){bloquear();return true}return false}
+  if(chequear())return;
+  setInterval(chequear,30000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)chequear()});
+  function aviso(){
+    if(document.getElementById('demoBar'))return;
+    var b=document.createElement('div');b.id='demoBar';
+    b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#f5a623;color:#111;font:600 12px system-ui,sans-serif;text-align:center;padding:4px 8px;pointer-events:none';
+    function t(){var m=Math.max(0,Math.round((fin-Date.now())/60000)),h=Math.floor(m/60);b.textContent='DEMO de muestra · quedan '+(h>0?h+' h '+(m%60)+' min':m+' min')}
+    t();setInterval(t,60000);document.body.appendChild(b);
+    /* Botón para el dueño: abre la demo del panel (lo pidió Braulio: de la app al panel) */
+    var p=document.createElement('a');p.id='demoPanel';p.href=PANEL;p.target='_blank';p.rel='noopener';
+    p.textContent='¿Eres dueño o administrador? Prueba el panel';
+    p.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:99998;background:#ff4f2e;color:#111;font:700 14px system-ui,sans-serif;text-align:center;text-decoration:none;border-radius:12px;padding:13px 10px;box-shadow:0 6px 20px rgba(0,0,0,.45)';
+    var x=document.createElement('button');x.type='button';x.setAttribute('aria-label','Ocultar');x.textContent='×';
+    x.style.cssText='position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#111;font:700 20px system-ui;cursor:pointer';
+    x.onclick=function(e){e.preventDefault();e.stopPropagation();p.remove()};
+    p.appendChild(x);document.body.appendChild(p);
+  }
+  if(document.body)aviso();else document.addEventListener('DOMContentLoaded',aviso);
+})();
 </script>
 <title>YUNQUE</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-180.png"><link rel="icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content="YUNQUE: rutinas de gym, CrossFit y calistenia, kinesiología y nutrición en tu bolsillo."><link rel="preconnect" href="https://fonts.googleapis.com">
@@ -656,6 +691,10 @@ button.rdyc{font:inherit;cursor:pointer}
 .m3d-cta b{font-size:18px}.m3d-cta span{color:var(--mut)}
 .pill.pri{color:var(--acc);border-color:var(--acc)}.pill.sec{color:var(--warm)}
 .chip .mwk{font-style:normal;font-size:12px;background:var(--acc);color:#fff;border-radius:9px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+
+/* etiquetas de ejercicios CrossFit y calistenia (ya no son modos) */
+.mtag.tcf{background:color-mix(in srgb,#f97316 18%,transparent);color:#f97316;border-color:#f97316;font-weight:700}
+.mtag.tcali{background:color-mix(in srgb,#a855f7 18%,transparent);color:#a855f7;border-color:#a855f7;font-weight:700}
 </style>
 <style>
 /* PREMIUM · texturas de gimnasio (CLAUDE 1). Solo adorno: no cambia tamaños ni posiciones.
@@ -13656,7 +13695,7 @@ const TODAY=iso(new Date());
 let st={p:null,t0:TODAY,theme:'dark',unit:'kg',swap:{},sets:{},notes:{},log:[],joints:{lumbar:0,rodilla:0,hombro:0,codo:0,tobillo:0},ready:{},deload:null,deloadAt:null,sessStart:null,selJoint:'lumbar',mF:'ALL',slow:false};
 try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLDKEY));if(s)st={...st,...s,joints:{...st.joints,...(s.joints||{})}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-if(st.p){if(st.p.mode==='sport'){st.p.mode='hyp';st.p.sportOn=true}if(!['hyp','cf','cali'].includes(st.p.mode))st.p.mode='hyp';if(!st.p.sd)st.p.sd=[1,3];if(!st.p.sport)st.p.sport='karate'}
+if(st.p){if(st.p.mode==='sport'){st.p.mode='hyp';st.p.sportOn=true}st.p.mode='hyp';/* YUNQUE es para gimnasio: un solo modo; CrossFit y calistenia quedan como etiquetas en los ejercicios */if(!st.p.sd)st.p.sd=[1,3];if(!st.p.sport)st.p.sport='karate'}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(d,o)=>d.toLocaleDateString('es-CL',o||{weekday:'short',day:'numeric',month:'short'});
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
@@ -13762,7 +13801,7 @@ function figure2d(id,badge,glow=true){const e=EX[id];
   return `<div class="fig" data-fig><div class="fig-top"><span class="fig-badge">${esc(badge||e.eq)}</span>${y3dBtn(id)}<button class="fig-ctrl" data-slow>${st.slow?'0,5x lento':'1x normal'}</button></div>
   <svg viewBox="0 0 200 150" data-ex="${id}" data-glow="${glow?1:0}" role="img" aria-label="${esc(e.n)}"></svg>
   <div class="tempo-bar"><span><i class="tdot"></i><b data-ph>${tag||'Fase'}</b></span><span>${esc(e.tempo||e.d||'')}</span></div></div>`}
-function mtags(e){return `<div class="mtags">${(e.pri||[]).map(m=>`<span class="mtag pri">${esc(MUSCLES[m].n)}</span>`).join('')}${(e.sec||[]).map(m=>`<span class="mtag sec">${esc(MUSCLES[m].n)}</span>`).join('')}</div>`}
+function mtags(e){return `<div class="mtags">${e.mod==='cf'?'<span class="mtag tcf">CrossFit</span>':e.mod==='cali'?'<span class="mtag tcali">Calistenia</span>':''}${(e.pri||[]).map(m=>`<span class="mtag pri">${esc(MUSCLES[m].n)}</span>`).join('')}${(e.sec||[]).map(m=>`<span class="mtag sec">${esc(MUSCLES[m].n)}</span>`).join('')}</div>`}
 function simpleCard(id,i,badge){const e=EX[id];
   return `<article class="card sm" id="c-${id}">${figure(id,badge)}<div class="body"><span class="pill">Paso ${i}</span><h3>${esc(e.n)}</h3><p class="dose sm">${esc(e.d||'')}</p>${techUl(e)}<a class="yt" href="${yt(e.q)}" target="_blank" rel="noopener">Ver video ↗</a></div></article>`}
 function rowHtml(k,r,i,ds){
@@ -13798,7 +13837,7 @@ function vHoy(){
   let hero;
   if(next){const day=plan[next.s],isT=next===today,low=isT&&r&&r.score<50;
     hero=`<div class="hero" style="--c:${day.col}"><span class="hero-tag">${isT?'Hoy toca':'Próximo: '+fmt(next.d,{weekday:'long',day:'numeric'})}${next.light?' · versión suave antes del turno':''}</span>
-    <h2>${day.name} · ${esc(day.title)}</h2><p>${esc(MODES[p.mode].n)} · ${day.items.length} ejercicios${next.pre?' · mañana tienes deporte: sin pierna pesada':''}${low?' · recuperación baja: te sugerimos la versión suave':''}</p>
+    <h2>${day.name} · ${esc(day.title)}</h2><p>${day.items.length} ejercicios${next.pre?' · mañana tienes deporte: sin pierna pesada':''}${low?' · recuperación baja: te sugerimos la versión suave':''}</p>
     <div class="hero-b"><button class="go" data-go="${day.di}|${next.light||low?1:0}|${next.pre?1:0}">${isT?'Entrenar ahora':'Ver rutina'} →</button><button class="go ghost-w" data-view="kine">Chequeo kinesiológico</button></div></div>`}
   else hero=`<div class="hero"><h2>Sin entrenamientos próximos</h2><button class="go" data-view="set">Revisar ajustes</button></div>`;
   hero=heroFor(p,next,plan,hero,today);
@@ -13808,7 +13847,7 @@ function vHoy(){
   const extra=`<h2 class="h">Tu día</h2><div class="g2">`+`<div class="box tile"><div class="rk-h"><b>Kine</b><button class="ghost" data-view="kine">Abrir</button></div><p class="meta">${kin.length?kin.map(([k,v])=>`${esc(JOINTS[k].n)} ${v}/10`).join(' · ')+' — tu rutina ya está adaptada':'Sin molestias reportadas. Si algo duele, márcalo y la rutina se adapta sola.'}</p></div>`
    +(p.sportOn?`<div class="box tile"><div class="rk-h"><b>${esc(SPORTS[p.sport].n)}</b><button class="ghost" data-view="set">Cambiar</button></div><p class="meta">${nextSp?'Próxima práctica: '+fmt(nextSp.d,{weekday:'long',day:'numeric'}):'Marca tus días de deporte en Ajustes.'} El día anterior no hay pierna pesada ni saltos.</p><label class="tog"><input type="checkbox" id="hard"${st.hard[TODAY]?' checked':''}> Hoy tuve una sesión dura</label></div>`:'')
    +`</div>`+(p.mode==='cali'?`<div class="box"><div class="rk-h"><b>Árbol de habilidades</b><button class="ghost" data-view="skills">Ver todo</button></div><div class="macros">${Object.entries(SKILLS).map(([k,S])=>`<div><span>${esc(S.n)}</span><b>${Math.min(st.skills[k]||0,S.lv.length-1)+1}/${S.lv.length}</b></div>`).join('')}</div></div>`:'')+(p.mode==='cf'&&next?`<div class="box"><div class="rk-h"><b>Próximo WOD</b><button class="ghost" data-act="wodfree">Reloj libre</button></div><p class="meta">${esc(plan[next.s].wod?plan[next.s].wod.label:'')}</p></div>`:'')+nutriCard();
-  return `<h1 class="hi">Hola${p.name?', '+esc(p.name):''}</h1><p class="lead">Modo <b class="accb">${esc(MODES[p.mode].n)}</b>${p.sportOn?' + '+esc(SPORTS[p.sport].n):''} · cambia de modo con el botón de arriba</p>${hero}${guideCard()}${creatorCta()}${gymHoy()}${window.gymOfertas?gymOfertas():''}${typeof descCard==='function'?descCard():''}${faenaCard()}${plan90()}${rehabCard()}${readyCard()}${waterCard()}${maqCta()}${tecCta()}${alerts(A)}${rd}${gtgBox(p,today)}${extra}
+  return `<h1 class="hi">Hola${p.name?', '+esc(p.name):''}</h1>${p.sportOn?`<p class="lead">Gimnasio + <b class="accb">${esc(SPORTS[p.sport].n)}</b></p>`:''}${hero}${guideCard()}${creatorCta()}${gymHoy()}${window.gymOfertas?gymOfertas():''}${typeof descCard==='function'?descCard():''}${faenaCard()}${plan90()}${rehabCard()}${readyCard()}${waterCard()}${maqCta()}${tecCta()}${alerts(A)}${rd}${gtgBox(p,today)}${extra}
   <h2 class="h">Próximos 7 días</h2><div class="strip">${cal.slice(0,7).map(c=>dayCell(c,plan)).join('')}</div>
   <div class="stats"><div><b>${st.log.length}</b>entrenamientos</div><div><b>${(A.vol/1000).toFixed(1)} t</b>tonelaje total</div><div><b>${A.sets}</b>series efectivas</div></div>
   <div class="box rank"><div class="rk-h"><span class="rk-t">${rk.t}</span><span class="meta">${rk.s} · ${Math.round(A.vol).toLocaleString('es-CL')} / ${rk.next.toLocaleString('es-CL')} kg</span></div><div class="prog-bar"><i style="width:${rk.pct}%"></i></div></div>`;
@@ -13819,7 +13858,7 @@ function dayCell(c,plan){const day=c.s>=0?plan[c.s]:null,t=iso(c.d)===TODAY;
 function vPlan(){
   const plan=buildPlan(st.p),day=dayBy(plan,sel);sel=day.di;const mods={light:selLight,deload:deloadActive(),pre:selPre};
   return `<div class="chips">${plan.map(d=>`<button class="chip${d.di===sel?' on':''}" style="--c:${d.col}" data-sel="${d.di}">${d.name}<small>${esc(d.title)}</small></button>`).join('')}</div>
-  <div class="dayhead" style="--c:${day.col}"><div><span class="mode-tag">${esc(MODES[st.p.mode].n)}</span><h2>${day.name}: ${esc(day.title)}</h2><p class="meta">${mods.deload?'Semana de descarga · ':''}Toca ✓ al terminar cada serie: el descanso parte solo</p></div>
+  <div class="dayhead" style="--c:${day.col}"><div><h2>${day.name}: ${esc(day.title)}</h2><p class="meta">${mods.deload?'Semana de descarga · ':''}Toca ✓ al terminar cada serie: el descanso parte solo</p></div>
   <div class="dh-b"><label class="tog"><input type="checkbox" id="light"${selLight?' checked':''}> Versión suave</label>${st.p.sportOn?`<label class="tog"><input type="checkbox" id="pre"${selPre?' checked':''}> Mañana tengo ${esc(SPORTS[st.p.sport].n.split(' /')[0].toLowerCase())}</label>`:''}${day.items.length?'<button class="ghost big" data-act="run">▶ Empezar</button>':''}</div></div>
   ${planHeader(day,mods)}${planList(day,mods)}${day.notes.map(n=>`<div class="alert red">${esc(n)}. Consulta con un profesional antes de volver a cargarlo.</div>`).join('')}
   ${modeSections(day,mods)}
@@ -13876,7 +13915,7 @@ function vAnat(){
   ${m?`<div class="box m3d-card"><span class="pill">${esc(m.g)}</span><h2>${esc(m.n)}</h2>${fn?`<p><b>Qué hace.</b> ${esc(fn[0])}</p><p><b>Ojo con.</b> ${esc(fn[1])} <b>Consejo:</b> ${esc(fn[2])}</p>`:''}<p class="meta">${A.wk[st.mF]} series esta semana · máximo recuperable de referencia: ${m.mrv}</p><div class="prog-bar"><i style="width:${Math.min(100,A.wk[st.mF]/m.mrv*100)}%"></i></div><button class="ghost sm" data-m="ALL">Ver todos los músculos</button></div>`:''}
   <input id="libQ" class="search" placeholder="Busca por ejercicio, músculo o equipo (ej: «hombro mancuerna»)" value="${esc(st.qF||'')}" aria-label="Buscar ejercicio por nombre, músculo o equipo">
   <div class="chips wrapc"><button class="chip sm${st.mF==='ALL'?' on':''}" data-m="ALL">Todos (${Object.keys(EX).length})</button>${Object.entries(MUSCLES).map(([k,x])=>`<button class="chip sm${st.mF===k?' on':''}" data-m="${k}">${esc(x.n)}${A.wk[k]?` <i class="mwk">${A.wk[k]}</i>`:''}</button>`).join('')}</div>
-  <div class="chips wrapc modc">${[['all','Todo'],['gym','Gimnasio'],['cf','CrossFit'],['cali','Calistenia'],['sport','Deporte'],['kine','Kinesiología'],['base','Calentamiento y estiramientos']].map(([k,t])=>`<button class="chip sm${st.modF===k?' on':''}" data-modf="${k}">${t}</button>`).join('')}</div>
+  <div class="chips wrapc modc">${[['all','Todo'],['gym','Gimnasio'],['cf','Etiqueta CrossFit'],['cali','Etiqueta calistenia'],['sport','Deporte'],['kine','Kinesiología'],['base','Calentamiento y estiramientos']].map(([k,t])=>`<button class="chip sm${st.modF===k?' on':''}" data-modf="${k}">${t}</button>`).join('')}</div>
   <div class="chips wrapc">${[['','Todas las categorías'],['Fuerza','Fuerza'],['Aislamiento','Aislamiento'],['Potencia','Potencia'],['Core','Core'],['Cardio','Cardio'],['Movilidad','Movilidad'],['Estiramiento','Estiramiento'],['Kinesiología','Kinesiología'],['Habilidad','Habilidad']].map(([k,t])=>`<button class="chip sm${(st.catF||'')===k?' on':''}" data-catf="${k}">${t}</button>`).join('')}</div><div class="chips wrapc">${[['','Todo nivel'],['Principiante','Principiante'],['Intermedio','Intermedio'],['Avanzado','Avanzado']].map(([k,t])=>`<button class="chip sm${(st.lvF||'')===k?' on':''}" data-lvf="${k}">${t}</button>`).join('')}</div>
   <p class="meta">${ids.length} ejercicios${m?` · ${np} lo trabajan como músculo principal y ${ids.length-np} de apoyo`:''}</p><div class="grid">${ids.map(id=>{const e=EX[id],r=role(e);return `<article class="card">${figure(id)}<div class="body"><span class="pill">${esc(e.g)}</span>${m?`<span class="pill ${r===2?'pri':'sec'}">${r===2?'Principal':'De apoyo'}</span>`:''}<h3>${esc(e.n)}</h3>${mtags(e)}${techUl(e)}<a class="yt" href="${yt(e.q)}" target="_blank" rel="noopener">Ver video ↗</a></div></article>`}).join('')}</div>`;
 }
@@ -13908,15 +13947,14 @@ function streetBox(A,bw){const best=ids=>Math.max(0,...ids.flatMap(id=>(A.ex[id]
 function radios(n,o,v){return `<div class="opts">${o.map(([x,t,s])=>`<label class="opt"><input type="radio" name="${n}" value="${x}"${String(v)===String(x)?' checked':''}><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span></label>`).join('')}</div>`}
 function vSet(first){
   const p=st.p||{...DEFP,name:(st.reg&&st.reg.name)||''},WD=['Lu','Ma','Mi','Ju','Vi','Sá','Do'],step=(n,t,sub)=>`<h2 class="step"><span>${n}</span>${t}</h2>${sub?`<p class="lead">${sub}</p>`:''}`;
-  return `<h1 class="hi">${first?'Arma tu plan':'Ajustes'}</h1><p class="lead">${first?'YUNQUE crea tu rutina según tu modo, la reparte entre tus turnos, la cuida con kinesiología y la conecta con tu nutrición. 30 días de PRO gratis.':'Al guardar se rehace tu rutina. Tus registros se mantienen.'}</p>
+  return `<h1 class="hi">${first?'Arma tu plan':'Ajustes'}</h1><p class="lead">${first?'YUNQUE crea tu rutina de gimnasio según tu objetivo, la reparte entre tus turnos, la cuida con kinesiología y la conecta con tu nutrición. 30 días de PRO gratis.':'Al guardar se rehace tu rutina. Tus registros se mantienen.'}</p>
   <form id="f" class="form">
-  ${step(1,'Tu modo','Elige cómo entrenas. Puedes cambiarlo cuando quieras con el botón de arriba.')}
-  <div class="modes">${Object.entries(MODES).map(([k,m])=>`<label class="mcard" style="--m:${m.col}"><input type="radio" name="mode" value="${k}"${(p.mode||'hyp')===k?' checked':''}><span><b>${m.n}</b><small>${m.s}</small></span></label>`).join('')}</div>
-  ${step(2,'Tu objetivo y nivel')}
+  <input type="hidden" name="mode" value="hyp">
+  ${step(1,'Tu objetivo y nivel')}
   ${radios('goal',[['musculo','Ganar músculo','8–12 repeticiones'],['fuerza','Ganar fuerza','Menos repeticiones, más peso'],['grasa','Bajar grasa','Más repeticiones + cardio'],['salud','Salud y energía','Para rendir en la pega']],p.goal)}
   ${radios('lvl',[['pri','Principiante','Menos de 6 meses'],['int','Intermedio','Domino la técnica']],p.lvl)}
-  <div id="eqF"${p.mode==='cali'?' hidden':''}>${step(3,'¿Dónde entrenas?')}${radios('eq',[['gym','Gimnasio o box','Barras, máquinas y poleas'],['db','Casa con mancuernas','Mancuernas y banco'],['casa','Sin equipo','Peso corporal']],p.eq)}${missPicker()}</div>
-  ${step(4,'Tu trabajo y tus días')}
+  <div id="eqF">${step(2,'¿Dónde entrenas?')}${radios('eq',[['gym','Gimnasio o box','Barras, máquinas y poleas'],['db','Casa con mancuernas','Mancuernas y banco'],['casa','Sin equipo','Peso corporal']],p.eq)}${missPicker()}</div>
+  ${step(3,'Tu trabajo y tus días')}
   ${radios('reg',[['0','Sin turnos','Días fijos'],['7x7','7x7','Minería'],['4x4','4x4',''],['5x2','5x2',''],['4x3','4x3',''],['14x14','14x14','']],p.reg)}
   <div id="shiftF"${p.reg==='0'?' hidden':''} class="sub"><label class="fl1">Primer día de tu próximo turno<input type="date" name="start" value="${esc(p.start)}"></label>
   <label class="tog"><input type="checkbox" name="rest1"${p.rest1?' checked':''}> Descansar el primer día después del turno</label>
@@ -13924,17 +13962,18 @@ function vSet(first){
   <label class="fl1">Días de entrenamiento en tu semana libre<select name="days">${[1,2,3,4,5,6].map(n=>`<option${p.days==n?' selected':''}>${n}</option>`).join('')}</select></label></div>
   <fieldset id="wdF"${p.reg!=='0'?' hidden':''}><legend>¿Qué días entrenas?</legend><div class="wd">${WD.map((w,i)=>`<label><input type="checkbox" name="wd" value="${i}"${p.wd.includes(i)?' checked':''}><span>${w}</span></label>`).join('')}</div></fieldset>
   <fieldset><legend>Tiempo por sesión</legend>${radios('len',[[45,'45 min','Rápida'],[60,'1 hora','Estándar'],[75,'1 h 15 min',''],[90,'1 h 30 min','Más volumen'],[120,'2 horas','Sesión completa']],p.len)}
+  <label class="tog box"><input type="checkbox" name="night" id="night"${p.night?' checked':''}> En faena trabajo de noche. Los avisos de agua se mueven a la tarde y la noche (de 16 a 24 h).</label>
   <label class="tog box"><input type="checkbox" name="busy" id="busy"${p.busy?' checked':''}> Mi gimnasio se llena a mi hora (hora pico). Si tu gimnasio está conectado, la app ya sabe cuánta gente hay; esto es para cuando no lo sepa</label>
   <label class="tog box"><input type="checkbox" name="foam" id="foam"${(p.foam!==undefined?p.foam:p.sex==='m')?' checked':''}> Me gusta usar rodillo de espuma en el calentamiento</label>
   <label class="tog box"><input type="checkbox" name="lenVar" id="lenVar"${p.lenVar?' checked':''}> Cada día tengo un tiempo distinto</label>
   <div id="lenVarF" class="sub"${p.lenVar?'':' hidden'}><p class="meta">Elige cuánto tienes cada día. La rutina de ese día se arma para durar eso.</p>
    <div id="lvW"${p.reg!=='0'?' hidden':''}>${['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'].map((w,i)=>`<label class="fl1 lv-row" data-lvw="${i}"${p.wd.includes(i)?'':' hidden'}>${w}<select name="lenW${i}">${lenOpts((p.lenW||{})[i]||p.len||60)}</select></label>`).join('')}</div>
    <div id="lvS"${p.reg==='0'?' hidden':''}>${[0,1,2,3,4,5].map(i=>`<label class="fl1 lv-row">Sesión ${i+1} de tu semana libre<select name="lenS${i}">${lenOpts((p.lenS||[])[i]||p.len||60)}</select></label>`).join('')}</div></div></fieldset>
-  ${step(5,'¿Practicas un deporte?','Si lo activas, cada sesión suma ejercicios y prevención para tu deporte, y el día antes de practicarlo no hay pierna pesada ni saltos.')}
+  ${step(4,'¿Practicas un deporte?','Si lo activas, cada sesión suma ejercicios y prevención para tu deporte, y el día antes de practicarlo no hay pierna pesada ni saltos.')}
   <label class="tog box"><input type="checkbox" name="sportOn" id="sportOn"${p.sportOn?' checked':''}> Sí, quiero ligar mi deporte al plan</label>
   <div id="sportF"${p.sportOn?'':' hidden'} class="sub">${radios('sport',Object.entries(SPORTS).map(([k,x])=>[k,x.n]),p.sport||'karate')}
   <b>¿Qué días practicas tu deporte?</b><div class="wd">${WD.map((w,i)=>`<label><input type="checkbox" name="sd" value="${i}"${(p.sd||[]).includes(i)?' checked':''}><span>${w}</span></label>`).join('')}</div></div>
-  ${step(6,'Tus datos (opcional)','El peso corporal conecta la nutrición, el 1RM de calistenia y el índice DOTS.')}
+  ${step(5,'Tus datos (opcional)','El peso corporal conecta la nutrición, el 1RM de calistenia y el índice DOTS.')}
   <div class="g2"><label class="fl1">Nombre<input name="name" maxlength="30" value="${esc(p.name)}" placeholder="Ej: Juan"></label><label class="fl1">Peso corporal (kg)<input name="bw" inputmode="decimal" value="${esc(p.bw)}" placeholder="Ej: 78"></label></div>
   ${radios('sex',[['h','Hombre'],['m','Mujer']],p.sex)}
   ${first&&!st.consent?`<label class="tog box consent"><input type="checkbox" name="consent"> <span>Acepto la <button class="link" type="button" data-legal>política de privacidad</button> y autorizo que la app use mis datos de salud (peso y molestias) solo para personalizar mi plan.</span></label>`:''}
@@ -14575,7 +14614,7 @@ function nutriCard(full){
 }
 function vNutriOld(){
   const p=st.p;
-  return `<h1 class="hi">Nutrición vinculada</h1><p class="lead">Se ajusta sola a tu modo (${esc(MODES[p.mode].n)})${p.sportOn?', a tu deporte':''}, a tu objetivo y a lo que entrenas hoy.</p>${nutriCard(1)}
+  return `<h1 class="hi">Nutrición vinculada</h1><p class="lead">Se ajusta sola a tu entrenamiento${p.sportOn?', a tu deporte':''}, a tu objetivo y a lo que entrenas hoy.</p>${nutriCard(1)}
   ${p.sportOn?`<label class="tog box"><input type="checkbox" id="hard"${st.hard[TODAY]?' checked':''}> Hoy tuve una sesión dura de ${esc(SPORTS[p.sport].n.split(' /')[0].toLowerCase())}</label>`:''}
   <div class="box"><b>Cómo se calcula</b><ul class="hist"><li>Proteína: ${p.mode==='cali'?'2,0–2,2 g por kg (calistenia: más fuerza relativa sin sumar grasa)':'1,6–2,2 g por kg de peso corporal'}.</li><li>Carbohidratos según el gasto de tu modo${p.mode==='cf'?', más 45–65 g en días de WOD':''}${p.sportOn?', +1 g/kg porque practicas un deporte y +50–80 g los días en que tu deporte fue exigente':''}.</li><li>Agua: unos 35 ml por kg, y más si trabajas con calor o en turnos físicos.</li></ul></div>
   <p class="small">Es una guía general para personas sanas. Para un plan de alimentación personal, o si tienes alguna condición de salud, consulta con un nutricionista.</p>`;
@@ -16599,7 +16638,7 @@ LIB.push(squatFree('gobletKB','Sentadilla goblet con kettlebell','Kettlebell de 
   eq:(q,c,x)=>[...kb(x.h,x.c.thorax.y,{sup:['thorax']}),FLOOR()]}));
 LIB.push(squatFree('sumoDB','Sentadilla sumo con mancuerna','Pies anchos · mancuerna colgando',0,['gluteo','aductores','cuad'],{rules:[R_.talones,R_.rodillas,R_.espalda,R_.info('Mancuerna colgando entre las piernas')],
   keys:[{q:{pel:[0,.94,0],rp:2,tf:0,nf:0,c:.05},h:.4,lab:'Pies anchos, puntas afuera'},{q:{pel:[0,.6,.0],rp:18,tf:4,nf:-12,c:1},d:2,h:.3,lab:'Baja con el pecho arriba'},{q:{pel:[0,.94,0],rp:2,tf:0,nf:0,c:.05},d:1.4,lab:'Sube apretando glúteos'}],
-  legs:()=>both(s=>flat(s*.33,.02,s*32,0)),
+  legs:()=>both(s=>flat(s*.28,.02,s*18,0,[s*1,0,1])),
   arms:(q,c,x)=>{const g=add(c.Sm(),[0,-.6,.02]);x.g=g;return both(s=>handle(add(g,[s*.045,0,0]),[0,1,0],[s*.5,0,-.3]))},
   eq:(q,c,x)=>[...dbV(add(x.g,[0,-.13,0]),[0,1,0]),FLOOR()]}));
 /* ---------- PESO MUERTO ---------- */
@@ -16883,11 +16922,150 @@ NX.push(clone('banca',{id:'pressFrB',n:'Press francés',sub:'Acostado en banco �
   arms:q=>both(s=>({fk:{sf:100,sa:6,el:q.el,pr:20},grip:1})),
   eq:(q,c,x)=>{const g=x.arms.map(r=>L2W(r.hf,[0,-.078,.02]));x.bar=mid(g[0],g[1]);return [box([0,.42,-.33],[.14,.035,.6],'el banco',{sup:['pelvis','lumbar','thorax','head'],col:PAD}),box([0,.19,-.82],[.04,.19,.04],'el banco',{col:PAINT}),box([0,.19,.16],[.04,.19,.04],'el banco',{col:PAINT}),...barbell(x.bar,nrm(sub(g[0],g[1]))),FLOOR()]},
   rules:[{t:'Codos fijos apuntando al techo',f:(a,x)=>x.arms.every(r=>Math.abs(r.E[2]-r.S[2])<=.12)},{t:'Pies firmes en el suelo',f:(a,x)=>x.legs.every(l=>l.gap<.01)}]}));
+/* ===== BIBLIOTECA 6 · CLAUDE 1 (10-dic): brazos, hombros y piernas ===== */
+NX.push(clone('banca',{id:'rompecDB',n:'Rompecráneos con mancuernas',sub:'Acostado en banco · mancuernas a los lados de la frente',P:['triceps'],Sx:['antebrazo'],
+  keys:[{q:{el:6,c:.1},h:.3,lab:'Brazos estirados sobre el pecho, palmas mirándose'},{q:{el:105,c:1},d:1.6,h:.3,lab:'Baja las mancuernas hacia la frente, codos fijos'},{q:{el:6,c:.1},d:1.2,lab:'Estira apretando los tríceps'}],
+  arms:q=>both(s=>({fk:{sf:100,sa:6,el:q.el,pr:80},grip:1})),
+  eq:(q,c,x)=>[...x.arms.flatMap(r=>dumbbell(r.hf)),box([0,.42,-.33],[.14,.035,.6],'el banco',{sup:['pelvis','lumbar','thorax','head'],col:PAD}),box([0,.19,-.82],[.04,.19,.04],'el banco',{col:PAINT}),box([0,.19,.16],[.04,.19,.04],'el banco',{col:PAINT}),FLOOR()],
+  rules:[{t:'Codos fijos apuntando al techo',f:(a,x)=>x.arms.every(r=>Math.abs(r.E[2]-r.S[2])<=.12)},{t:'Pies firmes en el suelo',f:(a,x)=>x.legs.every(l=>l.gap<.01)}]}));
+NX.push(clone('curl',{id:'curlInvZ',n:'Curl invertido',sub:'De pie · barra Z con las palmas hacia abajo',P:['antebrazo','biceps'],Sx:['delt_ant'],
+  keys:[{q:{el:8,sf:8,c:.05},h:.3,lab:'Brazos estirados, barra frente a los muslos, palmas hacia abajo'},{q:{el:125,sf:14,c:1},d:1.2,h:.4,lab:'Sube sin mover los codos'},{q:{el:8,sf:8,c:.05},d:2,lab:'Baja lento'}],
+  arms:q=>both(s=>({fk:{sf:q.sf,sa:6,el:q.el,pr:172},grip:1})),
+  eq:(q,c,x)=>{const g=x.arms.map(r=>L2W(r.hf,[0,-.078,.02]));return [...barbell(mid(g[0],g[1]),nrm(sub(g[0],g[1])),{sup:['thigh']}),FLOOR()]},
+  rules:[{t:'Codos pegados al cuerpo',f:a=>Math.max(a.shL,a.shR)<=22},R_.muneca,R_.info('Espalda quieta, sin balancear')]}));
+NX.push(clone('bancaDB',{id:'curlIncDB',n:'Curl inclinado en banco',sub:'Banco a 45° · brazos colgando hacia atrás',P:['biceps'],Sx:['antebrazo','delt_ant'],
+  base:{pel:[0,.602,0],rp:-60,lf:-6,tf:-3,nf:6},
+  keys:[{q:{el:6,sf:-75,c:.05},h:.3,lab:'Brazos colgando hacia atrás, palmas al frente'},{q:{el:138,sf:-60,c:1},d:1.4,h:.4,lab:'Sube sin adelantar los codos'},{q:{el:6,sf:-75,c:.05},d:2,lab:'Baja lento hasta estirar'}],
+  arms:q=>both(s=>({fk:{sf:q.sf,sa:20,el:q.el,pr:0},grip:1})),
+  eq:(q,c,x)=>[...incBench(c),...x.arms.flatMap(r=>dumbbell(r.hf)),FLOOR()],
+  rules:[R_.muneca,R_.info('Codos quietos, bajo los hombros')]}));
+NX.push(clone('muerto',{id:'trapBarM',n:'Peso muerto con barra hexagonal',sub:'Dentro de la barra · manos a los costados, palmas mirándose',P:['cuad','gluteo','isquios'],Sx:['lumbar','trapecio','antebrazo','core'],
+  keys:[{q:{b:0,rp:40,tf:5,nf:-20,c:.15},h:.4,lab:'Dentro de la barra, pecho arriba, manos a los costados'},{q:{b:.45,rp:30,tf:3,nf:-14,c:.7},d:.9,lab:'Empuja el suelo con los pies'},{q:{b:1,rp:0,tf:0,nf:0,c:1},d:.9,h:.4,lab:'Arriba, glúteos firmes'},{q:{b:.45,rp:30,tf:3,nf:-14,c:.7},d:1,lab:'Baja con la cadera atrás'},{q:{b:0,rp:40,tf:5,nf:-20,c:.15},d:.8}],
+  adjust:(q,c,x)=>{const bar=[0,lerp(.3,.8,q.b),.0];x.bar=bar;const off=lerp(.03,-.1,q.b),drop=Math.sqrt((UA+FA-.002)**2-.08**2-off**2);const tgt=[0,bar[1]+HL+drop,bar[2]+PO+off];return sub(tgt,c.Sm())},
+  legs:()=>both(s=>flat(s*.12,.02,s*8,0,[s*.3,0,1])),
+  arms:(q,c,x)=>both(s=>grip(add(x.bar,[s*.27,0,0]),[0,0,1],[-s,0,0],[s*.3,0,-1])),
+  eq:(q,c,x)=>{const b=x.bar,pt=(u,w)=>add(b,[u,0,w]),ring=[[.27,.14],[.16,.34],[-.16,.34],[-.27,.14],[-.27,-.14],[-.16,-.34],[.16,-.34],[.27,-.14]],P=[];
+    ring.forEach((a,i)=>{const n=ring[(i+1)%ring.length];P.push(cap(pt(a[0],a[1]),pt(n[0],n[1]),.016,i===3||i===7?'el mango':'la barra',{grip:i===3||i===7?1:0,col:STEEL,metal:1}))});
+    for(const s of[-1,1]){P.push(cap(pt(s*.16,.34),pt(s*.5,.34),.025,'la barra',{col:STEEL,metal:1}));for(const o2 of[.34,.39])P.push(disc(pt(s*o2+s*.17,.34),[1,0,0],.225,.022,'un disco',{col:PLATE}))}return [...P,FLOOR()]},
+  rules:[R_.espalda,{t:'Brazos largos: tira con las piernas, no con los bíceps',f:a=>Math.max(a.elbL,a.elbR)<=25},{t:'Hombros sobre las manos al empezar',f:(a,x)=>x.q.b>.05?null:x.c.Sm()[2]>=x.bar[2]-.12}]}));
 const NEWX={curlMartillo:'curlMart',rCodCurlMartilloLento:'curlMart',elevFrontal:'elevFrontDB',pressArnold:'arnoldDB',patadaTriceps:'patadaTriDB',jalonCerrado:'jalonCerrM',jalonSupino:'jalonSupM',
   buenosDias:'buenosDias',kbSwing:'kbSwingR',kbSwingUno:'kbSwingR',kbSwingUS:'kbSwingA',elevPiernas:'elevPiernasC',superman:'supermanC',archHold:'supermanC',
   crunch:'crunchC',rLumMcGill:'crunchC',hipThrustBarra:'hipThrustB',pressInclinado:'pressIncDB',pressInclinadoBarra:'pressIncB',pulloverDB:'pulloverDB',aperturas:'aperturasDB',
   zancadaReversa:'zancadaDB',zancadaCaminando:'zancadaDB',hlr:'hlrDom',flutter:'flutterC',crunchInverso:'crunchInvC',bicicletaAbs:'biciC',pressFrances:'pressFrB'};
 EXS.push(...NX);
+/* ===== BIBLIOTECA 7 · CLAUDE 2 (10-dic): espalda, pecho y core ===== */
+const NX2=[],PP=(k,d)=>(globalThis.__P&&globalThis.__P[k])||d;
+/* --- pecho: variantes de flexiones --- */
+NX2.push(pushup({id:'flexAbC',n:'Flexiones abiertas',sub:'Manos más abiertas que los hombros · más pecho',w:PP('aw',.34),r0:PP('a0',71),r1:PP('a1',84),dz:PP('adz',.08),P:['pec_med','delt_ant'],lab1:'Baja el pecho entre las manos',rule:{t:'Codos hacia afuera, no más de 85°',f:(a,x)=>x.q.c<.5?null:Math.max(a.flareL,a.flareR)<=85},pole:s=>(p=>[s*p[0],p[1],p[2]])(PP('abPole',[.9,.3,-.8]))}));
+/* flexiones con rodillas: rodillas fijas en el suelo, pies arriba */
+function kneeAdj(K0){return (q,c,x)=>{const ex=x.ex,ls=ex.legs(q,c,x,ex),L=solveLeg(1,ls.L,c),R=solveLeg(-1,ls.R,c),t=mid(L.K,R.K);return [0,K0[1]-t[1],K0[2]-t[2]]}}
+NX2.push({...pushup({id:'flexRodC',n:'Flexiones de rodillas',sub:'Rodillas en el suelo · más fácil',w:.24,r0:PP('rr0',62),r1:PP('rr1',78),dz:.06,lab1:'Baja el pecho con el cuerpo recto de rodillas a cabeza'}),
+  adjust:kneeAdj([0,PP('ky',.05),-.5]),legs:q=>both(s=>({fk:{hf:0,kn:PP('kn',95),ha:3,af:20}})),sup:['hand','knee','shin']});
+/* --- espalda: dominadas supina y abierta --- */
+const domK=(v0,v1,z1)=>[{q:{v:v0,zz:.03,rp:0,tf:0,nf:0,c:.1},h:.4,lab:'Colgado, brazos estirados'},{q:{v:v1,zz:z1,rp:-6,tf:-10,nf:-16,c:1},d:1.4,h:.4,lab:'Sube hasta pasar el mentón'},{q:{v:v0,zz:.03,rp:0,tf:0,nf:0,c:.1},d:1.8,lab:'Baja controlado'}];
+NX2.push(clone('dominada',{id:'chinupC',n:'Dominada supina (chin-up)',sub:'Palmas hacia ti · al ancho de hombros',P:['dorsal','biceps'],keys:domK(PP('cv0',.655),PP('cv1',.03),PP('cz1',-.15)),
+  arms:()=>both(s=>grip([s*PP('cw',.18),2.25,0],[1,0,0],[0,0,-1],(p=>[s*p[0],p[1],p[2]])(PP('cpole',[.1,-.6,-1]))))}));
+NX2.push(clone('dominada',{id:'widePullC',n:'Dominada abierta',sub:'Agarre prono bien abierto',P:['dorsal'],keys:domK(PP('wv0',.598),PP('wv1',.06),PP('wz1',-.15)),
+  arms:()=>both(s=>grip([s*PP('ww',.45),2.25,0],[1,0,0],[0,0,1],(p=>[s*p[0],p[1],p[2]])(PP('wpole',[1,-.2,.15]))))}));
+/* --- core --- */
+NX2.push(clone('hlrDom',{id:'kneeRaiseC',n:'Elevación de rodillas colgado',sub:'Colgado de la barra · rodillas al pecho',
+  keys:[{q:{v:.612,zz:.03,rp:0,tf:0,nf:0,hf:4,kn:4,c:.1},h:.3,lab:'Colgado, piernas abajo'},{q:{v:.612,zz:.03,rp:-6,tf:-4,nf:-6,hf:100,kn:100,c:1},d:1.2,h:.4,lab:'Sube las rodillas al pecho'},{q:{v:.612,zz:.03,rp:0,tf:0,nf:0,hf:4,kn:4,c:.1},d:1.6,lab:'Baja lento, sin balancear'}],
+  rules:[R_.muneca,R_.info('Sin balanceo: el abdomen hace el trabajo')]}));
+/* escaladores: el pie que queda apoyado fija la altura */
+NX2.push({id:'escaladoresC',grp:'c',n:'Escaladores',sub:'Plancha alta · rodillas al pecho alternadas',P:['core'],Sx:['delt_ant','cuad','flexores'],cam:[0,.35,-.2],dist:3.3,yaw:-1.25,
+  base:{pel:[0,.5,0],rp:70.5,nf:-12},keys:[{q:{a:0,rp:PP('erp',76),c:.4},h:.1,lab:'Plancha alta, manos bajo los hombros'},{q:{a:1,rp:PP('erp',76),c:1},d:.45,h:.05,lab:'Rodilla derecha al pecho'},{q:{a:0,rp:PP('erp',76),c:.4},d:.35},{q:{a:-1,rp:PP('erp',76),c:1},d:.45,h:.05,lab:'Rodilla izquierda al pecho'},{q:{a:0,rp:PP('erp',76),c:.4},d:.35}],
+  init:(c0,ex)=>{const x=solve(ex,{...ex._K[0]});ex.G=[1,-1].map(s=>{const S=x.c.S(s);return [s*.24,.012,S[2]+.08]})},
+  adjust:(q,c,x)=>{const ex=x.ex,ls=ex.legs(q,c,x,ex),L=solveLeg(1,ls.L,c),R=solveLeg(-1,ls.R,c),T=q.a>.05?L2W(L.ft,TOE):q.a<-.05?L2W(R.ft,TOE):mid(L2W(L.ft,TOE),L2W(R.ft,TOE));return [0,-T[1],-.95-T[2]]},
+  legs:q=>({L:{fk:{hf:PP('ph',8)+Math.max(0,-q.a)*PP('ehf',75),kn:Math.max(0,-q.a)*PP('ekn',130),ha:3,af:8}},R:{fk:{hf:PP('ph',8)+Math.max(0,q.a)*PP('ehf',75),kn:Math.max(0,q.a)*PP('ekn',130),ha:3,af:8}}}),
+  arms:(q,c,x,ex)=>!ex.G?both(REST):({L:palm(ex.G[0],1),R:palm(ex.G[1],-1)}),
+  eq:()=>[FLOOR()],sup:['foot','hand'],
+  rules:[{t:'Manos bajo los hombros',f:(a,x)=>x.arms.every((r,i)=>Math.abs(r.S[2]-x.ex.G[i][2])<=.12)},R_.info('Cadera baja, ritmo constante')],mob:['cadera','hombro','muneca']});
+
+/* dead bug: brazos arriba con mancuernas, piernas 90/90 y una se estira */
+NX2.push({...supLegs('deadBugC','Dead bug con peso','Acostado · brazos arriba con mancuernas, estira una pierna',
+  [{q:{a:0,c:.4},h:.3,lab:'Brazos arriba, rodillas en 90°'},{q:{a:1,c:1},d:1.2,h:.3,lab:'Estira una pierna sin arquear la espalda'},{q:{a:0,c:.4},d:1},{q:{a:-1,c:1},d:1.2,h:.3,lab:'Ahora la otra'},{q:{a:0,c:.4},d:1}],
+  q=>({L:{fk:{hf:lerp(90,PP('dh',22),Math.max(0,-q.a)),kn:lerp(90,4,Math.max(0,-q.a)),ha:4,af:20}},R:{fk:{hf:lerp(90,PP('dh',22),Math.max(0,q.a)),kn:lerp(90,4,Math.max(0,q.a)),ha:4,af:20}}}),
+  {rules:[R_.info('La espalda baja pegada al suelo'),R_.info('Exhala al estirar la pierna')]}),
+  arms:q=>both(s=>({fk:{sf:PP('dsf',88),sa:PP('dsa',10),el:6,pr:0},grip:1})),
+  eq:(q,c,x)=>[...x.arms.flatMap(r=>dumbbell(r.hf)),FLOOR()]});
+/* hollow: lumbar al suelo, piernas y hombros despegados */
+NX2.push({...supLegs('hollowC','Hollow body hold','Acostado · cuerpo en «banana», abdomen firme',
+  [{q:{l:0,c:.5},h:.4,lab:'Piernas juntas y estiradas'},{q:{l:1,c:1},d:1.2,h:1.4,lab:'Despega piernas y hombros; lumbar al suelo'},{q:{l:0,c:.5},d:1.2,lab:'Baja y descansa'}],
+  q=>both(s=>({fk:{hf:lerp(4,PP('hh',28),q.l),kn:3,ha:3,af:20}})),{rules:[R_.info('La espalda baja no se despega del suelo')]}),
+  arms:(q,c)=>both(s=>({fk:{sf:lerp(10,PP('hsf',150),q.l),sa:8,el:6,pr:0}}))});
+/* plancha con toque de hombro: una mano toca el hombro contrario */
+NX2.push({...pushup({id:'planchaToqC',n:'Plancha con toque de hombro',sub:'Plancha alta · toca el hombro contrario sin girar la cadera',w:.26,r0:70.5,r1:70.5,dz:.08,P:['core'],Sx:['delt_ant','pec_med','triceps']}),
+  keys:[{q:{rp:70.5,t:0,c:.4},h:.2,lab:'Plancha alta, pies algo separados'},{q:{rp:70.5,t:1,c:1},d:.6,h:.25,lab:'Mano derecha al hombro izquierdo'},{q:{rp:70.5,t:0,c:.4},d:.5},{q:{rp:70.5,t:-1,c:1},d:.6,h:.25,lab:'Mano izquierda al hombro derecho'},{q:{rp:70.5,t:0,c:.4},d:.5}],
+  arms:(q,c,x,ex)=>{if(!ex.G)return both(REST);const tap=s=>({ik:{G:add(c.S(-s),PP('toff',[0,-.07,.02])),h:[0,0,1],n:[s*.3,-1,0],pole:[s,.3,-1]}});
+    return {L:q.t<-.05?{ik:{...tap(1).ik,G:mixv(ex.G[0],tap(1).ik.G,-q.t)}}:palm(ex.G[0],1),R:q.t>.05?{ik:{...tap(-1).ik,G:mixv(ex.G[1],tap(-1).ik.G,q.t)}}:palm(ex.G[1],-1)}},
+  rules:[{t:'Cuerpo en línea: cadera sin caer ni subir',f:a=>Math.abs(a.hipFL)<=12},R_.info('No gires la cadera')]});
+/* rack pull: peso muerto desde los soportes, barra a la altura de la rodilla */
+NX2.push(clone('muerto',{id:'rackPullC',n:'Rack pull',sub:'Barra desde los soportes, a la altura de la rodilla',P:['gluteo','lumbar','trapecio'],Sx:['isquios','dorsal','antebrazo'],
+  keys:[{q:{b:PP('rb',.47),rp:48,tf:4,nf:-16,c:.2},h:.4,lab:'Barra en los soportes, bajo la rodilla'},{q:{b:1,rp:0,tf:0,nf:0,c:1},d:1,h:.4,lab:'Empuja la cadera adelante y bloquea'},{q:{b:PP('rb',.47),rp:48,tf:4,nf:-16,c:.2},d:1.3,lab:'Baja hasta los soportes con la espalda recta'}],
+  eq:(q,c,x)=>[...barbell(x.bar,[1,0,0],{sup:['shin','thigh']}),...[-1,1].map(s=>box([s*.62,(lerp(.225,.795,PP('rb',.47))-.05)/2,.07],[.05,(lerp(.225,.795,PP('rb',.47))-.05)/2,.05],'el soporte',{col:PAINT})),FLOOR()],
+  rules:[R_.espalda,{t:'Barra pegada a las piernas',f:(a,x)=>x.legs.every(l=>{const b=[l.K[0],x.bar[1],x.bar[2]],p=x.bar[1]<l.K[1]?segD(b,l.K,l.A):segD(b,l.H,l.K);return p<.12})},{t:'Brazos largos: tira con las piernas, no con los bíceps',f:a=>Math.max(a.elbL,a.elbR)<=25}]}));
+
+/* fondos en paralelas: manos en las barras a la altura de la cadera, el cuerpo sube y baja */
+const DY=PP('dy',1.3);
+const FONDOS={id:'fondosC',grp:'f',n:'Fondos en paralelas',sub:'Paralelas · torso algo adelante',P:['triceps','pec_med'],Sx:['delt_ant','pec_sup'],cam:[0,1.25,0],dist:3.6,yaw:-1.1,
+  base:{},keys:[{q:{v:PP('dv0',.55),zz:0,rp:PP('drp0',4),tf:0,nf:0,c:.1},h:.4,lab:'Arriba, brazos estirados'},{q:{v:PP('dv1',.22),zz:PP('dz1',.06),rp:PP('drp1',18),tf:-4,nf:-8,c:1},d:1.5,h:.3,lab:'Baja hasta codos en 90°'},{q:{v:PP('dv0',.55),zz:0,rp:PP('drp0',4),tf:0,nf:0,c:.1},d:1.3,lab:'Empuja y sube sin encoger los hombros'}],
+  adjust:(q,c)=>sub([0,DY+q.v,q.zz],c.Sm()),legs:()=>both(s=>({fk:{hf:PP('dhf',18),kn:PP('dkn',70),ha:4}})),
+  arms:()=>both(s=>grip([s*PP('dw',.25),DY,PP('dgz',.02)],[0,0,1],(p=>[s*p[0],p[1],p[2]])(PP('dn',[-.2,-1,0])),(p=>[s*p[0],p[1],p[2]])(PP('dpole',[1,0,0])))),
+  eq:()=>[...[-1,1].flatMap(s=>[cap([s*PP('dw',.25),DY,-.5],[s*PP('dw',.25),DY,.5],.02,'la paralela',{grip:1,col:STEEL,metal:1}),cap([s*.25,0,-.45],[s*.25,DY,-.45],.03,'el poste',{col:PAINT}),cap([s*.25,0,.45],[s*.25,DY,.45],.03,'el poste',{col:PAINT})]),FLOOR()],
+  rules:[{t:'Abajo: codos cerca de 90°',f:(a,x)=>x.q.c<.97?null:Math.min(a.elbL,a.elbR)>=PP('drule',75)},R_.muneca,R_.info('Hombros lejos de las orejas')],mob:['hombro','codo']};NX2.push(FONDOS);
+/* press de suelo con mancuernas: los codos paran en el suelo */
+NX2.push({id:'pressSueloC',grp:'c',n:'Press de suelo con mancuernas',sub:'Acostado en el suelo · los codos tocan y suben',P:['pec_med','triceps'],Sx:['delt_ant'],cam:[0,.35,0],dist:3,yaw:-1.35,
+  base:{pel:[0,.12,0],rp:-90,nf:12},keys:[{q:{b:1,c:.2},h:.3,lab:'Mancuernas arriba, sobre el pecho'},{q:{b:0,c:1},d:1.4,h:.3,lab:'Baja hasta que el codo toque el suelo'},{q:{b:1,c:.2},d:1.2,lab:'Empuja hacia arriba'}],
+  adjust:(q,c)=>{const S=c.Sm();return [0,.145-S[1],-.42-S[2]]},legs:()=>both(s=>flat(s*.14,.38,s*6,0,[s*.3,1,.3])),
+  arms:q=>both(s=>({fk:{sf:lerp(PP('psf0',30),90,q.b),sa:lerp(PP('psa0',52),8,q.b),el:lerp(PP('pel0',92),6,q.b),pr:0},grip:1})),
+  eq:(q,c,x)=>[...x.arms.flatMap(r=>dumbbell(r.hf)),FLOOR()],sup:['foot','arm','fore','thorax','head','pelvis','lumbar'],
+  rules:[{t:'Codos a 45° del cuerpo',f:(a,x)=>x.q.c<.9?null:Math.max(a.flareL,a.flareR)<=PP('prule',70)},R_.muneca],mob:['hombro','codo']});
+
+/* ===== lote 2 ===== */
+/* L-sit en paralelas: arriba con brazos estirados y piernas al frente */
+const lsitK=(hf,kn,lab)=>[{q:{v:PP('dv0',.55),zz:0,rp:4,tf:0,nf:0,hf:10,kn:15,c:.1},h:.3,lab:'Arriba en las paralelas, brazos estirados'},{q:{v:PP('dv0',.55),zz:0,rp:PP('lrp',8),tf:-6,nf:-6,hf,kn,c:1},d:1,h:1.6,lab},{q:{v:PP('dv0',.55),zz:0,rp:4,tf:0,nf:0,hf:10,kn:15,c:.1},d:1}];
+NX2.push(({...FONDOS,id:'lsitC',n:'L-sit',sub:'Paralelas · piernas estiradas al frente',P:['core','flexores'],Sx:['triceps','delt_ant'],keys:lsitK(PP('lhf',80),PP('lkn',4),'Piernas estiradas al frente y aguanta'),
+  legs:q=>both(s=>({fk:{hf:q.hf,kn:q.kn,ha:3,af:30}})),rules:[R_.muneca,R_.info('Hombros abajo, lejos de las orejas')]}));
+NX2.push(({...FONDOS,id:'lsitTuckC',n:'L-sit encogido',sub:'Paralelas · rodillas al pecho',P:['core','flexores'],Sx:['triceps','delt_ant'],keys:lsitK(PP('thf',95),PP('tkn',100),'Rodillas al pecho y aguanta'),
+  legs:q=>both(s=>({fk:{hf:q.hf,kn:q.kn,ha:3,af:20}})),rules:[R_.muneca,R_.info('Hombros abajo, lejos de las orejas')]}));
+/* rodillas a los codos colgado */
+NX2.push(clone('hlrDom',{id:'k2eC',n:'Knees to elbows',sub:'Colgado · rodillas hasta los codos',
+  keys:[{q:{v:.612,zz:.03,rp:0,tf:0,nf:0,hf:4,kn:4,c:.1},h:.3,lab:'Colgado, piernas abajo'},{q:{v:.612,zz:.03,rp:PP('krp',-14),tf:PP('ktf',-16),nf:-8,hf:PP('khf',125),kn:PP('kkn',105),c:1},d:1.2,h:.3,lab:'Rodillas arriba hasta los codos'},{q:{v:.612,zz:.03,rp:0,tf:0,nf:0,hf:4,kn:4,c:.1},d:1.5,lab:'Baja controlado'}],
+  rules:[R_.muneca,R_.info('Encoge el abdomen y redondea la espalda arriba')]}));
+/* paseo del granjero y de maleta: de pie, pasos cortos con peso a los lados */
+const pasos=q=>({L:q.a<0?{fk:{hf:-q.a*PP('ghf',28),kn:-q.a*PP('gkn',48),ha:4,af:-q.a*8}}:flat(.13,.02,8,0,[.2,0,1]),R:q.a>0?{fk:{hf:q.a*PP('ghf',28),kn:q.a*PP('gkn',48),ha:4,af:q.a*8}}:flat(-.13,.02,-8,0,[-.2,0,1])});
+const pasoK=lab=>[{q:{a:0,c:.4},h:.2,lab},{q:{a:1,c:1},d:.5,lab:'Pasos cortos'},{q:{a:0,c:.4},d:.4},{q:{a:-1,c:1},d:.5},{q:{a:0,c:.4},d:.4}];
+NX2.push(clone('curl',{id:'granjeroC',n:'Paseo del granjero',sub:'Mancuernas pesadas a los lados · camina erguido',P:['antebrazo','trapecio','core'],Sx:['gluteo','cuad'],
+  keys:pasoK('Pecho arriba, hombros atrás'),legs:pasos,arms:q=>both(s=>({fk:{sf:0,sa:PP('gsa',12),el:4,pr:0},grip:1})),
+  rules:[R_.muneca,R_.info('No dejes que el peso te encorve')]}));
+NX2.push(clone('curl',{id:'maletaC',n:'Paseo de maleta',sub:'Una mancuerna a un lado · el tronco no se inclina',P:['core','antebrazo'],Sx:['trapecio','gluteo'],
+  keys:pasoK('Tronco derecho, no te inclines hacia el peso'),legs:pasos,arms:q=>({L:{fk:{sf:0,sa:PP('msa',10),el:12,pr:60}},R:{fk:{sf:0,sa:PP('gsa',12),el:4,pr:0},grip:1}}),
+  eq:(q,c,x)=>[...dumbbell(x.arms[1].hf),FLOOR()],rules:[R_.muneca,R_.info('Aprieta el abdomen del lado contrario al peso')]}));
+/* sentado en el suelo: los isquiones tocan el suelo */
+const sitAdj=(q,c)=>[0,PP('sy',.03)-L2W(c.pelvis,[0,-.1,-.02])[1],0];
+NX2.push({id:'russianC',grp:'c',n:'Giro ruso con balón',sub:'Sentado inclinado atrás · gira el tronco con el balón',P:['core'],Sx:['flexores'],cam:[0,.45,0],dist:2.8,yaw:-.8,
+  base:{pel:[0,.15,0],rp:PP('rrp',-38),nf:10},keys:[{q:{tr:0,lr:0,c:.5},h:.2,lab:'Inclínate atrás con la espalda recta'},{q:{tr:PP('rtr',32),lr:8,c:1},d:.7,h:.15,lab:'Gira hacia un lado'},{q:{tr:0,lr:0,c:.5},d:.5},{q:{tr:-PP('rtr',32),lr:-8,c:1},d:.7,h:.15,lab:'Gira hacia el otro'},{q:{tr:0,lr:0,c:.5},d:.5}],
+  adjust:sitAdj,legs:()=>both(s=>flat(s*.14,PP('rfz',.5),s*6,0,[s*.3,1,.3])),
+  arms:(q,c,x)=>{const B=L2W(c.thorax,[0,PP('bh',.1),PP('bz',.36)]);x.ball=B;return both(s=>{const G=L2W(c.thorax,[s*PP('bw',.13),PP('bh',.1),PP('bz',.36)]);return {ik:{G,h:nrm(sub(L2W(c.thorax,[0,.1,.7]),L2W(c.thorax,[0,.1,.36]))),n:nrm(sub(B,G)),pole:[s,-.6,0]}}})},
+  eq:(q,c,x)=>[cap(x.ball,x.ball,.1,'el balón',{col:PLATE}),FLOOR()],sup:['pelvis','foot','lumbar','thigh'],
+  rules:[R_.info('Gira desde el tronco, no solo los brazos'),R_.info('Pecho arriba, espalda recta')],mob:['columna','cadera']});
+NX2.push({id:'vsitC',grp:'c',n:'V-sit',sub:'Sentado · piernas y tronco forman una V',P:['core','flexores'],Sx:['cuad'],cam:[0,.45,0],dist:2.8,yaw:-1.2,
+  base:{pel:[0,.15,0],rp:PP('vrp',-42),nf:8},keys:[{q:{l:0,c:.4},h:.3,lab:'Sentado, rodillas dobladas'},{q:{l:1,c:1},d:1.2,h:1.2,lab:'Estira las piernas arriba y aguanta'},{q:{l:0,c:.4},d:1}],
+  adjust:sitAdj,legs:q=>both(s=>({fk:{hf:lerp(PP('v0hf',95),PP('vhf',100),q.l),kn:lerp(PP('v0kn',60),4,q.l),ha:3,af:25}})),
+  arms:q=>both(s=>({fk:{sf:lerp(40,PP('vsf',75),q.l),sa:10,el:6,pr:0}})),
+  eq:()=>[FLOOR()],sup:['pelvis','lumbar'],rules:[R_.info('Espalda recta, pecho arriba')],mob:['cadera']});
+/* hiperextensiones a 45°: tobillos fijos bajo el rodillo, la cadera hace bisagra */
+NX2.push({id:'hiperextC',grp:'f',n:'Hiperextensiones a 45°',sub:'Banco romano · bisagra de cadera',P:['lumbar','gluteo'],Sx:['isquios'],cam:[0,.85,0],dist:3.3,yaw:-1.25,
+  base:{pel:[0,.95,0],nf:-10},keys:[{q:{d:0,rp:PP('hrp',45),c:.2},h:.3,lab:'Cuerpo en línea con las piernas'},{q:{d:1,rp:PP('hrp',45)+PP('hdel',62),c:1},d:1.5,h:.3,lab:'Baja doblando la cadera, espalda recta'},{q:{d:0,rp:PP('hrp',45),c:.2},d:1.3,lab:'Sube apretando glúteos'}],
+  adjust:(q,c,x)=>{const ex=x.ex,ls=ex.legs(q,c,x,ex),L=solveLeg(1,ls.L,c),R=solveLeg(-1,ls.R,c),t=mid(L.A,R.A),A0=[0,PP('hay',.3),PP('haz',-.62)];return sub(A0,t)},
+  legs:q=>both(s=>({fk:{hf:q.d*PP('hdel',62),kn:2,ha:2,af:PP('haf',25)}})),
+  arms:()=>both(s=>({fk:{sf:PP('hsf',35),sa:25,el:PP('hel',125),pr:70}})),
+  eq:(q,c,x)=>{const th=x.legs.map(l=>l.th),p1=mid(L2W(th[0],[0,-.1,PP('poz',.15)]),L2W(th[1],[0,-.1,PP('poz',.15)])),p2=mid(L2W(th[0],[0,-.33,PP('poz',.15)]),L2W(th[1],[0,-.33,PP('poz',.15)])),
+    sh=x.legs.map(l=>l.sh),r=mid(L2W(sh[0],[0,-SN+.06,PP('roz',-.09)]),L2W(sh[1],[0,-SN+.06,PP('roz',-.09)]));
+    return [cap(add(p1,[-.2,0,0]),add(p1,[.2,0,0]),.065,'el cojín',{col:PAD}),cap(add(p2,[-.2,0,0]),add(p2,[.2,0,0]),.065,'el cojín',{col:PAD}),cap(add(r,[-.18,0,0]),add(r,[.18,0,0]),.04,'el rodillo',{col:PAD}),
+      cap([0,0,p2[2]],p2,.03,'el soporte',{col:PAINT}),cap([0,0,r[2]],r,.03,'el soporte',{col:PAINT}),FLOOR()]},sup:['thigh','shin','foot'],
+  rules:[R_.espalda,R_.info('Arriba no pases de la línea del cuerpo')],mob:['cadera','columna']});
+EXS.push(...NX2);
 
 /* ================= cuerpo sólido: cápsulas continuas + músculos encima ================= */
 const BASE={thigh:[.074,.052],shin:[.05,.034],arm:[.047,.037],fore:[.037,.027]};
@@ -17038,6 +17216,15 @@ return {NEWG,NEWL,NEWC,NEWX,EXS,MN,MOB,ROM,rcol,viewer,verify,prep,qAt,solve,bod
 const MAP3D={pullThrough:'pullthrough',rfAbduccion:'abduccion',rfCruceUno:'cruceuno',cruceBajo:'crucebajo',rfPressPie:'presspie',rfPressInc:'pressinc',rfPullover:'pullover',jalonUnaMano:'jalonuno',rfJalonRodilla:'jalonrodilla',remoPoleaUno:'remouno',rfRemoPie:'remopie',elevLatPolea:'elevlat',rfFrontal:'frontal',rfCruceInv:'cruceinv',rfPressHombro:'presshombro',rfYraise:'yraise',rfRotExt:'rotext',curlCuerda:'curlcuerda',rfCurlW:'curlw',curlBayesiano:'bayes',rfCurlAlto:'curlalto',tricepsV:'tricepsv',extPoleaCabeza:'overhead',rfTriCruz:'tricruz',rfPatadaTri:'patadatri',rfSentadilla:'sentpolea',rfRDL:'rdlpolea',rfZancada:'zancadapolea',rfPatadaGluteo:'patadaglut',rfAduccion:'aduccion',rfFemoral:'femoral',woodchop:'lenador',rfLenadorInv:'lenadorinv',pallof:'pallof',rfRotacion:'rotacion',cableCrunch:'crunch',rfCrunchRodilla:'crunch',rfDominadaSup:'dominadaft',pressBanca:'banca',sentadillaBarra:'sentadilla',pesoMuerto:'muerto',pullup:'dominada',pressMilitar:'militar',curl:'curl',cableCross:'cruce',triceps:'triceps',rfTriCuerda:'triceps',facePull:'facepull',kineFacePull:'facepull',curlPolea:'curlpolea',rCueRotSuave:'cuello',brazos:'hombros',munecas:'munecas',rMunCirculos:'munecas',gato:'gato',cuadE:'cuadriceps',flexorE:'zancada',rCadFlexorEst:'zancada',sentadillaPausaMov:'profunda'};
 Object.assign(MAP3D,Y3D.NEWG,Y3D.NEWL,Y3D.NEWC,Y3D.NEWX);
 const OK3D=new Set(["banca", "sentadilla", "muerto", "dominada", "militar", "curl", "cruce", "triceps", "facepull", "curlpolea", "cuello", "hombros", "munecas", "gato", "isquios", "cuadriceps", "zancada", "profunda", "cruceuno", "crucebajo", "presspie", "pressinc", "pullover", "jalonuno", "jalonrodilla", "remouno", "remopie", "elevlat", "frontal", "cruceinv", "presshombro", "yraise", "rotext", "curlcuerda", "curlw", "bayes", "curlalto", "tricepsv", "overhead", "tricruz", "patadatri", "sentpolea", "rdlpolea", "zancadapolea", "patadaglut", "aduccion", "femoral", "lenador", "lenadorinv", "pallof", "rotacion", "crunch", "dominadaft", "abduccion", "pullthrough", "extCuadM", "femoralSent", "prensaM", "pechoM", "hombroM", "pecDeckM", "remoM", "jalonM", "abductorM", "aductorM", "sentPausa", "sentCaja", "frontSq", "smithSq", "airSq", "gobletDB", "gobletKB", "kbDL", "rdlDB", "pressCerr", "smithBench", "bancaDB", "hombroDB", "elevLatDB", "pajaroDB", "zancadaDB", "extCabDB", "talonesPieM", "talonesSentM", "prensaAlta", "prensaUna", "flexC0", "flexIncC", "flexDeclC", "flexCerrC", "diamC", "planchaC", "puenteC", "remoInvC", "curlBarraC", "remoBarraC", "curlMart", "elevFrontDB", "arnoldDB", "patadaTriDB", "jalonCerrM", "jalonSupM", "buenosDias", "kbSwingR", "kbSwingA", "elevPiernasC", "supermanC", "crunchC", "hipThrustB", "pressIncDB", "pressIncB", "pulloverDB", "aperturasDB", "hlrDom", "flutterC", "crunchInvC", "biciC", "pressFrB"]);
+/* 3D · CLAUDE 1 */
+Object.assign(MAP3D,{rompecraneos:'rompecDB',curlInvertido:'curlInvZ',curlInclinado:'curlIncDB',trapBarDL:'trapBarM'});
+['rompecDB','curlInvZ','curlIncDB','trapBarM','sumoDB'].forEach(k=>OK3D.add(k));
+/* 3D · CLAUDE 2 (10-dic): figuras nuevas de la BIBLIOTECA 7 y variantes que reutilizan una figura existente */
+Object.assign(MAP3D,{flexAbiertas:'flexAbC',flexRod:'flexRodC',flexPausa:'flexC0',chinup:'chinupC',widePull:'widePullC',colgadoPiernas:'kneeRaiseC',escaladores:'escaladoresC',
+  deadBugPeso:'deadBugC',hollow:'hollowC',hollowRock:'hollowC',planchaToque:'planchaToqC',rackPull:'rackPullC',fondos:'fondosC',fondosNeg:'fondosC',ringDips:'fondosC',pressSuelo:'pressSueloC',
+  aperturasDB:'aperturasDB',remoPendlay:'remoBarraC',ringRow:'remoInvC',trxRow:'remoInvC',pulloverPolea:'pullover',dominada:'dominadaft',negativa:'dominada',weightedPull:'dominada',
+  lsit:'lsitC',lsitTuck:'lsitTuckC',k2e:'k2eC',granjero:'granjeroC',maleta:'maletaC',vsit:'vsitC',hiperext:'hiperextC',mbRussian:'russianC'});
+['flexAbC','flexRodC','chinupC','widePullC','kneeRaiseC','escaladoresC','deadBugC','hollowC','planchaToqC','rackPullC','fondosC','pressSueloC','lsitC','lsitTuckC','k2eC','granjeroC','maletaC','vsitC','hiperextC','russianC'].forEach(k=>OK3D.add(k));
 let HAS3D;const has3D=()=>{if(HAS3D===undefined){try{HAS3D=!!document.createElement('canvas').getContext('webgl2')}catch(x){HAS3D=false}}return HAS3D};
 function y3dBtn(id){const k=MAP3D[id];return k&&OK3D.has(k)&&has3D()?`<button class="fig3d" data-f3back="${id}" aria-label="Ver en 3D">3D</button>`:''}
 let Y3V=null;
@@ -17788,8 +17975,8 @@ function vGuia(){return `<h1 class="hi">Cómo funciona YUNQUE</h1><p class="lead
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gjump]');if(!a)return;e.preventDefault();const t=document.getElementById('g-'+a.dataset.gjump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* ===== ACTUALIZACIÓN AUTOMÁTICA Y IA GRATUITA PARA LA FOTO DEL PLATO ===== */
 const SITE='https://yunquefit.github.io/';
-const WEBV=202612071; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
-if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.19: cuerpo 3D para elegir ejercicios por músculo, 22 figuras 3D nuevas y atlas del cuerpo para el kine'),1200);st.webV=WEBV;
+const WEBV=202612101; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
+if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.20: app 100% gimnasio (CrossFit y calistenia quedan como etiquetas), 40 ejercicios más en 3D y tu composición corporal'),1200);st.webV=WEBV;
 const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; /* URL del servidor de Google Apps Script con Gemini (ver yunque-ia.gs). Vacío = foto con IA desactivada fuera de Claude */
 const apkCode=()=>{const m=navigator.userAgent.match(/YunqueApp\/(\d+)/);return m?+m[1]:0};
 async function checkUpdate(){const cur=apkCode();if(!cur||!navigator.onLine)return;
@@ -17808,7 +17995,7 @@ async function iaPlato(img){if(sampleFn)return sampleFn.json(FOOD_PROMPT,{images
     if(!j.ok)throw{code:j.error==='limite'?'rate_limited':'ia'};return j}finally{clearTimeout(t)}}
 const FOOD_PROMPT='Eres nutricionista deportivo en Chile. Mira la foto de comida y estima cada alimento visible con su porción. Responde solo JSON con esta forma: {"items":[{"n":"nombre del alimento en español","g":gramos estimados,"kcal":calorías,"p":proteína en g,"c":carbohidratos en g,"f":grasa en g}],"nota":"una frase corta sobre qué tan segura es la estimación"}. Si en la foto no hay comida, responde {"items":[],"nota":"No se ve comida en la foto"}.';
 /* ===== MENÚS LATERALES: logo = entrenar (izquierda) · Más = cuenta y ajustes (derecha) ===== */
-const APPV='1.19';
+const APPV='1.20';
 const ICO={
  crear:'M12 5v14M5 12h14',maq:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z',wod:'M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
  tec:'M4 20l6-6M14 4l6 6-8 8-6-6zM14 4l2-2 6 6-2 2',anat:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 9h12M12 9v6M9 21l3-6 3 6',cuerpo:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 7v8M8 10h8M9 21l3-6 3 6M12 9l-2 2M12 9l2 2',skills:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
@@ -17828,13 +18015,13 @@ function drawLeft(){const name=(st.reg&&st.reg.name)||(st.p&&st.p.name)||'Atleta
   return `<div class="dhead"><div class="dav">${esc(ini)}</div><div class="dwho"><b>${esc(name)}</b><small>${esc(gym||'Sin gimnasio vinculado')}${mode?' · '+esc(mode.n):''}</small></div><button class="dx" data-close aria-label="Cerrar">✕</button></div>
   ${window.gymPlanChip?gymPlanChip():''}<div class="dstats"><div><b>${(st.log||[]).length}</b><small>sesiones</small></div><div><b>${weekCount()}</b><small>esta semana</small></div><div><b>${(st.mlog||[]).length}</b><small>registros QR</small></div></div>
   <div class="dtiles">${dTile('crear','Crear rutina','--acc')}${dTile('maq','Escanear máquina','--warm')}${dTile('tec','Clínica de técnica','--ok')}${dTile('wod','Reloj WOD','--kine')}</div>
-  ${dGroup('Entrenamiento',dItem('anat','Ejercicios por músculo','Toca un músculo del cuerpo 3D y ve sus ejercicios','--acc')+dItem('cuerpo','Cuerpo humano 3D','Músculos, tendones, huesos y nervios','--acc')+dItem('skills','Árbol de habilidades','Front lever, planche, pino y bandera','--acc')+dItem('func','Máquina funcional','Poleas, accesorios y sus 40 ejercicios','--acc')+dItem('plates','Calculadora de discos','Qué discos van a cada lado','--acc')+dItem('mode','Cambiar modo','Gym, CrossFit, calistenia y más','--acc'))}
+  ${dGroup('Entrenamiento',dItem('anat','Ejercicios por músculo','Toca un músculo del cuerpo 3D y ve sus ejercicios','--acc')+dItem('cuerpo','Cuerpo humano 3D','Músculos, tendones, huesos y nervios','--acc')+dItem('skills','Árbol de habilidades','Front lever, planche, pino y bandera','--acc')+dItem('func','Máquina funcional','Poleas, accesorios y sus 40 ejercicios','--acc')+dItem('plates','Calculadora de discos','Qué discos van a cada lado','--acc')+'')}
   ${dGroup('Tu cuerpo',dItem('kine','Kine y prevención','Plan por fases y evolución del dolor','--kine')+dItem('nutri','Nutrición','Menús, recetas y escáner','--ok')+dItem('reloj','Reloj y recuperación','Sueño y pulso para ajustar tu día','--ok')+dItem('prog','Progreso','Marcas, volumen y rangos','--warm')+dItem('turnos','Calendario','Tus días y turnos','--warm'))}`}
 function drawRight(){const st0=proLine();
   return `<div class="dhead"><div class="dwho"><b>Cuenta y ajustes</b><small>YUNQUE ${APPV}</small></div><button class="dx" data-close aria-label="Cerrar">✕</button></div>
   ${enGym()?'':`<button class="dpro2${st.pro?' on':''}" data-menu="pro"><i>${ico('pro')}</i><span><b>${esc(st0)}</b><small>${st.pro?'Gracias por apoyar YUNQUE':'Suscripción PRO '+esc(PAGO.precio)+' al mes'}</small></span><u aria-hidden="true">›</u></button>`}
   ${dGroup('Tu cuenta',dItem('set','Ajustes y compartir rutina','Objetivo, turno, equipo y código','--acc')+dItem('coach','Mi coach o kine','Enlázalo y comparte tu avance','--kine')+dItem('unit','Unidad de peso','Los registros se convierten solos','--warm',st.unit==='lb'?'lb':'kg')+dItem('theme','Tema','Claro u oscuro','--warm',st.theme==='light'?'Claro':'Oscuro'))}
-  ${window.YunqueConexion?dGroup('Tu gimnasio',dItem('gdesc','Descubrimientos','Un ejercicio con historia cada día','--warm')+dItem('gcom','Sugerencias y comentarios','Escríbele a tu gimnasio','--ok')+dItem('gres','Reservar clase','Cupos de la semana y lista de espera','--acc')+dItem('gplan','Mi plan','Vencimiento y pagos','--warm')+dItem('gsen','Compartir mis señales','Opcional: ayuda de kine, nutri y coach','--kine')+dItem('gsal','Cuestionario de salud','7 preguntas para cuidarte','--kine')+dItem('gnov','Novedades del gimnasio','Avisos, horarios y recetas','--ok')+dItem('gpros','Mis profesionales','Coach, kine y nutri de tu gimnasio','--kine')+dItem('grank','Ranking y desafíos','Opcional, solo con apodo','--acc')+dItem('gpriv','Datos que compartes','Ver, retirar o borrar','--ok')):''}
+  ${window.YunqueConexion?dGroup('Tu gimnasio',dItem('gdesc','Descubrimientos','Un ejercicio con historia cada día','--warm')+dItem('gcom','Sugerencias y comentarios','Escríbele a tu gimnasio','--ok')+dItem('gres','Reservar clase','Cupos de la semana y lista de espera','--acc')+dItem('gplan','Mi plan','Vencimiento y pagos','--warm')+dItem('gsen','Compartir mis señales','Opcional: ayuda de kine, nutri y coach','--kine')+dItem('gsal','Cuestionario de salud','7 preguntas para cuidarte','--kine')+(typeof gymComps==='function'&&gymComps().length?dItem('gcomp','Mi composición','Grasa, músculo y tipo de cuerpo','--kine'):'')+dItem('gnov','Novedades del gimnasio','Avisos, horarios y recetas','--ok')+dItem('gpros','Mis profesionales','Coach, kine y nutri de tu gimnasio','--kine')+dItem('grank','Ranking y desafíos','Opcional, solo con apodo','--acc')+dItem('gpriv','Datos que compartes','Ver, retirar o borrar','--ok')):''}
   ${dGroup('Ayuda',dItem('guia','Cómo funciona','Guía de la app paso a paso','--ok')+dItem('upd','Buscar actualización','Revisa si hay una versión nueva','--ok')+dItem('legal','Privacidad y seguridad','Tus datos y la ley chilena','--ok'))}
   <p class="dfoot">YUNQUE ${APPV} · Hecho en Chile</p>`}
 const drawerEl=(id,side)=>{let m=document.getElementById(id);if(!m){m=document.createElement('div');m.className='modal-bg sdraw '+side;m.id=id;m.hidden=true;m.innerHTML='<aside class="dpanel" role="dialog" aria-modal="true"></aside>';document.body.appendChild(m);
@@ -17849,11 +18036,11 @@ async function manualUpdate(){if(!navigator.onLine)return toast('Sin internet: c
     if(+j.web>WEBV){if(cur)return toast('Hay contenido nuevo: cierra la app y vuelve a abrirla');return location.reload()}
     toast('Tienes la última versión')}catch(e){toast('No se pudo revisar ahora. Intenta más tarde')}}
 document.addEventListener('click',e=>{const lg=e.target.closest('header .logo');if(lg){e.preventDefault();e.stopPropagation();return openDrawer('L')}
-  const b=e.target.closest('#menuBtn,[data-menu="mode"],[data-menu="coach"],[data-menu="upd"],[data-menu="gpros"],[data-menu="grank"],[data-menu="gpriv"],[data-menu="gres"],[data-menu="gdesc"],[data-menu="gcom"],[data-menu="gplan"],[data-menu="gnov"],[data-menu="gsal"],[data-menu="gsen"]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const b=e.target.closest('#menuBtn,[data-menu="mode"],[data-menu="coach"],[data-menu="upd"],[data-menu="gpros"],[data-menu="grank"],[data-menu="gpriv"],[data-menu="gres"],[data-menu="gdesc"],[data-menu="gcom"],[data-menu="gplan"],[data-menu="gnov"],[data-menu="gsal"],[data-menu="gsen"],[data-menu="gcomp"]');if(!b)return;e.preventDefault();e.stopPropagation();
   if(b.id==='menuBtn')return openDrawer('R');closeModals();const m=b.dataset.menu;
   if(m==='mode'){if(!st.p)return;document.getElementById('modeList').innerHTML=Object.entries(MODES).map(([k,x])=>`<button class="mcard2${st.p.mode===k?' on':''}" style="--m:${x.col}" data-setmode="${k}"><b>${x.n}</b><small>${x.s}</small></button>`).join('');return openModal('modeM')}
   if(m==='coach')return openCoach();if(m==='upd')return manualUpdate();
-  if(window.YunqueConexion){if(m==='gdesc')return descVer(descHoy().i);if(m==='gcom')return gymComentar();if(m==='gres')return gymClases();if(m==='gplan')return gymMiPlan();if(m==='gnov')return gymNovedades();if(m==='gsal')return gymSalud();if(m==='gsen')return gymSenAjuste();if(m==='gpros')return YunqueConexion.abrirProfesionales();if(m==='grank')return YunqueConexion.abrirRanking();if(m==='gpriv')return YunqueConexion.abrirPrivacidad()}},true);
+  if(window.YunqueConexion){if(m==='gdesc')return descVer(descHoy().i);if(m==='gcom')return gymComentar();if(m==='gres')return gymClases();if(m==='gplan')return gymMiPlan();if(m==='gnov')return gymNovedades();if(m==='gsal')return gymSalud();if(m==='gcomp')return gymComposicion();if(m==='gsen')return gymSenAjuste();if(m==='gpros')return YunqueConexion.abrirProfesionales();if(m==='grank')return YunqueConexion.abrirRanking();if(m==='gpriv')return YunqueConexion.abrirPrivacidad()}},true);
 
 /* ===== FASE 1: agua, «lo mismo que ayer», insignias, plan de 90 días y modo faena ===== */
 const yday=()=>{const d=fromIso(TODAY);d.setDate(d.getDate()-1);return iso(d)};
@@ -17867,11 +18054,11 @@ function waterGoal(){const bw=+((st.p&&st.p.bw)||0)||70;let ml=Math.round(bw*35/
 function waterCard(){if(!st.p)return '';const g=waterGoal(),v=st.water[TODAY]||0,p=Math.min(100,Math.round(v/g*100));
   return `<div class="box wcard"><div class="wc-h"><b>Agua de hoy</b><span>${(v/1000).toLocaleString('es-CL',{maximumFractionDigits:2})} de ${(g/1000).toLocaleString('es-CL',{maximumFractionDigits:2})} litros</span></div><div class="wbar"><i style="width:${p}%"></i></div>
   <div class="row2"><button class="ghost sm" data-wadd="250">+ 1 vaso</button><button class="ghost sm" data-wadd="500">+ 1 botella</button>${v?'<button class="link" data-wadd="-250">Quitar vaso</button>':''}</div>${todayKind()==='turno'?'<p class="meta">En faena con calor, suma un vaso cada hora aunque no tengas sed.</p>':''}
-  <div class="row2"><button class="ghost sm" data-wrem>${st.wRem.on?'Aviso de agua: activado':'Avisarme para tomar agua'}</button></div>${st.wRem.on?`<p class="meta">Te aviso cada ${todayKind()==='turno'?'1 hora y media':'2 horas'} entre las 9 y las 21 si vas atrasado con el agua.</p>`:''}</div>`}
+  <div class="row2"><button class="ghost sm" data-wrem>${st.wRem.on?'Aviso de agua: activado':'Avisarme para tomar agua'}</button></div>${st.wRem.on?`<p class="meta">Te aviso cada ${todayKind()==='turno'?'1 hora y media':'2 horas'} entre las ${st.p&&st.p.night&&todayKind()==='turno'?'16 y las 24':'9 y las 21'} si vas atrasado con el agua.</p>`:''}</div>`}
 st.wRem=st.wRem||{on:false,last:0};
 /* aviso de agua: cada 2 horas (1,5 en faena), solo si vas bajo lo esperado a esa hora */
-function waterDue(){if(!st.wRem.on||!st.p)return false;const h=new Date().getHours();if(h<9||h>=21)return false;
-  const esperado=waterGoal()*Math.min(1,(h-8)/12),v=st.water[TODAY]||0,gap=(todayKind()==='turno'?90:120)*60000;
+function waterDue(){if(!st.wRem.on||!st.p)return false;const h=new Date().getHours(),noche=!!st.p.night&&todayKind()==='turno',h0=noche?16:9,h1=noche?24:21;if(h<h0||h>=h1)return false;
+  const esperado=waterGoal()*Math.min(1,(h-(h0-1))/12),v=st.water[TODAY]||0,gap=(todayKind()==='turno'?90:120)*60000;
   return v<esperado-100&&Date.now()-(st.wRem.last||0)>=gap}
 setInterval(()=>{try{if(!waterDue())return;st.wRem.last=Date.now();save();const m='Toma un vaso de agua: vas bajo tu meta de hoy.';
   if(window.Notification&&Notification.permission==='granted')new Notification('YUNQUE',{body:m});toast(m)}catch(x){}},60000);
@@ -17936,11 +18123,14 @@ function badgesBox(){const got=BADGES.filter(([k])=>st.bdg[k]).length;return `<h
 /* visitas = días distintos en que el socio entrenó o marcó asistencia con el QR de su gimnasio */
 function visitDays(){const s=new Set((st.log||[]).map(x=>x&&x.d).filter(Boolean));try{if(window.YunqueConexion&&YunqueConexion.visitasQR)YunqueConexion.visitasQR().forEach(d=>s.add(d))}catch(x){}return s}
 const VISIT_GOALS=[[1,'v1','Tu primera visita: ya diste el paso más difícil'],[5,'v5','5 visitas: aquí se forma el hábito'],[12,'v12','12 visitas: ya eres parte del gimnasio']];
+/* recordatorio suave: semana 1 y semana 2 del plan (solo si va atrasado; sin presión) */
+function plan90Aviso(dd,n){if(dd>=6&&dd<=12&&n<3)return n===0?'Llevas una semana. No importa si no has podido venir: elige hoy 2 días de la semana y ponlos como tu horario. Con una visita corta ya cuenta.':'Una semana lista. Con '+(3-n)+(3-n===1?' visita más':' visitas más')+' esta semana ya armas el hábito.';
+  if(dd>=13&&dd<=20&&n<5)return 'Dos semanas. Te '+(5-n===1?'falta 1 visita':'faltan '+(5-n)+' visitas')+' para la insignia de 5. Elige 2 o 3 días fijos de la semana y repítelos.';return ''}
 function plan90(){const t0=(st.reg&&st.reg.d)||st.t0;if(!t0||!st.p)return '';const dd=daysBetween(t0,TODAY);if(dd>90)return '';const n=visitDays().size,goals=VISIT_GOALS;
   const nx=goals.find(g=>n<g[0]),pct=nx?Math.min(100,Math.round(n/nx[0]*100)):100;
   return `<div class="box p90"><div class="wc-h"><b>Tus primeros 90 días · día ${dd+1}</b><span>${n} ${n===1?'visita':'visitas'}</span></div><div class="p90-steps">${goals.map(g=>`<span class="${n>=g[0]?'on':''}" title="${esc(g[2])}">${g[0]}</span>`).join('<i></i>')}</div>
   <div class="wbar"><i style="width:${pct}%"></i></div>
-  <p class="meta">${nx?`Próxima meta: <b>${esc(nx[2])}</b> · te ${nx[0]-n===1?'falta 1 visita':'faltan '+(nx[0]-n)+' visitas'}. Ganas una insignia.`:'¡Lo lograste! Quien llega a 12 visitas en sus primeros 90 días casi nunca deja el gimnasio.'}</p></div>`}
+  ${plan90Aviso(dd,n)?`<p class="meta p90-av">${esc(plan90Aviso(dd,n))}</p>`:''}<p class="meta">${nx?`Próxima meta: <b>${esc(nx[2])}</b> · te ${nx[0]-n===1?'falta 1 visita':'faltan '+(nx[0]-n)+' visitas'}. Ganas una insignia.`:'¡Lo lograste! Quien llega a 12 visitas en sus primeros 90 días casi nunca deja el gimnasio.'}</p></div>`}
 /* --- modo faena (turnos 7x7 y similares) --- */
 /* sesión corta con peso corporal o banda; respeta lesiones (kineFilter); duración 20, 25 o 30 min */
 const FAE_POOL=[['sentadillaM','frogPump','bandaSentadilla','zancada'],['flex','flexPausa','bandaPress','flexHindu'],['rHomRemoBanda','remoBanda','puenteCompleto','superman'],['plancha','kineBirdDog','rLumPlanchaLat','kineDeadBug'],['puente','puenteIso','bandaBuenosDias','elevPiernas'],['escaladores','jumpingJacks','inchworm','sombraBoxeo']];
@@ -18371,6 +18561,18 @@ const EVQ={"90 90 hip switch movilidad":["eu7CXsemhPk",45],"90 90 hip switch mov
     return r;
   }
 
+  /* C12: canjea el código de alta que Recepción mandó por WhatsApp. Guarda id y llave, como después de `registro`,
+     y deja el código del gimnasio para que la marca se cargue sola. */
+  async function canjearAlta(codigo) {
+    const r = await api('alta_canjear', { codigo: String(codigo || '').toUpperCase(), plat: 'app' });
+    if (r && r.ok && r.id && r.llave) {
+      const e = E(); e.gym = r.gym; e.id = r.id; e.llave = r.llave; e.permisos = e.permisos || []; guardar(e);
+      if (r.gimnasio) CFG.gimnasio = r.gimnasio.nombre;
+      try { raiz.localStorage.setItem('yunque-gym', r.gym); } catch (x) { }
+    }
+    return r;
+  }
+
   /* Junta lo que hay en el teléfono desde la última vez (máximo 60 días) para el tipo de dato pedido */
   function datosParaCompartir(tipos, desde) {
     const items = [], hoy = new Date(), lim = iso(new Date(hoy - 60 * 864e5)), min = desde && desde > lim ? desde : lim;
@@ -18518,7 +18720,7 @@ const EVQ={"90 90 hip switch movilidad":["eu7CXsemhPk",45],"90 90 hip switch mov
     config(c) { CFG = Object.assign(CFG, c || {}); return CFG; }, estado: E, api, registrar,
     pedirPermiso, tienePermiso, enviarDato, abrirPrivacidad, textoPermiso, VERSION_TEXTO,
     marcarAsistencia: qr => api('asistencia', { qr }), marcarDesdeQR, visitasQR, pendientes, enviarPendientes,
-    enlazarConCodigo, compartirAvance, recibirEnvios, sincronizar, abrirProfesionales, abrirRanking, planes, datosParaCompartir,
+    enlazarConCodigo, canjearAlta, compartirAvance, recibirEnvios, sincronizar, abrirProfesionales, abrirRanking, planes, datosParaCompartir,
     enlazar: (pro, rol) => api('enlazar', { pro, rol }), desenlazar: (pro, borrar) => api('desenlazar', { pro, borrar: !!borrar })
   };
   raiz.YunqueConexion = API;
@@ -18655,8 +18857,10 @@ document.addEventListener('click',async e=>{
 
 /* ---------- C6: al terminar la sesión (solo si la persona ya dio ese permiso; nunca se pregunta aquí) ---------- */
 function gymSesionFin(entry){const C=window.YunqueConexion;if(!C||!gymOn()||!entry)return;
-  try{if(C.tienePermiso('sesion','servidor')&&entry.sets)C.enviarDato('sesion',{minutos:Math.max(1,Math.min(300,+entry.min||1)),series:entry.sets,tonelaje:Math.round(entry.vol||0)});
-    const exs=(entry.items||[]).filter(i=>(i.sets||[]).some(r=>r.done)&&EX[i.id]).map(i=>i.id).slice(0,8);
+  try{const hechos=(entry.items||[]).filter(i=>(i.sets||[]).some(r=>r.done)&&EX[i.id]).map(i=>i.id);
+    /* C14: los ejercicios hechos viajan con la sesión (solo si la persona dio el permiso) para «lo más hecho» del gimnasio */
+    if(C.tienePermiso('sesion','servidor')&&entry.sets)C.enviarDato('sesion',{minutos:Math.max(1,Math.min(300,+entry.min||1)),series:entry.sets,tonelaje:Math.round(entry.vol||0),ejercicios:hechos.slice(0,25)});
+    const exs=hechos.slice(0,8);
     gymPost={min:Math.max(1,Math.min(300,+entry.min||1)),rpe:null,est:{},exs,rpeOk:C.tienePermiso('rpe','servidor')};
     setTimeout(gymPostAbrir,900)}catch(x){}}
 let gymPost=null,gymRpeMin=30;
@@ -18770,6 +18974,30 @@ function gymBienvenida(){try{const q=new URLSearchParams(location.search),c=(q.g
   history.replaceState(null,'',location.pathname+location.hash);YunqueConexion.enlazarConCodigo(c,g)}catch(x){}}
 addEventListener('load',()=>setTimeout(gymBienvenida,1500));
 
+/* ---------- Enlace corto #c=XXXXXX (C11/C12) ----------
+   Si es un alta de Recepción: saluda, explica la privacidad y canjea (queda enlazada al gimnasio con su plan).
+   Los otros tipos (rutina, plantilla, reto) se avisan: se abren desde «Recibir un código» con las 6 letras. */
+const gymCortoHash=(()=>{const m=/^#c=([A-Za-z0-9 -]{6,12})$/.exec(location.hash||'');if(!m)return '';
+  try{history.replaceState(null,'',location.pathname+location.search+'#hoy')}catch(x){}return m[1].replace(/[^A-Za-z0-9]/g,'').toUpperCase()})();
+async function gymCortoAbrir(cod){const C=window.YunqueConexion;if(!C||!cod)return;
+  const r=await C.api('corto',{codigo:cod});
+  if(!r||!r.ok){toast(r&&r.error==='vencido'?'Ese enlace venció (duran 14 días). Pídele uno nuevo a tu gimnasio.':r&&r.error==='codigo'?'Ese código no existe o ya se usó. Pídele uno nuevo a tu gimnasio.':'Sin señal: abre el enlace de nuevo cuando tengas internet.');return}
+  if(r.tipo!=='alta'){toast('Ese código es de una '+(r.tipo==='rutina'?'rutina':r.tipo==='plantilla'?'plantilla':r.tipo==='reto'?'reto':'invitación')+'. Se abre desde tu profesional.');return}
+  if(gymE().id&&gymE().llave){toast('Esta app ya está enlazada a tu gimnasio.');return}
+  const nom=((r.dato&&r.dato.nombre)||'').split(' ')[0],gn=(r.gimnasio&&r.gimnasio.nombre)||'tu gimnasio';gymAlta={cod,nom,gn};
+  gymCtl(`<div class="m-h"><h3>${nom?'Hola '+esc(nom)+', te':'Te'} damos la bienvenida a ${esc(gn)}</h3></div>
+  <p class="meta">Tu gimnasio ya te inscribió. Al entrar, queda enlazada tu app: ve tu plan, los días que te quedan, las clases y los avisos.</p>
+  <p class="meta"><b>Tu privacidad:</b> el gimnasio solo sabe que usas la app y cuál es tu plan. Tus datos de entrenamiento y de salud <b>no se comparten</b> a menos que tú lo permitas después, dato por dato, y lo puedes retirar cuando quieras desde Privacidad.</p>
+  <button class="go" data-galta>Entrar a mi app</button> <button class="ghost" data-close>Ahora no</button>`)}
+let gymAlta=null;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-galta]');if(!b||!gymAlta)return;e.preventDefault();e.stopPropagation();b.disabled=true;
+  const r=await YunqueConexion.canjearAlta(gymAlta.cod);
+  if(r&&r.ok){gymAlta=null;closeModals();try{const g=gymLS();delete g.contenido;gymSave(g)}catch(x){}
+    toast('Listo: tu app quedó enlazada a '+(r.gimnasio?r.gimnasio.nombre:'tu gimnasio'));setTimeout(()=>location.reload(),1200)}
+  else{b.disabled=false;toast(r&&r.error==='usado'?'Ese enlace ya se usó. Pídele uno nuevo a tu gimnasio.':r&&r.error==='vencido'?'Ese enlace venció. Pídele uno nuevo a tu gimnasio.':r&&r.error==='limite'?'Demasiados intentos. Prueba en un rato.':r&&r.error==='codigo'?'Ese código ya no sirve. Pídele uno nuevo a tu gimnasio.':'No se pudo entrar ahora. Revisa tu señal e intenta de nuevo.')}},true);
+addEventListener('load',()=>{if(gymCortoHash)setTimeout(()=>gymCortoAbrir(gymCortoHash),1200)});
+addEventListener('hashchange',()=>{const m=/^#c=([A-Za-z0-9 -]{6,12})$/.exec(location.hash||'');if(!m)return;const c=m[1].replace(/[^A-Za-z0-9]/g,'').toUpperCase();try{history.replaceState(null,'',location.pathname+location.search+'#hoy')}catch(x){}gymCortoAbrir(c)});
+
 /* ---------- Aforo: cuánta gente hay dentro del gimnasio (C10) → la rutina se adapta cuando hay fila ----------
    El panel cuenta a los que marcaron asistencia hace poco. La app pregunta `aforo` y, si el nivel es «alto»,
    cambia las máquinas por alternativas sin fila y estira el ritmo (menos ejercicios). */
@@ -18787,6 +19015,34 @@ function gymFilaCambio(ex,used,p){if(!window.gymLleno()||!EX[ex]||typeof MACHINE
   return alt?{ex:alt,from:EX[ex].n+' (hay fila en el gimnasio: te proponemos esto)'}:null}
 function gymAforoCard(){const a=gymAforo();if(!a||!gymOn())return '';const lleno=window.gymLleno();
   return `<div class="box${lleno?' warn':''}"><b>${lleno?'Gimnasio lleno ahora':'Gimnasio con espacio'}</b><p class="meta">Hay ${esc(a.dentro)} ${a.dentro===1?'persona':'personas'} dentro${a.capacidad?' de '+esc(a.capacidad):''}.${lleno?' Cambiamos las máquinas con fila por alternativas y la rutina lleva menos ejercicios para que alcances.':' Buen momento para las máquinas.'}</p></div>`}
+
+/* ---------- Mi composición corporal (evaluación de pliegues que hace el profesional) ----------
+   Llega en `mis_indicaciones.evaluaciones` con tipo 'composicion' (formato en docs/contratos.md). Muestra % de grasa, masa magra,
+   cómo van cambiando y la somatocarta (Heath-Carter). Es una orientación: la interpreta tu profesional. */
+const gymComps=()=>(((gymLS().indic||{}).evaluaciones)||[]).filter(x=>x&&x.tipo==='composicion').sort((a,b)=>String(a.dia).localeCompare(String(b.dia)));
+function gymSomatoSVG(L){const X=x=>150+x*17,Y=y=>190-y*11,pts=L.filter(e=>e.somatotipo&&isFinite(e.somatotipo.x)&&isFinite(e.somatotipo.y));
+  const grid=[-6,-3,0,3,6].map(v=>`<line x1="${X(v)}" y1="${Y(-8)}" x2="${X(v)}" y2="${Y(14)}" stroke="currentColor" opacity=".12"/>`).join('')+[-6,0,6,12].map(v=>`<line x1="${X(-8)}" y1="${Y(v)}" x2="${X(8)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/>`).join('');
+  const dots=pts.map((e,i)=>{const last=i===pts.length-1;return `<circle cx="${X(Math.max(-8,Math.min(8,e.somatotipo.x)))}" cy="${Y(Math.max(-8,Math.min(14,e.somatotipo.y)))}" r="${last?7:4}" fill="${last?'var(--acc)':'currentColor'}" opacity="${last?1:.35}"/>`}).join('');
+  const line=pts.length>1?`<polyline fill="none" stroke="currentColor" opacity=".3" stroke-dasharray="3 3" points="${pts.map(e=>X(Math.max(-8,Math.min(8,e.somatotipo.x)))+','+Y(Math.max(-8,Math.min(14,e.somatotipo.y)))).join(' ')}"/>`:'';
+  return `<svg viewBox="0 0 300 250" role="img" aria-label="Somatocarta: tu tipo de cuerpo" style="width:100%;max-width:340px;color:var(--tx,currentColor)">${grid}<line x1="${X(0)}" y1="${Y(-8)}" x2="${X(0)}" y2="${Y(14)}" stroke="currentColor" opacity=".35"/>${line}${dots}
+  <text x="150" y="14" text-anchor="middle" font-size="11" fill="currentColor">Músculo y hueso (meso)</text><text x="6" y="244" font-size="11" fill="currentColor">Grasa (endo)</text><text x="294" y="244" text-anchor="end" font-size="11" fill="currentColor">Delgadez (ecto)</text></svg>`}
+function gymSomatoTexto(s){if(!s)return '';const a=[['endo',+s.endo||0],['meso',+s.meso||0],['ecto',+s.ecto||0]].sort((x,y)=>y[1]-x[1]),d=a[0][0];
+  const t={endo:['Tiende a acumular grasa','Lo que más te ayuda: fuerza con pesas 3 veces por semana, caminar a diario y comer con orden. El músculo nuevo te ayuda a gastar más.'],
+   meso:['Gana músculo con facilidad','Tu cuerpo responde bien al trabajo con pesas. Aprovéchalo con progresión de cargas y proteína suficiente; cuida la técnica para no sobrecargar articulaciones.'],
+   ecto:['Cuerpo largo y delgado','Para crecer necesitas comer suficiente (a veces cuesta), entrenar con pesas pesadas y descansar bien. Prefiere ejercicios compuestos y no te excedas con el cardio.']}[d];
+  return `<p class="meta"><b>${t[0]}.</b> ${t[1]}</p><p class="meta">Endomorfia ${esc(s.endo)} · Mesomorfia ${esc(s.meso)} · Ectomorfia ${esc(s.ecto)}. Es una orientación general sobre tu forma corporal; tu profesional ajusta tu plan.</p>`}
+function gymComposicion(){const L=gymComps();
+  if(!L.length)return gymCtl(`<div class="m-h"><h3>Mi composición</h3>${gymCerrar}</div><p class="meta">Aún no tienes una evaluación de composición corporal. Pídesela a tu entrenador o nutricionista: se miden pliegues y perímetros y toma unos minutos.</p>`);
+  const u=L[L.length-1],a=L.length>1?L[L.length-2]:null,dl=(k,suf,mejorBaja)=>{if(!a||u[k]==null||a[k]==null)return '';const d=Math.round((u[k]-a[k])*10)/10;if(!d)return ' <small>(igual que antes)</small>';const bien=mejorBaja?d<0:d>0;return ` <small${mejorBaja==null?'':` style="color:var(--${bien?'ok':'warn'})"`}>(${d>0?'+':''}${String(d).replace('.',',')}${suf} desde ${esc(gymFecha(a.dia))})</small>`};
+  const f=(v,suf)=>v==null?'—':String(Math.round(v*10)/10).replace('.',',')+suf;
+  const fila=(n,k,suf,mb)=>u[k]==null?'':`<li><b>${n}</b>: ${f(u[k],suf)}${dl(k,suf,mb)}</li>`;
+  gymCtl(`<div class="m-h"><h3>Mi composición</h3>${gymCerrar}</div>
+  <p class="meta">Medida el ${esc(gymFecha(u.dia))}${u.autor?' por '+esc(u.autor):''}${u.metodo?' · método '+esc(u.metodo):''}.</p>
+  <div class="box"><ul class="dl">${fila('Grasa corporal','grasa',' %',1)}${fila('Masa magra','masaMagra',' kg',0)}${fila('Masa grasa','masaGrasa',' kg',1)}${fila('Peso','peso',' kg',null)}${fila('Cintura','cintura',' cm',1)}${fila('Cintura / cadera','cinturaCadera','',1)}${fila('IMC','imc','',0)}</ul></div>
+  ${u.somatotipo?`<h4>Tu tipo de cuerpo</h4><div style="text-align:center">${gymSomatoSVG(L)}</div>${gymSomatoTexto(u.somatotipo)}`:'<p class="meta">Esta evaluación no incluye el tipo de cuerpo (faltaron medidas).</p>'}
+  ${u.nota?`<h4>Nota de tu profesional</h4><p class="meta">${esc(u.nota)}</p>`:''}
+  ${L.length>1?`<h4>Evaluaciones anteriores</h4><ul class="dl">${L.slice().reverse().map(e=>`<li>${esc(gymFecha(e.dia))} · grasa ${f(e.grasa,' %')} · magra ${f(e.masaMagra,' kg')}</li>`).join('')}</ul>`:''}
+  <p class="meta">Son datos de salud: solo los ves tú y quien te los midió.</p>`)}
 
 /* ---------- WIDGETS de la pantalla de inicio de Android (la APK los dibuja; aquí solo se arma el resumen) ----------
    Resumen en `localStorage['yunque-widget']` y, si la APK lo ofrece, `AndroidApp.widget(json)`. Formato en docs/contratos.md C12. */
@@ -18906,7 +19162,7 @@ function render(keep){
   document.body.classList.toggle('first',first||!st.reg);
   app.innerHTML=!st.reg?vReg():first?vSet(true):view==='hoy'?vHoy():view==='plan'?(focusI>=0?vFocus():vPlan()):view==='turnos'?vTurnos():view==='kine'?vKine():view==='anat'?vAnat():view==='prog'?vProg():view==='skills'?vSkills():view==='nutri'?vNutri():view==='crear'?(isPro()?vCrear():lock('Crear rutina para mí')):view==='legal'?vLegal():view==='pro'?vPro():view==='tec'?vTec():view==='func'?vFunc():view==='reloj'?vReloj():view==='maq'?vMaq():view==='admin'?vAdmin():view==='guia'?vGuia():view==='cuerpo'?vCuerpo():vSet(false);
   document.body.dataset.mode=st.p?st.p.mode:'';document.getElementById('coachTab').hidden=!st.p;nav.innerHTML=NAV.map(([k,t,d])=>[k,k==='plan'&&st.p?({hyp:'Entrenar',cf:'WOD',cali:'Barra'})[st.p.mode]||t:t,d]).map(([k,t,d])=>`<button data-view="${k}" class="${k===view?'on':''}"${k===view?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg><span>${t}</span></button>`).join('');
-  if(st.p){const M=MODES[st.p.mode]||MODES.hyp;{const ac=MARCA&&MARCA.colores&&MARCA.colores.acento?MARCA.colores.acento:M.col;document.documentElement.style.setProperty('--acc',ac);const h=/^#[0-9a-f]{6}$/i.test(ac)?ac:'',L=h?(.299*parseInt(h.slice(1,3),16)+.587*parseInt(h.slice(3,5),16)+.114*parseInt(h.slice(5,7),16))/255:0;document.documentElement.style.setProperty('--on-acc',L>.62?'#101114':'#fff')}const mb=document.getElementById('modeBtn');mb.hidden=false;mb.innerHTML=`<i style="background:${M.col}"></i>${M.n}`}else document.getElementById('modeBtn').hidden=true;
+  if(st.p){const M=MODES[st.p.mode]||MODES.hyp;{const ac=MARCA&&MARCA.colores&&MARCA.colores.acento?MARCA.colores.acento:M.col;document.documentElement.style.setProperty('--acc',ac);const h=/^#[0-9a-f]{6}$/i.test(ac)?ac:'',L=h?(.299*parseInt(h.slice(1,3),16)+.587*parseInt(h.slice(3,5),16)+.114*parseInt(h.slice(5,7),16))/255:0;document.documentElement.style.setProperty('--on-acc',L>.62?'#101114':'#fff')}}document.getElementById('modeBtn').hidden=true;/* sin modos: YUNQUE es solo gimnasio */
   const pl=document.getElementById('proPill');const tl=trialLeft();pl.textContent=st.pro?'PRO':tl?`PRO ${tl}d`:'Hazte PRO';pl.classList.toggle('off',!isPro());pl.style.display=enGym()?'none':'';
   vis.clear();io.disconnect();for(const s of app.querySelectorAll('svg[data-ex]')){s.innerHTML=drawEx(s.dataset.ex,.5,s.dataset.glow==='1');io.observe(s)}
   if(app.querySelector('canvas[data-lab]'))paintLabels();
@@ -19029,7 +19285,7 @@ document.addEventListener('change',e=>{const t=e.target;
   if(t.name==='reg'){document.getElementById('shiftF').hidden=t.value==='0';document.getElementById('wdF').hidden=t.value!=='0';const a=document.getElementById('lvW'),b=document.getElementById('lvS');if(a)a.hidden=t.value!=='0';if(b)b.hidden=t.value==='0'}
   if(t.id==='lenVar'){document.getElementById('lenVarF').hidden=!t.checked}
   if(t.name==='wd'){const r=document.querySelector(`[data-lvw="${t.value}"]`);if(r)r.hidden=!t.checked}
-  if(t.name==='mode'){document.getElementById('eqF').hidden=t.value==='cali'}
+  
   if(t.id==='sportOn'){document.getElementById('sportF').hidden=!t.checked}
   if(t.id==='pre'){selPre=t.checked;return render(1)}
   if(t.id==='hard'){if(t.checked)st.hard[TODAY]=1;else delete st.hard[TODAY];save();return render(1)}});
@@ -19038,7 +19294,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e
   if(e.target.id!=='f')return;
   const p={name:(f.get('name')||'').trim().slice(0,30),bw:vNum(f.get('bw'),30,250),sex:f.get('sex'),goal:f.get('goal'),lvl:f.get('lvl'),eq:f.get('eq'),reg:f.get('reg'),start:f.get('start')||DEFP.start,
     rest1:f.get('rest1')==='on',light:f.get('light')==='on',wd:f.getAll('wd').map(Number),days:+(f.get('days')||3),len:+f.get('len'),mode:f.get('mode')||'hyp',sportOn:f.get('sportOn')==='on',sport:f.get('sport')||'karate',sd:f.getAll('sd').map(Number)};if(!p.eq)p.eq=(st.p&&st.p.eq)||'gym';
-  p.busy=f.get('busy')==='on';p.foam=f.get('foam')==='on';
+  p.busy=f.get('busy')==='on';p.night=f.get('night')==='on';p.foam=f.get('foam')==='on';
   if(f.get('lenVar')==='on'){p.lenVar=true;p.lenW={};for(let i=0;i<7;i++)p.lenW[i]=+f.get('lenW'+i)||p.len;p.lenS=[0,1,2,3,4,5].map(i=>+f.get('lenS'+i)||p.len);
     p.lenD=p.reg==='0'?[...p.wd].sort((a,b)=>a-b).map(w=>p.lenW[w]):p.lenS.slice(0,effDays(p))}
   if(String(f.get('bw')||'').trim()&&!p.bw)return toast('Revisa tu peso: debe estar entre 30 y 250 kg');if(!st.p&&!st.consent&&f.get('consent')!=='on')return toast('Para crear tu plan acepta la política de privacidad');if(!st.p)st.consent=TODAY;
