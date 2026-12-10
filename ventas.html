@@ -33,7 +33,7 @@ async function api(accion, datos) { const r = await fetch(SRV, { method: 'POST',
 const ESTADOS = { pendiente: 'Sin pagar', adelanto: 'Adelanto pagado', pagado: 'Implementación pagada', activo: 'Activo', 'a convenir': 'A convenir' };
 async function cargar() {
   const [p, d] = await Promise.all([api('pedidos'), api('demos')]);
-  if (!p.ok) { $('#dentro').hidden = true; $('#fEntrar').hidden = false; $('#eEntrar').textContent = p.error === 'clave' ? 'Clave incorrecta (o demasiados intentos: espera 15 min).' : 'No se pudo conectar.'; return; }
+  if (!p.ok) { if (p.error === 'clave') { clave = ''; try { sessionStorage.removeItem('yunque-ventas'); } catch (x) { } } $('#dentro').hidden = true; $('#fEntrar').hidden = false; $('#eEntrar').textContent = p.error === 'clave' ? 'Clave incorrecta. Es la ADMIN_CLAVE de Apps Script (Configuración del proyecto → Propiedades). Después de 10 intentos malos hay que esperar 15 min.' : 'No se pudo conectar.'; return; }
   $('#fEntrar').hidden = true; $('#dentro').hidden = false;
   $('#resumen').textContent = `Cupos fundador libres: ${p.cuposFundador} de 3.` + (p.modoPrueba ? ' Pagos en MODO PRUEBA: falta MP_TOKEN en el servidor.' : '');
   $('#pedidos').innerHTML = p.pedidos.length ? p.pedidos.map(x => `<div class="item"><b>${esc(x.gimnasio)} <span class="est">${esc(ESTADOS[x.estado] || x.estado)}</span></b>
