@@ -130,7 +130,7 @@ async function api(accion,extra){
 }
 
 /* registros: se guardan al tiro en el teléfono y se envían en orden; sin internet quedan en cola */
-function registrar(r){r.id=uid();r.f=r.f||dia();r.h=r.h||hora();D.registros=(D.registros||[]).concat(r);cola.push({t:'r',r});guardar();render();enviar()}
+function registrar(r,callado){r.id=r.id||uid();r.f=r.f||dia();r.h=r.h||hora();D.registros=(D.registros||[]).filter(x=>x.id!==r.id).concat(r);cola=cola.filter(x=>!(x.t==='r'&&x.r.id===r.id));cola.push({t:'r',r});guardar();if(!callado){render();enviar()}}
 function guardar(){LS.set('datos',D);LS.set('cola',cola)}
 async function enviar(){
  if(enviando||!cola.length||!ses)return;enviando=true;
@@ -139,7 +139,7 @@ async function enviar(){
  enviando=false;
 }
 async function sync(){
- if(!ses)return;await enviar();const j=await api('pac_bajar');if(!j.ok)return;
+ if(!ses)return;if(APP&&API){AndroidApp.guardarSesion(API,ses.token);if(RJ.n>0)leerReloj()}await enviar();const j=await api('pac_bajar');if(!j.ok)return;
  const pend=new Set(cola.map(x=>x.t==='r'?x.r.id:x.id));
  const loc=(D&&D.registros||[]).filter(r=>pend.has(r.id)),locM=(D&&D.mensajes||[]).filter(m=>pend.has(m.id));
  const antes=D?(D.mensajes||[]).length:0;
@@ -292,33 +292,35 @@ function agregarSC(){const R=SC.res,f=R.fac||1,t=R.items.reduce((a,x)=>({k:a.k+x
  cerrar();toast(`${r0(t.k)} kcal agregadas a ${com}`)}
 
 
-/* ---------- reloj inteligente: datos del día que el paciente copia de la app de su reloj ---------- */
-const MARCAS=[['huawei','Huawei','Abre Huawei Health → pestaña Salud: verás pasos y calorías en «Actividad», el sueño en «Sueño» y la frecuencia en reposo en «Frecuencia cardíaca».'],
- ['xiaomi','Xiaomi / Redmi','Abre Mi Fitness → Hoy: pasos y calorías arriba; toca «Sueño» y «Frecuencia cardíaca» para ver las horas y el reposo.'],
- ['amazfit','Amazfit / Zepp','Abre Zepp → Hoy: pasos, calorías, sueño y frecuencia cardíaca en reposo aparecen en las tarjetas.'],
- ['samsung','Samsung','Abre Samsung Health: pasos y calorías de actividad en «Actividad diaria», sueño y frecuencia en sus tarjetas.'],
- ['apple','Apple Watch','Abre la app Salud del iPhone → Resumen: pasos, energía activa, sueño y frecuencia cardíaca en reposo.'],
- ['garmin','Garmin','Abre Garmin Connect → Mi día: pasos, calorías activas, sueño y frecuencia cardíaca en reposo.'],
- ['otro','Otro','En la app de tu reloj busca: pasos, calorías activas o de ejercicio, horas de sueño y frecuencia cardíaca en reposo.']];
+/* ---------- reloj inteligente: automático con la app YUNQUE Nutri para Android (Health Connect) ---------- */
+const APP=!!(window.AndroidApp&&window.AndroidApp.relojEstado),APK='https://yunquefit.github.io/nutri/yunque-nutri.apk';
+const RJ={estado:APP?AndroidApp.relojEstado():'web',n:-1,fondo:false,leido:LS.get('relojLeido','')};
 const relojDe=f=>{const L=(D.registros||[]).filter(r=>r.f===f&&r.tipo==='reloj');return L.reduce((a,r)=>Object.assign(a,r),{})};
-function vReloj(){const r=relojDe(dia()),m=LS.get('marca','');const M=MARCAS.find(x=>x[0]===m);
- const hay=r.pasos!=null||r.act!=null||r.sueno!=null||r.fc!=null;
- return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mi reloj hoy</h3>${hay?`<button class="btn" data-reloj="1">Editar</button>`:''}</div>
- ${hay?`<div class="big3" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr))">${[['Pasos',r.pasos!=null?Number(r.pasos).toLocaleString('es-CL'):'—'],['Kcal ejercicio',r.act??'—'],['Sueño',r.sueno!=null?String(r.sueno).replace('.',',')+' h':'—'],['FC reposo',r.fc!=null?r.fc+' lpm':'—']].map(([t,v])=>`<div style="display:grid;place-items:center;text-align:center;min-height:72px;border-radius:14px;background:var(--pri2);color:var(--pri);padding:6px"><b style="font-size:17px">${esc(v)}</b><span style="font-size:12px;font-weight:700">${t}</span></div>`).join('')}</div>`
- :`<p class="mut" style="margin:6px 0 10px">Anota los datos de tu reloj o pulsera (${M?esc(M[1]):'Huawei, Xiaomi, Amazfit, Samsung, Apple, Garmin…'}). Tu nutri los usa para ajustar tu alimentación.</p><button class="btn p" data-reloj="1">Anotar datos del reloj</button>`}</div>`}
-function formReloj(){const r=relojDe(dia()),m=LS.get('marca','huawei'),M=MARCAS.find(x=>x[0]===m)||MARCAS[0];
- modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Datos de mi reloj</h2><button class="btn" data-cerrar="1" aria-label="Cerrar">✕</button></div>
- <div class="seg" style="margin-top:10px">${MARCAS.map(([k,t])=>`<button class="chip${k===m?' on':''}" data-marca="${k}">${t}</button>`).join('')}</div>
- <p class="mut">${esc(M[2])}</p>
- <form id="fReloj" style="display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))">
- <label>Pasos<input name="pasos" type="number" inputmode="numeric" min="0" max="100000" value="${esc(r.pasos??'')}"></label>
- <label>Kcal de ejercicio<input name="act" type="number" inputmode="numeric" min="0" max="5000" value="${esc(r.act??'')}"></label>
- <label>Horas de sueño<input name="sueno" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${esc(r.sueno??'')}"></label>
- <label>FC en reposo<input name="fc" type="number" inputmode="numeric" min="25" max="220" value="${esc(r.fc??'')}"></label>
- <button class="btn p" style="grid-column:1/-1">Guardar</button></form>
- <p class="note">Puedes llenar solo lo que tengas. Si es de anoche o de ayer, anótalo igual hoy.</p>`)}
-
-
+const idDia=(p,f)=>p+f.replace(/-/g,'');
+function leerReloj(){if(APP&&RJ.n>0)AndroidApp.relojLeer(7)}
+window.__relojConcedidos=(n,fondo)=>{RJ.n=n;RJ.fondo=!!fondo;if(n>0)leerReloj();if(view==='hoy'||view==='progreso')render()};
+window.__relojPermisos=()=>{if(APP)AndroidApp.relojRevisar()};
+window.__relojVolvio=()=>{if(APP){RJ.estado=AndroidApp.relojEstado();AndroidApp.relojRevisar()}};
+window.__reloj=txt=>{let j;try{j=JSON.parse(txt)}catch(e){return}if(!j||j.error||!D)return;let n=0;
+ (j.dias||[]).forEach(d=>{const id=idDia('hc',d.f),ant=(D.registros||[]).find(r=>r.id===id),o={id,f:d.f,h:'23:59',tipo:'reloj',marca:'Automático'};
+  ['pasos','act','sueno','fc','ejercicio'].forEach(k=>{if(d[k]!=null)o[k]=d[k]});
+  if(!ant||['pasos','act','sueno','fc','ejercicio'].some(k=>ant[k]!==o[k])){registrar(o,true);n++}});
+ (j.pesos||[]).forEach(w=>{const id=idDia('hw',w.f),ant=(D.registros||[]).find(r=>r.id===id);if(!ant||ant.kg!==w.kg){registrar({id,f:w.f,h:'07:00',tipo:'peso',kg:w.kg},true);n++}});
+ RJ.leido=j.leido||new Date().toISOString();LS.set('relojLeido',RJ.leido);if(n)enviar();if(!$('#md').classList.contains('on'))render()};
+const FUENTES='Mi Fitness (Xiaomi y Redmi), Zepp (Amazfit), Samsung Health, Garmin Connect, Fitbit, Polar o Google Fit';
+function vReloj(){const r=relojDe(dia()),hay=['pasos','act','sueno','fc'].some(k=>r[k]!=null);
+ const tiles=`<div class="big3" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr))">${[['Pasos',r.pasos!=null?Number(r.pasos).toLocaleString('es-CL'):'—'],['Kcal ejercicio',r.act??'—'],['Sueño',r.sueno!=null?String(r.sueno).replace('.',',')+' h':'—'],['FC reposo',r.fc!=null?r.fc+' lpm':'—']].map(([t,v])=>`<div style="display:grid;place-items:center;text-align:center;min-height:72px;border-radius:14px;background:var(--pri2);color:var(--pri);padding:6px"><b style="font-size:17px">${esc(v)}</b><span style="font-size:12px;font-weight:700">${t}</span></div>`).join('')}</div>`;
+ const cab=t=>`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Mi reloj</h3>${t||''}</div>`;
+ if(!APP)return `<div class="card">${cab()}${hay?tiles:''}<p class="mut" style="margin:8px 0 12px">Con la app YUNQUE Nutri para Android tu reloj o pulsera se sincroniza solo: pasos, calorías de ejercicio, sueño, frecuencia cardíaca y peso. Funciona con ${FUENTES}.</p><a class="btn p" href="${APK}">Descargar la app para Android</a><p class="note" style="margin-bottom:0">iPhone y Huawei: en desarrollo.</p></div>`;
+ if(RJ.estado==='no')return `<div class="card">${cab()}<p class="mut" style="margin:8px 0 0">Este teléfono no tiene Health Connect (pasa en teléfonos Huawei sin servicios de Google). La conexión directa con Huawei Health está en desarrollo.</p></div>`;
+ if(RJ.estado==='actualizar')return `<div class="card">${cab()}<p class="mut" style="margin:8px 0 12px">Para leer tu reloj falta instalar o actualizar Health Connect, la app de salud de Google.</p><button class="btn p" data-rjcon="1">Instalar Health Connect</button></div>`;
+ if(RJ.n===0)return `<div class="card">${cab()}<p class="mut" style="margin:8px 0 12px">Conecta tu reloj una sola vez y tus datos llegan solos a tu nutri, aunque no abras la app. Funciona con ${FUENTES}.</p><button class="btn p" data-rjcon="1">Conectar mi reloj</button><p class="note">Se abrirá Health Connect: toca «Permitir todo». Solo leemos, nunca escribimos ni compartimos con nadie más que tu nutri.</p></div>`;
+ if(RJ.n<0)return `<div class="card">${cab()}<p class="mut">Revisando tu reloj…</p></div>`;
+ const t=RJ.leido?new Date(RJ.leido).toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'}):'';
+ return `<div class="card">${cab(`<span class="mut">✓ Automático${t?' · '+t:''}</span>`)}${tiles}
+  ${hay?'':`<p class="note">Todavía no llegan datos de hoy. Revisa que la app de tu reloj (${FUENTES}) tenga activado Health Connect.</p>`}
+  ${RJ.fondo?'':`<p class="note">Para que se sincronice con la app cerrada, activa «Acceso en segundo plano».</p><button class="btn" data-rjcon="1">Activar segundo plano</button>`}
+  <div class="row" style="margin-top:8px"><button class="btn" data-rjleer="1">Sincronizar ahora</button><button class="btn" data-rjaj="1">Apps conectadas</button></div></div>`}
 /* ---------- metas de la semana (las pone la nutri) y check-in semanal ---------- */
 const semana=()=>{const h=new Date(),l=new Date(h);l.setDate(h.getDate()-((h.getDay()+6)%7));const L=[];for(let d=new Date(l);d<=h;d.setDate(d.getDate()+1))L.push(dia(d));return L};
 function avance(m){const S=semana(),R=D.registros||[],en=f=>R.filter(r=>r.f===f);
@@ -391,9 +393,10 @@ document.addEventListener('click',e=>{
  else if(d.food!=null){const f=FOODS[+d.food];SC.res={items:[{n:f[0]+' ('+f[6]+')',g:f[5],kcal:f[1]*f[5]/100,p:f[2]*f[5]/100,c:f[3]*f[5]/100,f:f[4]*f[5]/100}],fac:1,src:'buscar'};dibEsc()}
  else if(d.scfac){SC.comida=($('#scCom')||{}).value||SC.comida;SC.res.fac=+d.fac;dibEsc()}
  else if(d.scok)agregarSC();
- else if(d.reloj)formReloj();
  else if(d.meta){const x=hoyR().filter(r=>r.tipo==='meta'&&r.meta===d.meta).at(-1);registrar({tipo:'meta',meta:d.meta,ok:!(x&&x.ok)})}
- else if(d.marca){LS.set('marca',d.marca);formReloj()}
+ else if(d.rjcon){AndroidApp.relojConectar()}
+ else if(d.rjleer){leerReloj();toast('Leyendo tu reloj…')}
+ else if(d.rjaj){AndroidApp.relojAjustes()}
  else if(d.limpiar){LS.set('compras',{});render()}
  else if(d.copiar){const t=[...document.querySelectorAll('[data-compra]')].map(x=>'• '+x.closest('label').innerText.replace(/\s+/g,' ').trim()).join('\n');navigator.clipboard.writeText('Lista de compras\n'+t).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}
 });
@@ -414,7 +417,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  else if(f.id==='fPeso'){registrar({tipo:'peso',kg:+f.kg.value});toast('Peso guardado')}
  else if(f.id==='fBar')codigo(f.cod.value);
  else if(f.id==='fCheck'){const o={tipo:'checkin',nota:f.nota.value.trim()};PREG.forEach(([k])=>{const v=f.querySelector(`[name=${k}]:checked`);if(v)o[k]=+v.value});if(Object.keys(o).length<3&&!o.nota){toast('Responde al menos una pregunta');return}registrar(o);toast('¡Gracias! Tu nutri lo verá')}
- else if(f.id==='fReloj'){const v=k=>f[k].value===''?null:+f[k].value,o={tipo:'reloj',pasos:v('pasos'),act:v('act'),sueno:v('sueno'),fc:v('fc'),marca:LS.get('marca','')};if([o.pasos,o.act,o.sueno,o.fc].every(x=>x==null)){toast('Anota al menos un dato');return}Object.keys(o).forEach(k=>o[k]==null&&delete o[k]);cerrar();registrar(o);toast('Datos del reloj guardados')}
+
  else if(f.id==='fRec'){const r=REC[f.dataset.id],k=+f.dataset.fac||1;registrar({tipo:'comida',comida:f.comida.value,texto:r.n,kcal:r0(r.kcal*k),p:r0(r.p*k),c:r0(r.c*k),gr:r0(r.f*k),src:'receta'});cerrar();toast(r0(r.kcal*k)+' kcal agregadas')}
  else if(f.id==='fMsg'){const t=f.t.value.trim();if(!t)return;const id=uid();D.mensajes=(D.mensajes||[]).concat({id,de:'pac',t,f:new Date().toISOString()});cola.push({t:'m',id,texto:t});guardar();render();enviar().then(render)}
 });
@@ -422,6 +425,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 /* el enlace que manda la nutri trae el código: …/paciente.html#c=ABCDE-12345 */
 const hc=location.hash.match(/^#c=([A-Za-z0-9-]{10,12})$/);if(hc&&!ses)LS.set('codigo',hc[1].toUpperCase());
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});setInterval(sync,90000);
+if(APP)AndroidApp.relojRevisar();
 window.YNP={get D(){return D},sync};   /* para las pruebas automáticas */
 render();sync();
 }
