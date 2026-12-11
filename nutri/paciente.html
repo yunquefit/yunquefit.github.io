@@ -139,7 +139,7 @@ async function enviar(){
  enviando=false;
 }
 async function sync(){
- if(!ses)return;if(APP&&API){AndroidApp.guardarSesion(API,ses.token);if(RJ.n>0)leerReloj()}await enviar();const j=await api('pac_bajar');if(!j.ok)return;
+ if(!ses)return;revisarHuawei();if(APP&&API){AndroidApp.guardarSesion(API,ses.token);if(RJ.n>0)leerReloj()}await enviar();const j=await api('pac_bajar');if(!j.ok)return;
  const pend=new Set(cola.map(x=>x.t==='r'?x.r.id:x.id));
  const loc=(D&&D.registros||[]).filter(r=>pend.has(r.id)),locM=(D&&D.mensajes||[]).filter(m=>pend.has(m.id));
  const antes=D?(D.mensajes||[]).length:0;
@@ -308,11 +308,17 @@ window.__reloj=txt=>{let j;try{j=JSON.parse(txt)}catch(e){return}if(!j||j.error|
  (j.pesos||[]).forEach(w=>{const id=idDia('hw',w.f),ant=(D.registros||[]).find(r=>r.id===id);if(!ant||ant.kg!==w.kg){registrar({id,f:w.f,h:'07:00',tipo:'peso',kg:w.kg},true);n++}});
  RJ.leido=j.leido||new Date().toISOString();LS.set('relojLeido',RJ.leido);if(n)enviar();if(!$('#md').classList.contains('on'))render()};
 const FUENTES='Mi Fitness (Xiaomi y Redmi), Zepp (Amazfit), Samsung Health, Garmin Connect, Fitbit, Polar o Google Fit';
+const HW={disponible:false,conectado:false,ultima:''};
+async function revisarHuawei(){if(!ses||!API)return;const j=await api('pac_huawei');if(j.ok){Object.assign(HW,j);if(view==='hoy')render()}}
+const urlHuawei=()=>API+'?hw=inicio&t='+encodeURIComponent(ses.token);
+function vHuawei(){if(!HW.disponible&&!HW.conectado)return'';
+ return HW.conectado?`<div class="row" style="margin-top:10px;justify-content:space-between"><span class="mut">✓ Huawei Health conectado${HW.ultima?' · '+new Date(HW.ultima).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</span><button class="btn" data-hwq="1">Desconectar</button></div>`
+ :`<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><p class="mut" style="margin:0 0 8px">¿Tu reloj o pulsera es Huawei? Conéctalo una vez y tus datos llegan solos, aunque no abras la app.</p><a class="btn p" href="${esc(urlHuawei())}" target="_blank" rel="noopener">Conectar Huawei Health</a></div>`}
 function vReloj(){const r=relojDe(dia()),hay=['pasos','act','sueno','fc'].some(k=>r[k]!=null);
  const tiles=`<div class="big3" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr))">${[['Pasos',r.pasos!=null?Number(r.pasos).toLocaleString('es-CL'):'—'],['Kcal ejercicio',r.act??'—'],['Sueño',r.sueno!=null?String(r.sueno).replace('.',',')+' h':'—'],['FC reposo',r.fc!=null?r.fc+' lpm':'—']].map(([t,v])=>`<div style="display:grid;place-items:center;text-align:center;min-height:72px;border-radius:14px;background:var(--pri2);color:var(--pri);padding:6px"><b style="font-size:17px">${esc(v)}</b><span style="font-size:12px;font-weight:700">${t}</span></div>`).join('')}</div>`;
  const cab=t=>`<div class="row" style="justify-content:space-between"><h3 style="margin:0">Mi reloj</h3>${t||''}</div>`;
- if(!APP)return `<div class="card">${cab()}${hay?tiles:''}<p class="mut" style="margin:8px 0 12px">Con la app YUNQUE Nutri para Android tu reloj o pulsera se sincroniza solo: pasos, calorías de ejercicio, sueño, frecuencia cardíaca y peso. Funciona con ${FUENTES}.</p><a class="btn p" href="${APK}">Descargar la app para Android</a><p class="note" style="margin-bottom:0">iPhone y Huawei: en desarrollo.</p></div>`;
- if(RJ.estado==='no')return `<div class="card">${cab()}<p class="mut" style="margin:8px 0 0">Este teléfono no tiene Health Connect (pasa en teléfonos Huawei sin servicios de Google). La conexión directa con Huawei Health está en desarrollo.</p></div>`;
+ if(!APP)return `<div class="card">${cab()}${hay?tiles:''}<p class="mut" style="margin:8px 0 12px">Con la app YUNQUE Nutri para Android tu reloj o pulsera se sincroniza solo: pasos, calorías de ejercicio, sueño, frecuencia cardíaca y peso. Funciona con ${FUENTES}.</p><a class="btn p" href="${APK}">Descargar la app para Android</a>${vHuawei()}<p class="note" style="margin-bottom:0">iPhone: en desarrollo.</p></div>`;
+ if(RJ.estado==='no')return `<div class="card">${cab()}${hay?tiles:''}<p class="mut" style="margin:8px 0 0">Este teléfono no tiene Health Connect (pasa en teléfonos Huawei).${HW.disponible||HW.conectado?'':' La conexión con Huawei Health se está activando.'}</p>${vHuawei()}</div>`;
  if(RJ.estado==='actualizar')return `<div class="card">${cab()}<p class="mut" style="margin:8px 0 12px">Para leer tu reloj falta instalar o actualizar Health Connect, la app de salud de Google.</p><button class="btn p" data-rjcon="1">Instalar Health Connect</button></div>`;
  if(RJ.n===0)return `<div class="card">${cab()}<p class="mut" style="margin:8px 0 12px">Conecta tu reloj una sola vez y tus datos llegan solos a tu nutri, aunque no abras la app. Funciona con ${FUENTES}.</p><button class="btn p" data-rjcon="1">Conectar mi reloj</button><p class="note">Se abrirá Health Connect: toca «Permitir todo». Solo leemos, nunca escribimos ni compartimos con nadie más que tu nutri.</p></div>`;
  if(RJ.n<0)return `<div class="card">${cab()}<p class="mut">Revisando tu reloj…</p></div>`;
@@ -320,7 +326,7 @@ function vReloj(){const r=relojDe(dia()),hay=['pasos','act','sueno','fc'].some(k
  return `<div class="card">${cab(`<span class="mut">✓ Automático${t?' · '+t:''}</span>`)}${tiles}
   ${hay?'':`<p class="note">Todavía no llegan datos de hoy. Revisa que la app de tu reloj (${FUENTES}) tenga activado Health Connect.</p>`}
   ${RJ.fondo?'':`<p class="note">Para que se sincronice con la app cerrada, activa «Acceso en segundo plano».</p><button class="btn" data-rjcon="1">Activar segundo plano</button>`}
-  <div class="row" style="margin-top:8px"><button class="btn" data-rjleer="1">Sincronizar ahora</button><button class="btn" data-rjaj="1">Apps conectadas</button></div></div>`}
+  <div class="row" style="margin-top:8px"><button class="btn" data-rjleer="1">Sincronizar ahora</button><button class="btn" data-rjaj="1">Apps conectadas</button></div>${vHuawei()}</div>`}
 /* ---------- metas de la semana (las pone la nutri) y check-in semanal ---------- */
 const semana=()=>{const h=new Date(),l=new Date(h);l.setDate(h.getDate()-((h.getDay()+6)%7));const L=[];for(let d=new Date(l);d<=h;d.setDate(d.getDate()+1))L.push(dia(d));return L};
 function avance(m){const S=semana(),R=D.registros||[],en=f=>R.filter(r=>r.f===f);
@@ -397,6 +403,7 @@ document.addEventListener('click',e=>{
  else if(d.rjcon){AndroidApp.relojConectar()}
  else if(d.rjleer){leerReloj();toast('Leyendo tu reloj…')}
  else if(d.rjaj){AndroidApp.relojAjustes()}
+ else if(d.hwq){api('pac_huawei',{quitar:1}).then(j=>{if(j.ok){Object.assign(HW,j);render()}})}
  else if(d.limpiar){LS.set('compras',{});render()}
  else if(d.copiar){const t=[...document.querySelectorAll('[data-compra]')].map(x=>'• '+x.closest('label').innerText.replace(/\s+/g,' ').trim()).join('\n');navigator.clipboard.writeText('Lista de compras\n'+t).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}
 });
