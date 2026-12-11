@@ -165,7 +165,8 @@ function render(){nav();const m=$('#main');
 function vLista(){
  const L=S.pacientes.filter(p=>(p.nombre+' '+p.rut).toLowerCase().includes(q.toLowerCase()));
  const prox=S.citas.filter(c=>c.f>=hoy()).sort((a,b)=>(a.f+a.h)<(b.f+b.h)?-1:1);
- return `<h1>Pacientes</h1>${nubeAviso()}
+ if(NB.on()&&!RS.cargando&&Date.now()-RS.t>20000)cargarResumen();
+ return `<h1>Pacientes</h1>${nubeAviso()}${vRevisar()}
  <div class="kpis" style="margin-bottom:16px"><div class="kpi"><b>${S.pacientes.length}</b><span>pacientes</span></div><div class="kpi"><b>${prox.filter(c=>c.f==hoy()).length}</b><span>citas hoy</span></div><div class="kpi"><b>${prox.length}</b><span>citas próximas</span></div></div>
  <div class="card"><div class="row"><input id="q" placeholder="Buscar por nombre o RUT" value="${esc(q)}" style="flex:1 1 220px"><button class="btn p" data-a="nuevo">+ Nuevo paciente</button></div></div>
  <div class="card scroll">${L.length?`<table><thead><tr><th>Paciente</th><th>RUT</th><th>Objetivo</th><th class="n">Peso actual</th><th class="n">IMC</th></tr></thead><tbody>${L.map(p=>{const u=ult(p);return`<tr class="pl" data-pid="${esc(p.id)}"><td><b>${esc(p.nombre)}</b>${p.ejemplo?' <span class="tag">ejemplo</span>':''}${p.app?' <span class="tag">app</span>':''}</td><td>${esc(p.rut)}</td><td class="mut">${esc(p.objetivo)}</td><td class="n">${u?esc(u.peso)+' kg':'—'}</td><td class="n">${imc(u)??'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="mut">No hay pacientes con ese nombre. Crea uno con «Nuevo paciente».</p>'}</div>`;
@@ -250,8 +251,9 @@ function tDatos(p){const c=p.consent=p.consent||{};const D=[['peso','Peso y medi
  <p class="note">Último registro de consentimiento: ${c.fecha?fmtF(c.fecha):'sin registro'}.</p></div>`}
 
 /* ---------- Agenda ---------- */
-function vAgenda(){const C=S.citas.slice().sort((a,b)=>(a.f+a.h)<(b.f+b.h)?-1:1),fut=C.filter(c=>c.f>=hoy()),pas=C.filter(c=>c.f<hoy()).reverse().slice(0,10);
- const fila=c=>{const p=S.pacientes.find(x=>x.id==c.pid);return`<tr><td class="n" style="font-size:18px;font-weight:800;text-align:left">${esc(c.h)}</td><td>${fmtF(c.f)}</td><td><b>${esc(p?p.nombre:'(eliminado)')}</b><div class="mut">${esc(c.tipo)}${c.nota?' · '+esc(c.nota):''}</div></td><td class="n">${p&&p.tel?`<a href="https://wa.me/${esc(p.tel.replace(/\D/g,''))}?text=${encodeURIComponent('Hola '+p.nombre.split(' ')[0]+', te recuerdo tu hora de '+c.tipo.toLowerCase()+' el '+fmtF(c.f)+' a las '+c.h+'.')}" target="_blank" rel="noopener">Recordar por WhatsApp</a>`:''} <button class="btn d" data-delc="${esc(c.id)}">Quitar</button></td></tr>`};
+function vAgenda(){if(NB.on()&&!RS.cargando&&Date.now()-RS.t>20000)cargarResumen();
+const C=S.citas.slice().sort((a,b)=>(a.f+a.h)<(b.f+b.h)?-1:1),fut=C.filter(c=>c.f>=hoy()),pas=C.filter(c=>c.f<hoy()).reverse().slice(0,10);
+ const fila=c=>{const p=S.pacientes.find(x=>x.id==c.pid);return`<tr><td class="n" style="font-size:18px;font-weight:800;text-align:left">${esc(c.h)}</td><td>${fmtF(c.f)}</td><td><b>${esc(p?p.nombre:'(eliminado)')}</b>${confirmada(c)===true?' <span class="tag">✓ confirmó</span>':confirmada(c)===false?' <span class="tag off">no podrá venir</span>':''}<div class="mut">${esc(c.tipo)}${c.nota?' · '+esc(c.nota):''}</div></td><td class="n">${p&&p.tel?`<a href="https://wa.me/${esc(p.tel.replace(/\D/g,''))}?text=${encodeURIComponent('Hola '+p.nombre.split(' ')[0]+', te recuerdo tu hora de '+c.tipo.toLowerCase()+' el '+fmtF(c.f)+' a las '+c.h+'.')}" target="_blank" rel="noopener">Recordar por WhatsApp</a>`:''} <button class="btn d" data-delc="${esc(c.id)}">Quitar</button></td></tr>`};
  return `<h1>Agenda</h1><form id="fc" class="card"><h3>Nueva cita</h3><div class="grid">
  <label>Paciente<select name="pid" required>${S.pacientes.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></label>
  <label>Fecha<input type="date" name="f" value="${hoy()}" required></label><label>Hora<input type="time" name="h" value="10:00" required></label>
@@ -295,7 +297,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr.pl');i
  if(b.dataset.pid){pid=b.dataset.pid;tab='ficha';render();return}
  if(b.dataset.tab){tab=b.dataset.tab;render();return}
  if(b.dataset.delm!=null){const p=P();p.med=p.med.filter(m=>m.f!=b.dataset.delm);save();render();return}
- if(b.dataset.delc){S.citas=S.citas.filter(c=>c.id!=b.dataset.delc);save();render();return}
+ if(b.dataset.delc){const c=S.citas.find(c=>c.id==b.dataset.delc);S.citas=S.citas.filter(c=>c.id!=b.dataset.delc);save();render();if(c)citasApp(c.pid);return}
  if(b.dataset.delt){doble('t'+b.dataset.delt,()=>{S.plantillas=S.plantillas.filter(t=>t.id!=b.dataset.delt);save();render()},b);return}
  const a=b.dataset.a;if(!a)return;
  if(a=='nuevo'){editando=false;modal(formPaciente())}
@@ -319,7 +321,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Obj
   save();cerrar();render();toast('Paciente guardado')}
  else if(f.id=='fa'){const p=P();const{objetivo,...an}=v;p.anam=an;p.objetivo=objetivo;save();toast('Ficha guardada')}
  else if(f.id=='fm'){const p=P();const m={f:v.f};['peso','talla','cin','cad','grasa'].forEach(k=>{if(v[k]!=='')m[k]=+v[k]});p.med=p.med.filter(x=>x.f!=m.f).concat(m);save();render();toast('Medición agregada')}
- else if(f.id=='fc'){S.citas.push({id:uid(),...v});save();render();toast('Cita agendada')}
+ else if(f.id=='fc'){S.citas.push({id:uid(),...v});save();render();toast('Cita agendada');citasApp(v.pid)}
  else if(f.id=='ft'){S.plantillas.push({id:uid(),nombre:v.n,dist:distDe(P().pauta.dist)});save();cerrar();toast('Plantilla guardada')}
  else if(f.id=='fcfg'){Object.assign(S.cfg,v);save();render();toast('Ajustes guardados')}
  else if(f.id=='fi'){try{const n=JSON.parse(v.t);if(!n.pacientes)throw 0;S=n;if(!S.cfg.grupos)S.cfg.grupos=GRUPOS;save();cerrar();pid=null;render();toast('Respaldo restaurado')}catch(err){toast('El texto no es un respaldo válido')}}
@@ -511,9 +513,9 @@ setInterval(()=>{if(NB.sucio)NB.subir()},60000);
 const PAC_URL='https://yunquefit.github.io/nutri/paciente.html';
 const AP={datos:{},cargando:{},msg:'',
  async cargar(id,forzar){const p=S.pacientes.find(x=>x.id==id);if(!p||!p.app||!NB.on()||(this.cargando[id]&&!forzar))return;
-  if(this.datos[id]&&!forzar&&Date.now()-this.datos[id].t<20000)return;
+  if(this.datos[id]&&!forzar&&Date.now()-this.datos[id].t<5000)return;
   this.cargando[id]=true;const j=await NB.api('pac_ver',{codigo:p.app.codigo});this.cargando[id]=false;
-  if(j.ok){this.datos[id]=Object.assign(j,{t:Date.now()});const u=(j.mensajes.at(-1)||{}).f;if(u&&tab=='app'&&pid==id){p.app.visto=u;saveLocal()}}
+  if(j.ok){this.datos[id]=Object.assign(j,{t:Date.now()});const u=(j.mensajes.at(-1)||{}).f,ck=j.registros.filter(r=>r.tipo==='checkin').map(r=>r.f).sort().pop();if(tab=='app'&&pid==id){if(u)p.app.visto=u;if(ck)p.app.vistoCheck=ck;saveLocal()}}
   else this.msg=j.error==='paciente'?'Este acceso ya no existe. Crea uno nuevo.':ERRN[j.error]||'No se pudo cargar.';
   if(view=='pacientes'&&pid==id&&tab=='app')$('#main').innerHTML=vPaciente()},
  pauta(p){const d=p.pauta.dist,t=totales(d);
@@ -529,6 +531,45 @@ const AP={datos:{},cargando:{},msg:'',
  pesos(p){const d=this.datos[p.id];if(!d)return;const talla=ult(p)?.talla;let n=0;
   d.registros.filter(r=>r.tipo==='peso').forEach(r=>{if(!p.med.some(m=>m.f===r.f)){p.med.push({f:r.f,peso:r.kg,...(talla?{talla}:{})});n++}});save();toast(n?n+' peso(s) agregados a Antropometría':'No hay pesos nuevos')}
 };
+
+
+/* ===== Para revisar hoy: lo que pasó en las apps de los pacientes ===== */
+const RS={t:0,cargando:false,L:[]};
+async function cargarResumen(){RS.cargando=true;const j=await NB.api('pac_resumen');RS.cargando=false;RS.t=Date.now();if(j.ok){RS.L=j.pacientes;if(view=='pacientes'&&!pid)render()}}
+const haceDias=f=>f?Math.floor((new Date(hoy()+'T12:00')-new Date(f+'T12:00'))/864e5):99;
+function avisos(){const out=[],ayer=(()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+ RS.L.forEach(r=>{const p=S.pacientes.find(x=>x.id===r.pid&&x.app&&x.app.codigo===r.codigo);if(!p)return;const a=p.app,L=[];
+  if(r.ultMsgPac&&r.ultMsgPac>(a.visto||''))L.push(['msg','Te escribió un mensaje']);
+  if(r.ultCheckin&&r.ultCheckin>(a.vistoCheck||''))L.push(['chk','Hizo su check-in semanal']);
+  if(r.cuestionario&&!a.cuestPasado)L.push(['cue','Respondió el cuestionario inicial']);
+  const d=haceDias(r.ultReg);if(r.uso&&d>=3&&d<99)L.push(['baja','No registra hace '+d+' días']);
+  if(r.meta&&r.kcal[ayer]>r.meta*1.15)L.push(['kcal','Ayer registró '+r.kcal[ayer]+' kcal (meta '+r.meta+')']);
+  if(L.length)out.push([p,L])});return out}
+function vRevisar(){if(!NB.on())return'';const A=avisos();if(!RS.t)return`<div class="card"><p class="mut" style="margin:0">Revisando las apps de tus pacientes…</p></div>`;
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Para revisar hoy</h2><button class="btn" data-rsup="1">Actualizar</button></div>
+ ${A.length?A.map(([p,L])=>`<div class="row pl" data-rsp="${esc(p.id)}" style="padding:10px 6px;border-top:1px solid var(--line);cursor:pointer;justify-content:space-between"><b>${esc(p.nombre)}</b><span style="display:flex;gap:6px;flex-wrap:wrap">${L.map(([k,t])=>`<span class="tag${k==='baja'||k==='kcal'?' off':''}">${esc(t)}</span>`).join('')}</span></div>`).join(''):'<p class="mut" style="margin:8px 0 0">Todo al día: nadie necesita atención.</p>'}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rsp],[data-rsup]');if(!b)return;
+ if(b.dataset.rsup){RS.t=0;cargarResumen();return}
+ const p=S.pacientes.find(x=>x.id===b.dataset.rsp);if(!p)return;view='pacientes';pid=p.id;tab='app';delete AP.datos[p.id];render()});
+/* citas: se mandan a la app del paciente y se ve si confirmó */
+async function citasApp(pid_){const p=S.pacientes.find(x=>x.id===pid_);if(!p||!p.app||!NB.on())return;
+ const L=S.citas.filter(c=>c.pid===pid_&&c.f>=hoy()).sort((a,b)=>(a.f+a.h)<(b.f+b.h)?-1:1).slice(0,10).map(c=>({id:c.id,f:c.f,h:c.h,tipo:c.tipo,lugar:S.cfg.consulta||''}));
+ const j=await NB.api('pac_citas',{codigo:p.app.codigo,citas:L});if(j.ok)toast('Cita enviada a la app de '+p.nombre.split(' ')[0])}
+const confirmada=c=>{for(const r of RS.L){const x=(r.confirma||[]).filter(k=>k.cita===c.id).pop();if(x)return x.ok}return null};
+/* cuestionario inicial que responde el paciente en su app */
+const CUEST=[['objetivo','Objetivo'],['enfermedades','Enfermedades'],['medicamentos','Medicamentos y suplementos'],['alergias','Alergias e intolerancias'],['no_gusta','Alimentos que no le gustan'],['actividad','Actividad física'],['horarios','Horarios y turnos'],['dia_tipico','Un día típico de comidas'],['agua_alcohol','Agua, bebidas y alcohol'],['otros','Otros']];
+function vCuest(p,d){const c=d&&d.registros.filter(r=>r.tipo==='cuestionario').pop();if(!c)return'';
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Cuestionario inicial</h2><span class="mut">${fmtF(c.f)}</span></div>
+ <div class="grid" style="margin-top:8px">${c.peso?`<div><b>Peso y talla</b><div>${esc(c.peso)} kg${c.talla?' · '+esc(c.talla)+' cm':''}</div></div>`:''}${CUEST.filter(([k])=>c[k]).map(([k,t])=>`<div><b>${t}</b><div style="white-space:pre-wrap">${esc(c[k])}</div></div>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn${p.app.cuestPasado?'':' p'}" data-cuest="1">${p.app.cuestPasado?'Volver a pasar a la ficha':'Pasar a la ficha'}</button></div></div>`}
+function pasarCuest(p){const d=AP.datos[p.id],c=d&&d.registros.filter(r=>r.tipo==='cuestionario').pop();if(!c)return;const a=p.anam=p.anam||{};
+ const pon=(k,v)=>{if(v)a[k]=a[k]?a[k]+'\n'+v:v};
+ pon('motivo',c.objetivo);pon('patologias',c.enfermedades);pon('farmacos',c.medicamentos);pon('alergias',c.alergias);pon('actividad',c.actividad);
+ pon('habitos',[c.dia_tipico,c.horarios&&'Horarios: '+c.horarios,c.no_gusta&&'No le gusta: '+c.no_gusta,c.agua_alcohol&&'Bebidas: '+c.agua_alcohol,c.otros].filter(Boolean).join('\n'));
+ if(c.objetivo&&!p.objetivo)p.objetivo=c.objetivo.slice(0,120);if(c.nac&&!p.nac)p.nac=c.nac;if(c.sexo)p.sexo=c.sexo;
+ if(c.peso&&!p.med.some(m=>m.f===c.f))p.med.push({f:c.f,peso:c.peso,...(c.talla?{talla:c.talla}:{})});
+ p.app.cuestPasado=true;save();toast('Cuestionario pasado a la ficha');render()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cuest]');if(b&&P())pasarCuest(P())});
 
 /* metas de la semana que la nutri pone para la app del paciente */
 const METAS=[['cumplidas','Comidas cumplidas en la semana',28],['agua','Días con 8 vasos de agua',5],['registro','Días registrando lo que come',5],['pasos','Días con 8.000 pasos o más',4],['sueno','Noches con 7 horas de sueño o más',5],['peso','Registrar el peso en la app',1]];
@@ -561,7 +602,7 @@ function tApp(p){
   <p class="note">Enlace: ${esc(link)}${tel?'':' · Agrega su celular en «Editar datos» para mandarlo por WhatsApp.'}<br>${p.app.publicada?'Pauta enviada a la app el '+esc(new Date(p.app.publicada).toLocaleString('es-CL'))+'. Si la cambias, toca «Actualizar pauta».':'Todavía no le envías la pauta.'}</p></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Lo que registra</h2><div class="row"><button class="btn" data-appes="1">Traer pesos a Antropometría</button><button class="btn" data-aprec="1">Actualizar</button></div></div>
   ${!d?'<p class="mut">Cargando…</p>':dias.length?dias.map(resumen).join(''):'<p class="mut">Todavía no registra nada.</p>'}</div>
- ${vCheckins(d)}${vMetasPanel(p)}
+ ${vCuest(p,d)}${vCheckins(d)}${vMetasPanel(p)}
  <div class="card"><h2>Mensajes</h2><div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto">${M.length?M.map(x=>`<div style="align-self:${x.de==='nutri'?'flex-end':'flex-start'};max-width:85%;padding:8px 12px;border-radius:14px;background:${x.de==='nutri'?'var(--pri);color:var(--onpri)':'var(--pri2)'};white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.t)}<div style="font-size:12px;opacity:.7">${esc(new Date(x.f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div></div>`).join(''):'<p class="mut">Sin mensajes.</p>'}</div>
   <form id="fApMsg" class="row" style="margin-top:10px"><input name="t" placeholder="Responder" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form></div>
  <p><button class="btn d" data-apquit="1">Quitar acceso a la app</button></p>`}

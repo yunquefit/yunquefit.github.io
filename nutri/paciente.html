@@ -143,7 +143,7 @@ async function sync(){
  const pend=new Set(cola.map(x=>x.t==='r'?x.r.id:x.id));
  const loc=(D&&D.registros||[]).filter(r=>pend.has(r.id)),locM=(D&&D.mensajes||[]).filter(m=>pend.has(m.id));
  const antes=D?(D.mensajes||[]).length:0;
- D={perfil:j.perfil,pauta:j.pauta,registros:j.registros.concat(loc),mensajes:j.mensajes.concat(locM)};guardar();
+ D={perfil:j.perfil,pauta:j.pauta,citas:j.citas||[],registros:j.registros.concat(loc),mensajes:j.mensajes.concat(locM)};guardar();
  if(D.mensajes.length>antes&&view!=='mensajes'&&D.mensajes.at(-1).de==='nutri')toast('Tienes un mensaje nuevo de tu nutri');
  if(!$('#md').classList.contains('on'))render();
 }
@@ -192,8 +192,8 @@ function vHoy(){
  const heroe=`<div class="hero">${anillo(c.k,mk)}<div><b>${mk?(mk-c.k>=0?r0(mk-c.k)+' kcal':'Pasaste '+r0(c.k-mk)):r0(c.k)+' kcal'}</b><span>${mk?(mk-c.k>=0?'te quedan hoy de '+mk:'kcal sobre tu meta de '+mk):'registradas hoy'}</span>
   <div class="macros"><div>Proteínas<br><b style="font-size:15px;display:inline">${r0(c.p)}</b>${mm.p?' / '+mm.p:''} g</div><div>Carbos<br><b style="font-size:15px;display:inline">${r0(c.c)}</b>${mm.c?' / '+mm.c:''} g</div><div>Grasas<br><b style="font-size:15px;display:inline">${r0(c.f)}</b>${mm.f?' / '+mm.f:''} g</div></div></div></div>`;
  const accion=`<div class="big3" style="margin-bottom:14px"><label>${ico('foto')}Foto del plato<input type="file" accept="image/*" capture="environment" id="iaFoto" hidden></label><button data-abrir="buscar">${ico('buscar')}Buscar alimento</button><button data-abrir="barras">${ico('barras')}Código de barras</button></div>`;
- if(!p)return cab+heroe+accion+`<div class="card"><p style="margin:0">Tu nutricionista todavía no te envía la pauta. Cuando lo haga, aparece aquí.</p></div>`+vAgua(agua)+vReloj();
- return cab+heroe+vCheckin()+accion+vMetas()+vAgua(agua)+vReloj()+
+ if(!p)return cab+vCuestionario()+vCita()+heroe+accion+`<div class="card"><p style="margin:0">Tu nutricionista todavía no te envía la pauta. Cuando lo haga, aparece aquí.</p></div>`+vAgua(agua)+vReloj();
+ return cab+vCuestionario()+vCita()+heroe+vCheckin()+accion+vMetas()+vAgua(agua)+vReloj()+
  p.comidas.map(x=>{const ok=hecha(x.nombre),reg=R.filter(r=>r.tipo==='comida'&&r.comida===x.nombre),kc=reg.reduce((a,r)=>a+(r.kcal||0),0);return `<div class="card comida${ok?' ok':''}"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(x.nombre)}</h2><span class="mut">${x.kcal?'Meta ~'+esc(x.kcal)+' kcal':''}${kc?' · registraste '+kc+' kcal':''}</span></div><button class="chk${ok?' on':''}" data-cumple="${esc(x.nombre)}" aria-pressed="${ok}">${ok?'✓ Cumplida':'Marcar cumplida'}</button></div>
   <div style="margin-top:8px">${x.items.map(i=>`<div class="it"><span class="n">${esc(i.n)}</span><div><b>${esc(i.g)}</b><div class="mut">${esc(i.ej)}</div></div></div>`).join('')}</div>
   <div class="row" style="margin-top:8px"><button class="btn" data-idea="${esc(x.nombre)}">Ideas de recetas</button><button class="btn" data-reg="${esc(x.nombre)}">Registrar lo que comí</button></div></div>`}).join('')+
@@ -351,6 +351,21 @@ function vCheckin(){const S=semana(),hecho=(D.registros||[]).some(r=>r.tipo==='c
  ${PREG.map(([k,t])=>`<div style="margin:10px 0"><b style="font-size:15px">${t}</b><div class="row" style="margin-top:6px">${[1,2,3,4,5].map(n=>`<label class="chip" style="cursor:pointer"><input type="radio" name="${k}" value="${n}" style="width:auto;min-height:auto;margin:0 6px 0 0">${n}</label>`).join('')}</div></div>`).join('')}
  <label>¿Algo que contarle a tu nutri?<textarea name="nota" rows="2" maxlength="300"></textarea></label><button class="btn p" style="margin-top:10px;width:100%">Enviar</button></form>`}
 
+
+/* ---------- próxima cita y cuestionario inicial ---------- */
+function vCita(){const C=(D.citas||[]).filter(c=>c.f>=dia()).sort((a,b)=>(a.f+a.h)<(b.f+b.h)?-1:1),c=C[0];if(!c)return'';
+ const x=(D.registros||[]).filter(r=>r.tipo==='confirma'&&r.cita===c.id).pop(),fd=new Date(c.f+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'});
+ return `<div class="card" style="border-color:var(--pri)"><p class="mut" style="margin:0">Tu próxima cita</p><h2 style="margin:4px 0">${esc(fd)}${c.h?' · '+esc(c.h):''}</h2><p class="mut" style="margin:0 0 10px">${esc(c.tipo||'Control')}${c.lugar?' · '+esc(c.lugar):''}</p>
+ <div class="row"><button class="chk${x&&x.ok?' on':''}" data-conf="${esc(c.id)}" data-ok="1">${x&&x.ok?'✓ Confirmada':'Confirmo que voy'}</button><button class="btn" data-conf="${esc(c.id)}" data-ok="0">${x&&!x.ok?'Avisado: no puedo':'No puedo ir'}</button></div></div>`}
+const PREGC=[['objetivo','¿Qué te gustaría lograr?','Ej: bajar de peso, ganar masa muscular, comer más ordenado'],['enfermedades','¿Tienes alguna enfermedad o diagnóstico?','Ej: resistencia a la insulina, hipotiroidismo, ninguna'],['medicamentos','¿Tomas medicamentos o suplementos?',''],['alergias','¿Alergias o intolerancias a alimentos?','Ej: lactosa, gluten, mariscos'],['no_gusta','¿Qué alimentos no te gustan?',''],['actividad','¿Haces actividad física? ¿Cuál y cuántas veces por semana?',''],['horarios','¿Cómo son tus horarios? (trabajo, turnos, estudio)','Ej: turno 7x7 de día, oficina de 9 a 18'],['dia_tipico','Cuéntanos qué comiste ayer, desde que despertaste',''],['agua_alcohol','¿Cuánta agua, bebidas o alcohol tomas?',''],['otros','¿Algo más que tu nutri deba saber?','']];
+function vCuestionario(){if((D.registros||[]).some(r=>r.tipo==='cuestionario')||LS.get('cuestNo',0))return'';
+ return `<div class="card" style="background:var(--pri2);border-color:var(--pri2)"><h3 style="margin:0 0 4px">Antes de tu consulta</h3><p class="mut" style="margin:0 0 10px">Responde un cuestionario de 5 minutos: tu nutri llega con todo listo.</p><div class="row"><button class="btn p" data-cuest="1">Responder ahora</button><button class="btn" data-cuestno="1">Después</button></div></div>`}
+function formCuest(){modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Cuestionario inicial</h2><button class="btn" data-cerrar="1" aria-label="Cerrar">✕</button></div>
+ <form id="fCuest" style="display:grid;gap:12px;margin-top:12px"><div class="row" style="flex-wrap:nowrap"><label style="flex:1">Peso (kg)<input name="peso" type="number" step="0.1" inputmode="decimal"></label><label style="flex:1">Talla (cm)<input name="talla" type="number" inputmode="numeric"></label></div>
+ <div class="row" style="flex-wrap:nowrap"><label style="flex:1">Fecha de nacimiento<input name="nac" type="date"></label><label style="flex:1">Sexo<select name="sexo"><option value="">—</option><option value="F">Femenino</option><option value="M">Masculino</option></select></label></div>
+ ${PREGC.map(([k,t,ph])=>`<label>${t}<textarea name="${k}" rows="2" maxlength="400" placeholder="${esc(ph)}"></textarea></label>`).join('')}
+ <button class="btn p">Enviar a mi nutri</button></form>`)}
+
 /* ---------- progreso y mensajes ---------- */
 function vProgreso(){
  const P=(D.registros||[]).filter(r=>r.tipo==='peso'),dias=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dias.push(dia(d))}
@@ -400,6 +415,9 @@ document.addEventListener('click',e=>{
  else if(d.scfac){SC.comida=($('#scCom')||{}).value||SC.comida;SC.res.fac=+d.fac;dibEsc()}
  else if(d.scok)agregarSC();
  else if(d.meta){const x=hoyR().filter(r=>r.tipo==='meta'&&r.meta===d.meta).at(-1);registrar({tipo:'meta',meta:d.meta,ok:!(x&&x.ok)})}
+ else if(d.conf){registrar({tipo:'confirma',cita:d.conf,ok:d.ok==='1'});toast(d.ok==='1'?'¡Listo! Tu nutri sabe que vas':'Le avisamos a tu nutri')}
+ else if(d.cuest)formCuest();
+ else if(d.cuestno){LS.set('cuestNo',1);render()}
  else if(d.rjcon){AndroidApp.relojConectar()}
  else if(d.rjleer){leerReloj();toast('Leyendo tu reloj…')}
  else if(d.rjaj){AndroidApp.relojAjustes()}
@@ -423,6 +441,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  else if(f.id==='fLibre'){const tx=f.texto.value.trim();if(!tx)return;registrar({tipo:'comida',comida:f.comida.value,texto:tx,src:'libre'});toast('Guardado')}
  else if(f.id==='fPeso'){registrar({tipo:'peso',kg:+f.kg.value});toast('Peso guardado')}
  else if(f.id==='fBar')codigo(f.cod.value);
+ else if(f.id==='fCuest'){const o={tipo:'cuestionario'};['peso','talla','nac','sexo'].concat(PREGC.map(x=>x[0])).forEach(k=>{const v=f[k].value.trim();if(v)o[k]=['peso','talla'].includes(k)?+v:v});if(Object.keys(o).length<2){toast('Responde al menos una pregunta');return}cerrar();registrar(o);toast('¡Gracias! Tu nutri ya lo tiene')}
  else if(f.id==='fCheck'){const o={tipo:'checkin',nota:f.nota.value.trim()};PREG.forEach(([k])=>{const v=f.querySelector(`[name=${k}]:checked`);if(v)o[k]=+v.value});if(Object.keys(o).length<3&&!o.nota){toast('Responde al menos una pregunta');return}registrar(o);toast('¡Gracias! Tu nutri lo verá')}
 
  else if(f.id==='fRec'){const r=REC[f.dataset.id],k=+f.dataset.fac||1;registrar({tipo:'comida',comida:f.comida.value,texto:r.n,kcal:r0(r.kcal*k),p:r0(r.p*k),c:r0(r.c*k),gr:r0(r.f*k),src:'receta'});cerrar();toast(r0(r.kcal*k)+' kcal agregadas')}
