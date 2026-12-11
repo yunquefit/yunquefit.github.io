@@ -518,7 +518,7 @@ const AP={datos:{},cargando:{},msg:'',
   if(view=='pacientes'&&pid==id&&tab=='app')$('#main').innerHTML=vPaciente()},
  pauta(p){const d=p.pauta.dist,t=totales(d);
   return{kcal:t.k,prot:Math.round(t.P),gras:Math.round(t.G),carb:Math.round(t.C),notas:p.pauta.notas||'',fecha:hoy(),
-   comidas:COMIDAS.map((n,i)=>({nombre:n,items:G().filter(g=>+((d[g.id]||[])[i])).map(g=>({g:g.nombre,n:+d[g.id][i],ej:g.ej}))})).filter(c=>c.items.length)}},
+   comidas:COMIDAS.map((n,i)=>({nombre:n,kcal:Math.round(G().reduce((a,g)=>a+(+((d[g.id]||[])[i])||0)*g.kcal,0)),items:G().filter(g=>+((d[g.id]||[])[i])).map(g=>({g:g.nombre,n:+d[g.id][i],ej:g.ej}))})).filter(c=>c.items.length)}},
  async invitar(p){this.msg='Creando acceso…';render();const j=await NB.api('pac_invitar',{pid:p.id,nombre:p.nombre});
   if(!j.ok){this.msg=ERRN[j.error]||'No se pudo.';render();return}p.app={codigo:j.codigo,visto:''};save();this.msg='';
   if(p.pauta&&totales(p.pauta.dist).k)await this.publicar(p,true);render()},
@@ -536,9 +536,11 @@ function tApp(p){
  const wtxt=`Hola ${p.nombre.split(' ')[0]}, esta es tu app de nutrición: ${link}\nTu código es ${p.app.codigo}`;
  const R=d?d.registros.slice().reverse():[],dias=[...new Set(R.map(r=>r.f))].slice(0,10);
  const tot=p.pauta?AP.pauta(p).comidas.length||5:5;
+ const SRC={ia:'foto con IA',buscar:'buscador',barras:'código de barras',receta:'receta'};
  const resumen=f=>{const L=R.filter(r=>r.f===f),c={};L.filter(r=>r.tipo==='cumple').reverse().forEach(r=>c[r.comida]=r.ok);const agua=(L.find(r=>r.tipo==='agua')||{}).vasos,peso=(L.find(r=>r.tipo==='peso')||{}).kg;
-  return `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${fmtF(f)}</b> · <span class="mut">${Object.values(c).filter(Boolean).length}/${tot} comidas cumplidas${agua!=null?' · '+agua+' vasos de agua':''}${peso?' · '+peso+' kg':''}</span>
-  ${L.filter(r=>r.tipo==='comida').map(r=>`<div class="row" style="margin-top:8px;align-items:flex-start">${r.foto?`<img src="${esc(r.foto)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`:''}<div><b>${esc(r.comida)}</b> <span class="mut">${esc(r.h||'')}</span><div>${esc(r.texto||'')}</div></div></div>`).join('')}</div>`};
+  const kc=L.filter(r=>r.tipo==='comida'&&r.kcal!=null).reduce((a,r)=>a+r.kcal,0),meta=p.pauta&&totales(p.pauta.dist).k;
+  return `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${fmtF(f)}</b> · <span class="mut">${Object.values(c).filter(Boolean).length}/${tot} comidas cumplidas${agua!=null?' · '+agua+' vasos de agua':''}${peso?' · '+peso+' kg':''}${kc?' · '+kc+(meta?' de '+meta:'')+' kcal registradas':''}</span>
+  ${L.filter(r=>r.tipo==='comida').map(r=>`<div class="row" style="margin-top:8px;align-items:flex-start">${r.foto?`<img src="${esc(r.foto)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`:''}<div><b>${esc(r.comida)}</b> <span class="mut">${esc(r.h||'')}${r.kcal!=null?' · '+esc(r.kcal)+' kcal (P '+esc(r.p)+' · C '+esc(r.c)+' · G '+esc(r.gr)+')':''}${r.src&&SRC[r.src]?' · '+SRC[r.src]:''}</span><div>${esc(r.texto||'')}</div></div></div>`).join('')}</div>`};
  const M=d?d.mensajes:[];
  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">App del paciente</h2><span class="tag">${esc(p.app.codigo)}</span></div>
   <p class="mut">${d&&d.ultimoUso?'Última vez que abrió la app: '+esc(new Date(d.ultimoUso).toLocaleString('es-CL')):'Todavía no entra a la app.'}</p>

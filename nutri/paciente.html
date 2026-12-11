@@ -6,15 +6,15 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YUNQUE Nutri · Mi pauta</title>
-<meta name="claude:search" content="App del paciente de una nutricionista: ve su pauta de alimentación por comida con porciones y ejemplos, marca las comidas cumplidas, cuenta vasos de agua, registra comidas con foto y su peso, ve su progreso, la lista de compras y conversa con su nutri. Parecido a That Clean Life o una app de seguimiento nutricional.">
+<meta name="claude:search" content="App del paciente de una nutricionista: pauta por comida, foto del plato que estima calorías con IA, buscador de alimentos chilenos y código de barras, diario de calorías, recetas con video, minuta semanal según su pauta, lista de compras, agua, peso, progreso y mensajes con la nutri. Parecido a That Clean Life, MyFitnessPal o Cronometer.">
 <meta name="theme-color" content="#3f6b2a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE: cercano y simple, para un paciente que la abre varias veces al día
-   IDEA: la pauta impresa que se pega en el refrigerador, ahora en el bolsillo
-   PICTURE: las comidas del día como tarjetas que se van marcando, y los vasos de agua
-   COLOUR and TYPE: verde palta del panel de la nutri, crema clara, acento tomate; Manrope
+   IDEA: la pauta impresa que se pega en el refrigerador, ahora en el bolsillo, con cocina y despensa
+   PICTURE: el anillo de calorías del día y las comidas como tarjetas que se van marcando
+   COLOUR and TYPE: verde palta del panel de la nutri, crema clara, acento tomate, azul agua; Manrope
    LAYOUT: una columna, barra inferior con cinco secciones */
 :root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#121612);--card:light-dark(#fff,#1b211b);--ink:light-dark(#18211a,#e8efe6);--mut:light-dark(#5d6b5f,#9fb0a1);--line:light-dark(#dfe5dc,#2c362d);--pri:light-dark(#3f6b2a,#8fc46c);--pri2:light-dark(#e6f0dc,#24331d);--acc:light-dark(#d9452b,#ff7a5c);--onpri:light-dark(#fff,#10170d);--agua:light-dark(#2f7fb8,#6cb6ea)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,7 +24,7 @@ h1,h2,h3{line-height:1.1;margin:0 0 10px;text-wrap:balance}h1{font-size:28px}h2{
 input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:46px}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.p{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -41,6 +41,13 @@ nav button{flex:1;border:0;background:none;padding:10px 2px;font-size:12px;font-
 nav button.on{color:var(--pri);background:var(--pri2)}
 nav i{position:absolute;top:6px;right:18%;width:9px;height:9px;border-radius:50%;background:var(--acc)}
 .top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:14px}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;cursor:pointer;min-height:40px}
+.chip.on{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.hero{background:var(--pri);color:var(--onpri);border-radius:22px;padding:18px;margin-bottom:14px;display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
+.hero svg{width:120px;height:120px}.hero b{font-size:clamp(26px,7vw,34px);display:block;line-height:1.05}
+.macros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;font-size:13px}
+.macros div{background:color-mix(in srgb,var(--onpri) 14%,transparent);border-radius:10px;padding:6px 8px}
 .vasos{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:8px}
 .vaso{aspect-ratio:3/4;border:2px solid var(--agua);border-radius:6px 6px 12px 12px;background:none;cursor:pointer;position:relative;overflow:hidden;padding:0}
 .vaso.on::after{content:"";position:absolute;inset:30% 0 0;background:var(--agua);opacity:.85}
@@ -49,30 +56,53 @@ nav i{position:absolute;top:6px;right:18%;width:9px;height:9px;border-radius:50%
 .n{flex:none;width:44px;height:44px;border-radius:12px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:17px}
 .chk{min-height:46px;border-radius:12px;padding:8px 14px;font-weight:800;border:2px solid var(--pri);background:none;color:var(--pri);cursor:pointer}
 .chk.on{background:var(--pri);color:var(--onpri)}
+.big3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.big3 button,.big3 label{display:grid;place-items:center;gap:4px;text-align:center;min-height:92px;border-radius:16px;border:1px solid var(--line);background:var(--pri2);color:var(--pri);font-weight:800;cursor:pointer;padding:8px;font-size:14px}
+.big3 svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.li input[type=checkbox]{width:24px;min-height:24px;margin-top:2px;flex:none}
+.li.hecho span{text-decoration:line-through;opacity:.55}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.rc{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;cursor:pointer;text-align:left;padding:0}
+.rc img,.rc .ph{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--pri2)}
+.rc div{padding:10px}.rc b{display:block;font-size:15px;line-height:1.2}.rc span{font-size:13px;color:var(--mut)}
 .msgs{display:flex;flex-direction:column;gap:8px}
 .bub{max-width:82%;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere}
 .bub.yo{align-self:flex-end;background:var(--pri);color:var(--onpri);border-color:var(--pri)}.bub small{display:block;opacity:.7;font-size:12px;margin-top:2px}
 .fig{position:relative;min-height:200px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px;margin:6px 0}
 .bar div{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar div i{display:block;height:100%;background:var(--pri)}
-.thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}
-.li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
-.li input[type=checkbox]{width:24px;min-height:24px;margin-top:2px;flex:none}
-.li.hecho span{text-decoration:line-through;opacity:.55}
+.bar b{text-align:right;white-space:nowrap}
+.md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:8}
+.md.on{display:flex}.md>div{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px 28px}
+.vid{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;margin:10px 0}
+.vid iframe,.vid img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.vid button{position:absolute;inset:0;background:none;border:0;cursor:pointer;display:grid;place-items:center}
+.vid button span{width:68px;height:48px;border-radius:14px;background:rgba(0,0,0,.7);display:grid;place-items:center}
+.vid button span::after{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
-.hero{background:var(--pri);color:var(--onpri);border-radius:22px;padding:22px;margin-bottom:14px}
-.hero b{font-size:clamp(28px,8vw,40px);display:block;line-height:1.05}
+.welcome{background:var(--pri);color:var(--onpri);border-radius:22px;padding:24px;margin:20px 0 14px}.welcome b{font-size:34px;display:block;line-height:1.05}
+@media(max-width:380px){.hero{grid-template-columns:96px minmax(0,1fr)}.hero svg{width:96px;height:96px}}
 </style>
 <main id="main"><p class="mut">Cargando…</p></main>
 <nav id="nav" hidden>
-  <button data-v="hoy" class="on">Hoy</button><button data-v="registrar">Registrar</button><button data-v="progreso">Progreso</button><button data-v="mensajes">Mensajes</button><button data-v="compras">Compras</button>
+  <button data-v="hoy" class="on">Hoy</button><button data-v="diario">Diario</button><button data-v="cocina">Cocina</button><button data-v="progreso">Progreso</button><button data-v="mensajes">Mensajes</button>
 </nav>
+<div class="md" id="md"><div id="mdb"></div></div>
 <div id="toast"></div>
+<script src="datos.js"></script>
 <script>
 {
-const API=''; // URL del servidor de YUNQUE Nutri (la misma de NUBE_API en app.html)
+const API=''; // URL del servidor de YUNQUE Nutri (la misma de NUBE_API en index.html)
+const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; // servidor de IA de YUNQUE (foto del plato)
 const COMIDAS=['Desayuno','Colación','Almuerzo','Once','Cena'];
+const YD=window.YND||{R:{},F:[],V:{}},REC=YD.R,FOODS=YD.F,VID=YD.V;
+const SLOT={Desayuno:['des'],Colación:['snack'],Almuerzo:['alm'],Once:['snack','des'],Cena:['cena'],Otra:['snack']};
+const REPARTO={Desayuno:.22,Colación:.1,Almuerzo:.33,Once:.13,Cena:.22};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem('ynp-'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('ynp-'+k,JSON.stringify(v))}catch(e){}}};
@@ -80,9 +110,16 @@ const dia=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,
 const hora=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const fmtF=f=>{const[y,m,d]=String(f).split('-');return d+'-'+m};
 const uid=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,8)).toLowerCase();
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const r0=n=>Math.round(+n||0);
+const ICO={foto:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',buscar:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',barras:'M4 5v14M7 5v14M10 5v14M14 5v14M16 5v14M20 5v14'};
+const ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2400)}
+function modal(h){$('#mdb').innerHTML=h;$('#md').classList.add('on');$('#mdb').scrollTop=0}
+const cerrar=()=>{$('#md').classList.remove('on');$('#mdb').innerHTML=''};
 
-let ses=LS.get('ses',null),D=LS.get('datos',null),cola=LS.get('cola',[]),view='hoy',msg='',enviando=false;
+let ses=LS.get('ses',null),D=LS.get('datos',null),cola=LS.get('cola',[]),view=LS.get('vista','hoy'),sub=LS.get('sub','minuta'),msg='',enviando=false;
+let rq='',rf='',rd=0,est=LS.get('estilo','eq'),SC={};
 const ERR={codigo:'Ese código no existe. Revísalo con tu nutricionista.',limite:'Demasiados intentos. Espera un rato.',red:'Sin conexión.',sesion:'Tu acceso ya no está activo. Pídele un código nuevo a tu nutri.',datos:'Revisa los datos.'};
 
 async function api(accion,extra){
@@ -108,109 +145,223 @@ async function sync(){
  const antes=D?(D.mensajes||[]).length:0;
  D={perfil:j.perfil,pauta:j.pauta,registros:j.registros.concat(loc),mensajes:j.mensajes.concat(locM)};guardar();
  if(D.mensajes.length>antes&&view!=='mensajes'&&D.mensajes.at(-1).de==='nutri')toast('Tienes un mensaje nuevo de tu nutri');
- render();
+ if(!$('#md').classList.contains('on'))render();
 }
+
+/* ---------- cálculos ---------- */
+const hoyR=()=>(D.registros||[]).filter(r=>r.f===dia());
+const ultimo=(L,fn)=>L.filter(fn).at(-1);
+const meta=()=>D.pauta?+D.pauta.kcal||0:0;
+const metaM=()=>D.pauta?{p:+D.pauta.prot||0,c:+D.pauta.carb||0,f:+D.pauta.gras||0}:{p:0,c:0,f:0};
+function consumo(f){const L=(D.registros||[]).filter(r=>r.f===f&&r.tipo==='comida'&&r.kcal!=null);return L.reduce((a,r)=>({k:a.k+r.kcal,p:a.p+(r.p||0),c:a.c+(r.c||0),f:a.f+(r.gr||0)}),{k:0,p:0,c:0,f:0})}
+function kcalComida(nombre){const p=D.pauta;if(!p)return 0;const c=p.comidas.find(x=>x.nombre===nombre);if(c&&c.kcal)return c.kcal;return Math.round((p.kcal||1800)*(REPARTO[nombre]||.15))}
+/* minuta: recetas que calzan con las calorías de cada comida de la pauta */
+const SEM=(()=>{const d=new Date(),a=new Date(d.getFullYear(),0,1);return Math.floor((d-a)/6048e5)})();
+function filtroEstilo(L){if(est==='eq')return L;const F=L.filter(([,r])=>est==='eco'?r.eco:est==='rap'?r.min<=20:est==='veg'?r.v:r.p*4/r.kcal>=.28);return F.length>=3?F:L}
+function elegir(di,ci,nombre){
+ const obj=kcalComida(nombre),sl=SLOT[nombre]||['snack'],sw=LS.get('swap',{})[`${SEM}-${di}-${ci}`]||0;
+ const L=filtroEstilo(Object.entries(REC).filter(([,r])=>r.s.some(x=>sl.includes(x)))).sort((a,b)=>Math.abs(a[1].kcal-obj)-Math.abs(b[1].kcal-obj)).slice(0,8);
+ if(!L.length)return null;const [id,r]=L[(di*3+ci*5+SEM+sw)%L.length];
+ const fac=Math.min(2,Math.max(.5,Math.round(obj/r.kcal*4)/4));return{id,r,fac,obj}}
+const cant=(q,u,fac)=>{const v=Math.round(q*fac*(u==='u'?2:1))/(u==='u'?2:1);return u==='u'?(v===.5?'½':String(v).replace('.5',' ½'))+' '+(v>1?'unidades':'unidad'):r0(q*fac)+' '+u};
 
 /* ---------- vistas ---------- */
 function render(){
  const m=$('#main');$('#nav').hidden=!ses;
  if(!ses){m.innerHTML=vEntrar();return}
  if(!D){m.innerHTML='<p class="mut">Cargando tu pauta…</p>';return}
+ LS.set('vista',view);
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  const noLeidos=(D.mensajes||[]).filter(x=>x.de==='nutri'&&x.f>LS.get('visto','')).length;
- const bm=$('#nav [data-v=mensajes]');bm.innerHTML='Mensajes'+(noLeidos&&view!=='mensajes'?'<i></i>':'');
- m.innerHTML={hoy:vHoy,registrar:vRegistrar,progreso:vProgreso,mensajes:vMensajes,compras:vCompras}[view]();
+ $('#nav [data-v=mensajes]').innerHTML='Mensajes'+(noLeidos&&view!=='mensajes'?'<i></i>':'');
+ m.innerHTML={hoy:vHoy,diario:vDiario,cocina:vCocina,progreso:vProgreso,mensajes:vMensajes}[view]();
  if(view==='progreso')curva();
- if(view==='mensajes'){LS.set('visto',(D.mensajes.at(-1)||{}).f||'');const b=$('.msgs');if(b)b.lastElementChild?.scrollIntoView({block:'end'})}
+ if(view==='mensajes'){LS.set('visto',(D.mensajes.at(-1)||{}).f||'');const b=$('.msgs');if(b&&b.lastElementChild)b.lastElementChild.scrollIntoView({block:'end'})}
 }
-function vEntrar(){return `<div class="hero" style="margin-top:20px"><b>YUNQUE Nutri</b><span>Tu pauta de alimentación, en tu bolsillo.</span></div>
+function vEntrar(){return `<div class="welcome"><b>YUNQUE Nutri</b><span>Tu pauta, tus recetas y tu nutri, en el bolsillo.</span></div>
  <form id="fEntrar" class="card" style="display:grid;gap:12px"><label>Código que te dio tu nutricionista<input name="codigo" placeholder="ABCDE-12345" autocapitalize="characters" autocomplete="off" required value="${esc(LS.get('codigo',''))}"></label><button class="btn p">Entrar</button></form>
  ${msg?`<p class="card" style="color:var(--acc)">${esc(msg)}</p>`:''}${API?'':'<p class="note">Esta app todavía no está conectada al servidor.</p>'}<p class="note">Tus datos los ve solo tu nutricionista.</p>`}
 
-const hoyR=()=>(D.registros||[]).filter(r=>r.f===dia());
-const ultimo=(L,fn)=>L.filter(fn).at(-1);
+function anillo(v,max){const pct=max?Math.min(1,v/max):0,R=52,C=2*Math.PI*R;
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="${v>max*1.05&&max?'var(--acc)':'currentColor'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${r0(v)}</text><text x="60" y="78" text-anchor="middle" font-size="12" fill="currentColor" opacity=".8">kcal</text></svg>`}
 function vHoy(){
- const p=D.pauta,R=hoyR(),agua=(ultimo(R,r=>r.tipo==='agua')||{}).vasos||0;
- const hecha=c=>{const x=ultimo(R,r=>r.tipo==='cumple'&&r.comida===c);return x?x.ok:false};
+ const p=D.pauta,R=hoyR(),agua=(ultimo(R,r=>r.tipo==='agua')||{}).vasos||0,c=consumo(dia()),mk=meta(),mm=metaM();
+ const hecha=x=>{const y=ultimo(R,r=>r.tipo==='cumple'&&r.comida===x);return y?y.ok:false};
  const nombre=(D.perfil.nombre||'').split(' ')[0];
- if(!p)return `<h1>Hola${nombre?' '+esc(nombre):''}</h1><div class="card"><p>Tu nutricionista todavía no te envía la pauta. Cuando lo haga, aparece aquí.</p></div>${vAgua(agua)}`;
- const n=p.comidas.filter(c=>hecha(c.nombre)).length;
- return `<div class="top"><div><p class="mut" style="margin:0">${esc(D.perfil.consulta||'YUNQUE Nutri')}</p><h1 style="margin:0">Hola${nombre?' '+esc(nombre):''}</h1></div><span class="mut">${new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}</span></div>
- <div class="hero"><b>${n} de ${p.comidas.length}</b><span>comidas cumplidas hoy · pauta de ${esc(p.kcal)} kcal</span></div>
- ${vAgua(agua)}
- ${p.comidas.map(c=>{const ok=hecha(c.nombre);return `<div class="card comida${ok?' ok':''}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(c.nombre)}</h2><button class="chk${ok?' on':''}" data-cumple="${esc(c.nombre)}" aria-pressed="${ok}">${ok?'✓ Cumplida':'Marcar cumplida'}</button></div>
-  <div style="margin-top:8px">${c.items.map(i=>`<div class="it"><span class="n">${esc(i.n)}</span><div><b>${esc(i.g)}</b><div class="mut">${esc(i.ej)}</div></div></div>`).join('')}</div></div>`}).join('')}
- ${p.notas?`<div class="card"><h3>Indicaciones de tu nutri</h3><p style="white-space:pre-wrap;margin:0">${esc(p.notas)}</p></div>`:''}
- <p class="note">El número es la cantidad de porciones. ¿Dudas con una porción? Pregúntale a tu nutri en Mensajes.</p>`}
+ const cab=`<div class="top"><div><p class="mut" style="margin:0">${esc(D.perfil.consulta||'YUNQUE Nutri')}</p><h1 style="margin:0">Hola${nombre?' '+esc(nombre):''}</h1></div><span class="mut">${new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}</span></div>`;
+ const heroe=`<div class="hero">${anillo(c.k,mk)}<div><b>${mk?(mk-c.k>=0?r0(mk-c.k)+' kcal':'Pasaste '+r0(c.k-mk)):r0(c.k)+' kcal'}</b><span>${mk?(mk-c.k>=0?'te quedan hoy de '+mk:'kcal sobre tu meta de '+mk):'registradas hoy'}</span>
+  <div class="macros"><div>Proteínas<br><b style="font-size:15px;display:inline">${r0(c.p)}</b>${mm.p?' / '+mm.p:''} g</div><div>Carbos<br><b style="font-size:15px;display:inline">${r0(c.c)}</b>${mm.c?' / '+mm.c:''} g</div><div>Grasas<br><b style="font-size:15px;display:inline">${r0(c.f)}</b>${mm.f?' / '+mm.f:''} g</div></div></div></div>`;
+ const accion=`<div class="big3" style="margin-bottom:14px"><label>${ico('foto')}Foto del plato<input type="file" accept="image/*" capture="environment" id="iaFoto" hidden></label><button data-abrir="buscar">${ico('buscar')}Buscar alimento</button><button data-abrir="barras">${ico('barras')}Código de barras</button></div>`;
+ if(!p)return cab+heroe+accion+`<div class="card"><p style="margin:0">Tu nutricionista todavía no te envía la pauta. Cuando lo haga, aparece aquí.</p></div>`+vAgua(agua);
+ return cab+heroe+accion+vAgua(agua)+
+ p.comidas.map(x=>{const ok=hecha(x.nombre),reg=R.filter(r=>r.tipo==='comida'&&r.comida===x.nombre),kc=reg.reduce((a,r)=>a+(r.kcal||0),0);return `<div class="card comida${ok?' ok':''}"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(x.nombre)}</h2><span class="mut">${x.kcal?'Meta ~'+esc(x.kcal)+' kcal':''}${kc?' · registraste '+kc+' kcal':''}</span></div><button class="chk${ok?' on':''}" data-cumple="${esc(x.nombre)}" aria-pressed="${ok}">${ok?'✓ Cumplida':'Marcar cumplida'}</button></div>
+  <div style="margin-top:8px">${x.items.map(i=>`<div class="it"><span class="n">${esc(i.n)}</span><div><b>${esc(i.g)}</b><div class="mut">${esc(i.ej)}</div></div></div>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" data-idea="${esc(x.nombre)}">Ideas de recetas</button><button class="btn" data-reg="${esc(x.nombre)}">Registrar lo que comí</button></div></div>`}).join('')+
+ (p.notas?`<div class="card"><h3>Indicaciones de tu nutri</h3><p style="white-space:pre-wrap;margin:0">${esc(p.notas)}</p></div>`:'')+
+ `<p class="note">El número de cada alimento es la cantidad de porciones. ¿Dudas? Pregúntale a tu nutri en Mensajes.</p>`}
 function vAgua(v){return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Agua de hoy</h3><b style="color:var(--agua)">${v} de 8 vasos</b></div>
  <div class="vasos">${Array.from({length:8},(_,i)=>`<button class="vaso${i<v?' on':''}" data-vasos="${i+1===v?i:i+1}" aria-label="${i+1} vasos"></button>`).join('')}</div></div>`}
 
-function vRegistrar(){const ahora=new Date().getHours(),sug=ahora<11?'Desayuno':ahora<13?'Colación':ahora<16?'Almuerzo':ahora<20?'Once':'Cena';
- const R=(D.registros||[]).filter(r=>r.tipo==='comida').slice(-6).reverse();
- return `<h1>Registrar</h1><form id="fComida" class="card" style="display:grid;gap:12px"><h2 style="margin:0">¿Qué comiste?</h2>
- <label>Comida<select name="comida">${COMIDAS.concat('Otra').map(c=>`<option${c===sug?' selected':''}>${c}</option>`).join('')}</select></label>
- <label>Qué comiste<textarea name="texto" rows="2" placeholder="Ej: porotos con riendas y ensalada"></textarea></label>
- <label>Foto del plato (opcional)<input type="file" name="foto" accept="image/*" capture="environment"></label>
- <button class="btn p">Guardar comida</button></form>
- <form id="fPeso" class="card" style="display:grid;gap:12px"><h2 style="margin:0">Mi peso</h2><label>Peso de hoy (kg)<input name="kg" type="number" step="0.1" min="20" max="300" inputmode="decimal" required></label><button class="btn p">Guardar peso</button><p class="note" style="margin:0">Mejor en ayunas, siempre a la misma hora.</p></form>
- ${R.length?`<div class="card"><h3>Lo último que registraste</h3>${R.map(r=>`<div class="li">${r.foto?`<img class="thumb" src="${esc(r.foto)}" alt="">`:''}<div><b>${esc(r.comida)}</b> · <span class="mut">${esc(fmtF(r.f))} ${esc(r.h||'')}</span><div>${esc(r.texto||'')}</div></div></div>`).join('')}</div>`:''}`}
+function vDiario(){
+ const R=hoyR().filter(r=>r.tipo==='comida'),c=consumo(dia()),mk=meta();
+ const por=COMIDAS.concat('Otra').map(n=>[n,R.filter(r=>r.comida===n)]).filter(x=>x[1].length);
+ return `<h1>Diario de hoy</h1><p class="mut">${r0(c.k)}${mk?' de '+mk:''} kcal · P ${r0(c.p)} g · C ${r0(c.c)} g · G ${r0(c.f)} g</p>
+ <div class="big3" style="margin-bottom:14px"><label>${ico('foto')}Foto del plato<input type="file" accept="image/*" capture="environment" id="iaFoto" hidden></label><button data-abrir="buscar">${ico('buscar')}Buscar alimento</button><button data-abrir="barras">${ico('barras')}Código de barras</button></div>
+ <div class="card">${por.length?por.map(([n,L])=>`<h3 style="margin:8px 0 4px">${esc(n)} <span class="mut">${L.reduce((a,r)=>a+(r.kcal||0),0)} kcal</span></h3>${L.map(r=>`<div class="li">${r.foto?`<img class="thumb" src="${esc(r.foto)}" alt="">`:''}<div style="flex:1"><b>${esc(r.texto||'Comida')}</b><div class="mut">${esc(r.h||'')}${r.kcal!=null?' · '+esc(r.kcal)+' kcal · P '+esc(r.p)+' · C '+esc(r.c)+' · G '+esc(r.gr):''}</div></div></div>`).join('')}`).join(''):'<p class="mut" style="margin:0">Todavía no registras comidas hoy. Usa la foto, el buscador o el código de barras.</p>'}</div>
+ <form id="fLibre" class="card" style="display:grid;gap:10px"><h3 style="margin:0">Anotar sin calorías</h3><label>Comida<select name="comida">${COMIDAS.concat('Otra').map(c=>`<option${c===sugerida()?' selected':''}>${c}</option>`).join('')}</select></label><label>Qué comiste<input name="texto" placeholder="Ej: once en la casa de mi mamá"></label><button class="btn">Guardar</button></form>
+ <form id="fPeso" class="card" style="display:grid;gap:10px"><h3 style="margin:0">Mi peso</h3><label>Peso de hoy (kg)<input name="kg" type="number" step="0.1" min="20" max="300" inputmode="decimal" required></label><button class="btn p">Guardar peso</button><p class="note" style="margin:0">Mejor en ayunas, siempre a la misma hora.</p></form>`}
+function sugerida(){const h=new Date().getHours();return h<11?'Desayuno':h<13?'Colación':h<16?'Almuerzo':h<20?'Once':'Cena'}
 
+/* ---------- cocina: minuta, recetas y compras ---------- */
+function vCocina(){
+ const segs=[['minuta','Minuta semanal'],['recetas','Recetas'],['compras','Compras']];
+ return `<h1>Cocina</h1><div class="seg">${segs.map(([k,t])=>`<button class="chip${sub===k?' on':''}" data-sub="${k}">${t}</button>`).join('')}</div>`+(sub==='minuta'?vMinuta():sub==='recetas'?vRecetas():vCompras())}
+const ESTILOS=[['eq','Variada'],['eco','Económica'],['rap','Rápida'],['pro','Alta en proteína'],['veg','Vegetariana']];
+function vMinuta(){
+ const comidas=D.pauta?D.pauta.comidas.map(c=>c.nombre):['Desayuno','Almuerzo','Once','Cena'];
+ const dias=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
+ const d=dias[rd];
+ return `<p class="mut">Recetas que calzan con las calorías de cada comida de tu pauta${D.pauta?'':' (referencia, tu nutri aún no envía la pauta)'}. Puedes cambiar cualquier plato.</p>
+ <div class="seg">${ESTILOS.map(([k,t])=>`<button class="chip${est===k?' on':''}" data-est="${k}">${t}</button>`).join('')}</div>
+ <div class="seg">${dias.map((x,i)=>`<button class="chip${i===rd?' on':''}" data-rd="${i}">${i?x.toLocaleDateString('es-CL',{weekday:'short',day:'numeric'}):'Hoy'}</button>`).join('')}</div>
+ ${comidas.map((n,ci)=>{const e=elegir(rd,ci,n);if(!e)return'';const r=e.r;return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(n)}</h3><span class="mut">~${r0(r.kcal*e.fac)} kcal</span></div>
+  <button class="rc" style="display:flex;width:100%;margin-top:8px;border:0;background:none" data-rec="${esc(e.id)}" data-fac="${e.fac}">${VID[e.id]?`<img src="https://i.ytimg.com/vi/${esc(VID[e.id])}/mqdefault.jpg" alt="" loading="lazy" style="width:110px;aspect-ratio:16/10;border-radius:12px;flex:none">`:''}<div><b>${esc(r.n)}</b><span>${e.fac!==1?esc(String(e.fac).replace('.',','))+' porciones · ':''}${r.min} min · P ${r0(r.p*e.fac)} g</span></div></button>
+  <div class="row" style="margin-top:6px"><button class="btn" data-swap="${rd}-${ci}">Cambiar</button></div></div>`}).join('')}
+ <p class="note">La minuta es una guía hecha con recetas de YUNQUE. Lo que indique tu nutri manda.</p>`}
+function vRecetas(){
+ const q=norm(rq),L=Object.entries(REC).filter(([,r])=>(!rf||(rf==='veg'?r.v:rf==='rap'?r.min<=20:rf==='eco'?r.eco:r.s.includes(rf)))&&(!q||norm(r.n).includes(q)||r.ing.some(i=>norm(i[0]).includes(q))));
+ const F=[['','Todas'],['des','Desayuno'],['alm','Almuerzo'],['cena','Cena'],['snack','Colación y once'],['rap','Rápidas'],['eco','Económicas'],['veg','Vegetarianas']];
+ return `<input id="rq" placeholder="Buscar receta o ingrediente" value="${esc(rq)}" style="margin-bottom:10px">
+ <div class="seg">${F.map(([k,t])=>`<button class="chip${rf===k?' on':''}" data-rf="${k}">${t}</button>`).join('')}</div>
+ <div class="rgrid">${L.map(([id,r])=>`<button class="rc" data-rec="${esc(id)}">${VID[id]?`<img src="https://i.ytimg.com/vi/${esc(VID[id])}/mqdefault.jpg" alt="" loading="lazy">`:'<span class="ph"></span>'}<div><b>${esc(r.n)}</b><span>${r.kcal} kcal · ${r.min} min</span></div></button>`).join('')||'<p class="mut">No hay recetas con esa búsqueda.</p>'}</div>`}
+function receta(id,fac){const r=REC[id];if(!r)return;fac=+fac||1;const v=VID[id];
+ modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(r.n)}</h2><button class="btn" data-cerrar="1" aria-label="Cerrar">✕</button></div>
+ ${v?`<div class="vid" id="vid"><img src="https://i.ytimg.com/vi/${esc(v)}/hqdefault.jpg" alt=""><button data-play="${esc(v)}" aria-label="Ver video"><span></span></button></div>`:''}
+ <p class="mut">${r.min} min · ${r0(r.kcal*fac)} kcal · P ${r0(r.p*fac)} g · C ${r0(r.c*fac)} g · G ${r0(r.f*fac)} g${fac!==1?' · '+String(fac).replace('.',',')+' porciones':''}</p>
+ <div class="row"><span class="mut">Porciones:</span>${[.5,1,1.5,2].map(x=>`<button class="chip${x===fac?' on':''}" data-rec="${esc(id)}" data-fac="${x}">${String(x).replace('.',',')}</button>`).join('')}</div>
+ <h3 style="margin-top:14px">Ingredientes</h3>${r.ing.map(i=>`<div class="li"><span>${esc(i[0])}</span><b style="margin-left:auto;white-space:nowrap">${esc(cant(i[1],i[2],fac))}</b></div>`).join('')}
+ <h3 style="margin-top:14px">Preparación</h3><ol style="padding-left:20px;margin:0">${r.st.map(s=>`<li style="margin:6px 0">${esc(s)}</li>`).join('')}</ol>
+ <form id="fRec" class="row" style="margin-top:16px" data-id="${esc(id)}" data-fac="${fac}"><select name="comida" style="flex:1 1 140px">${COMIDAS.map(c=>`<option${(SLOT[c]||[]).some(x=>r.s.includes(x))&&c===sugerida()?' selected':''}>${c}</option>`).join('')}</select><button class="btn p">Me la comí: agregar a mi día</button></form>`)}
+function vCompras(){
+ const comidas=D.pauta?D.pauta.comidas.map(c=>c.nombre):['Desayuno','Almuerzo','Once','Cena'],tot={};
+ for(let di=0;di<7;di++)comidas.forEach((n,ci)=>{const e=elegir(di,ci,n);if(e)e.r.ing.forEach(([nm,q,u])=>{const k=nm+'|'+u;tot[k]=(tot[k]||0)+q*e.fac})});
+ const hecho=LS.get('compras',{}),K=Object.keys(tot).sort();
+ return `<p class="mut">Todo lo que necesitas para la minuta de los próximos 7 días.</p>
+ <div class="card">${K.map(k=>{const[nm,u]=k.split('|');return `<label class="li${hecho[k]?' hecho':''}" style="font-size:16px;color:var(--ink);font-weight:500"><input type="checkbox" data-compra="${esc(k)}" ${hecho[k]?'checked':''}><span>${esc(nm)}</span><b style="margin-left:auto;white-space:nowrap">${esc(u==='u'?Math.ceil(tot[k])+' u':u==='g'&&tot[k]>=1000?(Math.round(tot[k]/100)/10)+' kg':Math.ceil(tot[k]/10)*10+' '+u)}</b></label>`}).join('')}</div>
+ <div class="row"><button class="btn" data-limpiar="1">Empezar lista nueva</button><button class="btn" data-copiar="1">Copiar lista</button></div>`}
+
+/* ---------- escáner: foto con IA, buscador y código de barras ---------- */
+function abrirEsc(tipo,comida){SC={tipo,comida:comida||sugerida(),res:null,msg:'',q:''};dibEsc()}
+function selComida(){return `<label>Comida<select id="scCom">${COMIDAS.concat('Otra').map(c=>`<option${c===SC.comida?' selected':''}>${c}</option>`).join('')}</select></label>`}
+function dibEsc(){const t=SC.tipo;let b='';
+ if(t==='foto'){b=SC.busy?'<p>Analizando tu plato…</p>':SC.res?resultado():`<p class="mut">${esc(SC.msg||'')}</p><label class="btn p" style="width:100%">Tomar otra foto<input type="file" accept="image/*" capture="environment" id="iaFoto" hidden></label>`}
+ else if(t==='buscar'){const q=norm(SC.q),L=q.length<2?[]:FOODS.filter(f=>norm(f[0]).includes(q)).slice(0,30);
+  b=SC.res?resultado():`<input id="scQ" placeholder="Ej: marraqueta, palta, completo" value="${esc(SC.q)}" autofocus>${L.map((f,i)=>`<button class="res" style="width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;cursor:pointer" data-food="${FOODS.indexOf(f)}"><span><b>${esc(f[0])}</b><br><span class="mut">${esc(f[6])} (${f[5]} g)</span></span><b>${r0(f[1]*f[5]/100)} kcal</b></button>`).join('')}${q.length>=2&&!L.length?'<p class="mut">No está en la lista. Prueba con otra palabra o anótalo en «Anotar sin calorías».</p>':''}`}
+ else{b=SC.res?resultado():`<p class="mut">Escribe los números que están bajo las barras${'BarcodeDetector' in window?' o sácale una foto':''}.</p><form id="fBar" class="row"><input name="cod" inputmode="numeric" placeholder="7801234567890" style="flex:1 1 180px" value="${esc(SC.cod||'')}"><button class="btn p">Buscar</button></form>${'BarcodeDetector' in window?`<label class="btn" style="width:100%;margin-top:8px">Foto del código<input type="file" accept="image/*" capture="environment" id="barFoto" hidden></label>`:''}<p class="mut">${esc(SC.msg||'')}</p>`}
+ const tit={foto:'Foto del plato',buscar:'Buscar alimento',barras:'Código de barras'}[t];
+ modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">${tit}</h2><button class="btn" data-cerrar="1" aria-label="Cerrar">✕</button></div>${b}`);
+ const q=$('#scQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}}
+function resultado(){const R=SC.res,f=R.fac||1,tot=R.items.reduce((a,x)=>({k:a.k+x.kcal*f,p:a.p+x.p*f,c:a.c+x.c*f,f:a.f+x.f*f}),{k:0,p:0,c:0,f:0});
+ return `${R.foto?`<img src="${esc(R.foto)}" alt="" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin:10px 0">`:''}
+ ${R.items.map(x=>`<div class="res"><span><b>${esc(x.n)}</b>${x.g?`<br><span class="mut">${r0(x.g*f)} g</span>`:''}</span><b>${r0(x.kcal*f)} kcal</b></div>`).join('')}
+ <div class="res" style="font-size:17px"><b>Total</b><b>${r0(tot.k)} kcal</b></div><p class="mut">P ${r0(tot.p)} g · C ${r0(tot.c)} g · G ${r0(tot.f)} g${R.nota?'<br>'+esc(R.nota):''}</p>
+ <div class="row" style="margin:8px 0"><span class="mut">Cantidad:</span>${[.5,1,1.5,2].map(x=>`<button class="chip${x===f?' on':''}" data-fac="${x}" data-scfac="1">${x===.5?'½':String(x).replace('.5',' ½')}</button>`).join('')}</div>
+ ${selComida()}<button class="btn p" data-scok="1" style="width:100%;margin-top:12px">Agregar a mi día</button>
+ ${SC.tipo==='foto'?'<p class="note">La estimación por foto puede variar 20–30 %: úsala como guía.</p>':''}`}
+async function achicar(file,max,q){const bm=await createImageBitmap(file),k=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ let d=c.toDataURL('image/jpeg',q);while(d.length>250000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}
+async function fotoIA(file){SC={tipo:'foto',comida:SC.comida||sugerida(),busy:true};dibEsc();
+ try{const grande=await achicar(file,1024,.85),chica=await achicar(file,640,.7);
+  if(!IA_URL)throw 0;const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
+  const r=await fetch(IA_URL,{method:'POST',body:JSON.stringify({accion:'plato',id:'ynp'+(LS.get('dev','')||(LS.set('dev',uid()),LS.get('dev',''))),img:grande.split(',')[1]}),signal:ctl.signal}).then(x=>x.json()).finally(()=>clearTimeout(t));
+  const items=(r&&r.ok&&Array.isArray(r.items)?r.items:[]).slice(0,12).map(x=>({n:String(x.n||'Alimento').slice(0,50),g:+x.g||0,kcal:+x.kcal||0,p:+x.p||0,c:+x.c||0,f:+x.f||0}));
+  if(items.length)SC.res={items,nota:String(r.nota||'').slice(0,160),fac:1,foto:chica,src:'ia'};
+  else SC.msg=r&&r.error==='limite'?'Muchas fotos seguidas. Espera un momento.':(r&&r.nota)||'No pudimos reconocer comida en la foto. Intenta con mejor luz y el plato completo, o usa el buscador.';
+ }catch(e){SC.msg='No pudimos analizar la foto ahora. Intenta de nuevo o usa el buscador.'}
+ SC.busy=false;dibEsc()}
+async function codigo(cod){cod=String(cod||'').replace(/\D/g,'');SC.cod=cod;if(cod.length<8){SC.msg='Ese código parece incompleto.';return dibEsc()}
+ SC.msg='Buscando…';dibEsc();
+ try{const j=await fetch(`https://world.openfoodfacts.org/api/v2/product/${cod}.json?fields=product_name,brands,nutriments,serving_quantity`).then(r=>r.json()),P=j&&j.product,N=P&&P.nutriments;
+  if(!P||!N||N['energy-kcal_100g']==null){SC.msg='No encontramos ese producto. Búscalo por nombre o anótalo sin calorías.';return dibEsc()}
+  const g=+P.serving_quantity||100,k=g/100;
+  SC.res={items:[{n:((P.product_name||'Producto')+(P.brands?' · '+P.brands.split(',')[0]:'')).slice(0,60),g,kcal:N['energy-kcal_100g']*k,p:(N.proteins_100g||0)*k,c:(N.carbohydrates_100g||0)*k,f:(N.fat_100g||0)*k}],fac:1,src:'barras',nota:'Por porción de '+g+' g según la etiqueta.'};
+ }catch(e){SC.msg='Sin conexión para buscar el código.'}dibEsc()}
+function agregarSC(){const R=SC.res,f=R.fac||1,t=R.items.reduce((a,x)=>({k:a.k+x.kcal*f,p:a.p+x.p*f,c:a.c+x.c*f,f:a.f+x.f*f}),{k:0,p:0,c:0,f:0});
+ const com=($('#scCom')||{}).value||SC.comida;
+ registrar({tipo:'comida',comida:com,texto:R.items.map(x=>x.n).join(', ').slice(0,300),kcal:r0(t.k),p:r0(t.p),c:r0(t.c),gr:r0(t.f),src:R.src,...(R.foto?{foto:R.foto}:{})});
+ cerrar();toast(`${r0(t.k)} kcal agregadas a ${com}`)}
+
+/* ---------- progreso y mensajes ---------- */
 function vProgreso(){
  const P=(D.registros||[]).filter(r=>r.tipo==='peso'),dias=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dias.push(dia(d))}
- const tot=D.pauta?D.pauta.comidas.length:5;
+ const tot=D.pauta?D.pauta.comidas.length:5,mk=meta();
  const cum=f=>{const s={};(D.registros||[]).filter(r=>r.f===f&&r.tipo==='cumple').forEach(r=>s[r.comida]=r.ok);return Object.values(s).filter(Boolean).length};
  const ag=f=>(ultimo((D.registros||[]).filter(r=>r.f===f),r=>r.tipo==='agua')||{}).vasos||0;
  const u=P.at(-1),pr=P[0];
  return `<h1>Mi progreso</h1>
  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Peso</h2>${u?`<b>${esc(u.kg)} kg${pr&&pr!==u?` <span class="mut">(${u.kg-pr.kg>0?'+':''}${Math.round((u.kg-pr.kg)*10)/10} kg desde ${esc(fmtF(pr.f))})</span>`:''}</b>`:''}</div><div class="fig"><svg id="svg"></svg></div></div>
- <div class="card"><h2>Comidas cumplidas (7 días)</h2>${dias.map(f=>{const c=cum(f);return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${Math.round(c/tot*100)}%"></i></div><b>${c}/${tot}</b></div>`}).join('')}</div>
- <div class="card"><h2>Agua (7 días)</h2>${dias.map(f=>{const v=ag(f);return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${Math.min(100,v/8*100)}%;background:var(--agua)"></i></div><b>${v}</b></div>`}).join('')}</div>`}
+ <div class="card"><h2>Calorías registradas</h2>${dias.map(f=>{const k=consumo(f).k;return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${mk?Math.min(100,k/mk*100):k?100:0}%;${mk&&k>mk*1.05?'background:var(--acc)':''}"></i></div><b>${k||'—'}</b></div>`}).join('')}${mk?`<p class="note">Meta diaria: ${mk} kcal.</p>`:''}</div>
+ <div class="card"><h2>Comidas cumplidas</h2>${dias.map(f=>{const c=cum(f);return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${Math.round(c/tot*100)}%"></i></div><b>${c}/${tot}</b></div>`}).join('')}</div>
+ <div class="card"><h2>Agua</h2>${dias.map(f=>{const v=ag(f);return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${Math.min(100,v/8*100)}%;background:var(--agua)"></i></div><b>${v}</b></div>`}).join('')}</div>`}
 function curva(){const s=$('#svg');if(!s)return;
  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,P=(D.registros||[]).filter(r=>r.tipo==='peso').slice(-20);
   if(P.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Registra tu peso 2 veces para ver la curva</text>`;return}
   const L=40,R=14,T=16,B=28,ks=P.map(p=>p.kg),mn=Math.floor(Math.min(...ks)-1),mx=Math.ceil(Math.max(...ks)+1),x=i=>L+(W-L-R)*i/(P.length-1),y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
   let g='';for(let v=mn;v<=mx;v+=Math.max(1,Math.ceil((mx-mn)/4)))g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`;
-  const pts=P.map((p,i)=>x(i)+','+y(p.kg)).join(' ');
-  g+=`<polyline points="${pts}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round"/>`+P.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.kg)}" r="4.5" fill="var(--card)" stroke="var(--pri)" stroke-width="3"/>${i===0||i===P.length-1?`<text x="${x(i)}" y="${H-8}" text-anchor="${i?'end':'start'}" font-size="12" fill="currentColor" opacity=".6">${fmtF(p.f)}</text>`:''}`).join('');
+  g+=`<polyline points="${P.map((p,i)=>x(i)+','+y(p.kg)).join(' ')}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round"/>`+P.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.kg)}" r="4.5" fill="var(--card)" stroke="var(--pri)" stroke-width="3"/>${i===0||i===P.length-1?`<text x="${x(i)}" y="${H-8}" text-anchor="${i?'end':'start'}" font-size="12" fill="currentColor" opacity=".6">${fmtF(p.f)}</text>`:''}`).join('');
   s.innerHTML=g};
  draw();if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s)}
-
 function vMensajes(){const M=D.mensajes||[];
  return `<h1>Mensajes</h1><p class="mut">Con ${esc(D.perfil.nutri||'tu nutricionista')}. No es para urgencias.</p>
  <div class="msgs card" style="min-height:200px">${M.length?M.map(x=>`<div class="bub${x.de==='pac'?' yo':''}">${esc(x.t)}<small>${esc(new Date(x.f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${cola.some(c=>c.id===x.id)?' · enviando…':''}</small></div>`).join(''):'<p class="mut">Escríbele a tu nutri si tienes dudas con tu pauta.</p>'}</div>
  <form id="fMsg" class="row"><input name="t" placeholder="Escribe un mensaje" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form>`}
 
-function vCompras(){
- if(!D.pauta)return '<h1>Lista de compras</h1><div class="card"><p class="mut">Aparece cuando tu nutri te envíe la pauta.</p></div>';
- const g={};D.pauta.comidas.forEach(c=>c.items.forEach(i=>{g[i.g]=g[i.g]||{n:0,ej:i.ej};g[i.g].n+=+i.n||0}));
- const hecho=LS.get('compras',{});
- return `<h1>Lista de compras</h1><p class="mut">Porciones para una semana según tu pauta. Elige entre los ejemplos lo que más te guste.</p>
- <div class="card">${Object.keys(g).map(k=>`<label class="li${hecho[k]?' hecho':''}" style="font-size:16px;color:var(--ink);font-weight:500"><input type="checkbox" data-compra="${esc(k)}" ${hecho[k]?'checked':''}><span><b>${esc(k)}</b> · ${Math.round(g[k].n*7*10)/10} porciones<br><span class="mut">${esc(g[k].ej)}</span></span></label>`).join('')}</div>
- <button class="btn" data-limpiar="1">Empezar lista nueva</button>`}
-
-/* ---------- acciones ---------- */
-function foto(file){return new Promise(ok=>{if(!file)return ok('');const img=new Image(),u=URL.createObjectURL(file);
- img.onload=()=>{const k=Math.min(1,640/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
-  let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>250000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}ok(d.length<255000?d:'')};img.onerror=()=>ok('');img.src=u})}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+/* ---------- eventos ---------- */
+document.addEventListener('click',e=>{
+ if(e.target.id==='md'){cerrar();return}
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.v){view=d.v;render();scrollTo(0,0)}
+ else if(d.cerrar)cerrar();
  else if(d.cumple){const x=ultimo(hoyR(),r=>r.tipo==='cumple'&&r.comida===d.cumple);registrar({tipo:'cumple',comida:d.cumple,ok:!(x&&x.ok)})}
  else if(d.vasos!=null)registrar({tipo:'agua',vasos:+d.vasos});
+ else if(d.abrir)abrirEsc(d.abrir);
+ else if(d.reg)abrirEsc('buscar',d.reg);
+ else if(d.idea){view='cocina';sub='minuta';LS.set('sub',sub);rd=0;render();scrollTo(0,0)}
+ else if(d.sub){sub=d.sub;LS.set('sub',sub);render()}
+ else if(d.est){est=d.est;LS.set('estilo',est);render()}
+ else if(d.rd!=null){rd=+d.rd;render()}
+ else if(d.swap){const s=LS.get('swap',{}),k=SEM+'-'+d.swap;s[k]=(s[k]||0)+1;LS.set('swap',s);render()}
+ else if(d.rf!=null){rf=d.rf;render()}
+ else if(d.rec)receta(d.rec,d.fac);
+ else if(d.play){const v=$('#vid');if(v)v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.play)}?autoplay=1&rel=0&playsinline=1" title="Video de la receta" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`}
+ else if(d.food!=null){const f=FOODS[+d.food];SC.res={items:[{n:f[0]+' ('+f[6]+')',g:f[5],kcal:f[1]*f[5]/100,p:f[2]*f[5]/100,c:f[3]*f[5]/100,f:f[4]*f[5]/100}],fac:1,src:'buscar'};dibEsc()}
+ else if(d.scfac){SC.comida=($('#scCom')||{}).value||SC.comida;SC.res.fac=+d.fac;dibEsc()}
+ else if(d.scok)agregarSC();
  else if(d.limpiar){LS.set('compras',{});render()}
+ else if(d.copiar){const t=[...document.querySelectorAll('[data-compra]')].map(x=>'• '+x.closest('label').innerText.replace(/\s+/g,' ').trim()).join('\n');navigator.clipboard.writeText('Lista de compras\n'+t).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}
 });
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.compra!=null){const h=LS.get('compras',{});h[t.dataset.compra]=t.checked;LS.set('compras',h);render()}});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='scQ'){SC.q=t.value;dibEsc()}
+ else if(t.id==='rq'){rq=t.value;const pos=t.selectionStart;render();const n=$('#rq');n.focus();n.setSelectionRange(pos,pos)}
+});
+document.addEventListener('change',async e=>{const t=e.target;
+ if(t.id==='iaFoto'&&t.files[0])fotoIA(t.files[0]);
+ else if(t.id==='barFoto'&&t.files[0]){try{const c=await new BarcodeDetector().detect(await createImageBitmap(t.files[0]));if(c[0])codigo(c[0].rawValue);else{SC.msg='No se leyó el código. Escribe los números.';dibEsc()}}catch(x){SC.msg='No se leyó el código. Escribe los números.';dibEsc()}}
+ else if(t.dataset.compra!=null){const h=LS.get('compras',{});h[t.dataset.compra]=t.checked;LS.set('compras',h);render()}
+});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
  if(f.id==='fEntrar'){msg='Entrando…';render();const c=f.codigo.value;LS.set('codigo',c);const j=await api('pac_entrar',{codigo:c});
   if(!j.ok){msg=ERR[j.error]||'No se pudo entrar.';render();return}
   ses={token:j.token};LS.set('ses',ses);msg='';D={perfil:{nombre:j.nombre},pauta:null,registros:[],mensajes:[]};history.replaceState(null,'',location.pathname);render();sync()}
- else if(f.id==='fComida'){const fo=await foto(f.foto.files[0]),tx=f.texto.value.trim();if(!tx&&!fo){toast('Escribe qué comiste o agrega una foto');return}
-  registrar({tipo:'comida',comida:f.comida.value,texto:tx,...(fo?{foto:fo}:{})});toast('Comida guardada')}
+ else if(f.id==='fLibre'){const tx=f.texto.value.trim();if(!tx)return;registrar({tipo:'comida',comida:f.comida.value,texto:tx,src:'libre'});toast('Guardado')}
  else if(f.id==='fPeso'){registrar({tipo:'peso',kg:+f.kg.value});toast('Peso guardado')}
+ else if(f.id==='fBar')codigo(f.cod.value);
+ else if(f.id==='fRec'){const r=REC[f.dataset.id],k=+f.dataset.fac||1;registrar({tipo:'comida',comida:f.comida.value,texto:r.n,kcal:r0(r.kcal*k),p:r0(r.p*k),c:r0(r.c*k),gr:r0(r.f*k),src:'receta'});cerrar();toast(r0(r.kcal*k)+' kcal agregadas')}
  else if(f.id==='fMsg'){const t=f.t.value.trim();if(!t)return;const id=uid();D.mensajes=(D.mensajes||[]).concat({id,de:'pac',t,f:new Date().toISOString()});cola.push({t:'m',id,texto:t});guardar();render();enviar().then(render)}
 });
 
 /* el enlace que manda la nutri trae el código: …/paciente.html#c=ABCDE-12345 */
-const h=location.hash.match(/^#c=([A-Za-z0-9-]{10,12})$/);if(h&&!ses)LS.set('codigo',h[1].toUpperCase());
+const hc=location.hash.match(/^#c=([A-Za-z0-9-]{10,12})$/);if(hc&&!ses)LS.set('codigo',hc[1].toUpperCase());
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});setInterval(sync,90000);
 window.YNP={get D(){return D},sync};   /* para las pruebas automáticas */
 render();sync();
