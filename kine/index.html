@@ -35,8 +35,14 @@ h1{font-size:28px;line-height:1.1;margin:8px 0 6px}h2{font-size:20px;margin:22px
 .card:hover{border-color:var(--ac)}
 .th{width:78px;height:78px;flex:none;border-radius:10px;background:var(--pan2);overflow:hidden;position:relative;display:grid;place-items:center;font-size:12px;color:var(--mut)}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.anim img+img{animation:alt 1.8s steps(1) infinite}
-@keyframes alt{0%{opacity:0}50%{opacity:1}}
+.th.anim img+img{animation:alt 3.4s ease-in-out infinite}
+@keyframes alt{0%,22%{opacity:0}46%,62%{opacity:1}100%{opacity:0}}
+/* fotos de dos posiciones en la ficha: se repiten como una repetición real (inicio, movimiento, mantener, vuelta lenta) */
+.media.anim img+img{opacity:0}
+.fph{position:absolute;left:10px;top:8px;background:#0a0c10c7;color:#ffb020;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px}
+.frep{position:absolute;right:10px;top:8px;background:#0a0c10c7;color:#fff;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px}
+.fbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0002}.fbar i{display:block;height:100%;width:0;background:var(--ac)}
+.media.fquieto{display:flex;gap:2px}.media.fquieto img{position:static;width:50%;opacity:1!important}
 .ct b{display:block;line-height:1.25}.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin:4px 4px 0 0;background:var(--pan2);color:var(--mut)}
 .tag.f1{color:#93c5fd}.tag.f2{color:#86efac}.tag.f3{color:#fde047}.tag.f4{color:#fdba74}
 .fase{background:var(--pan);border:1px solid var(--li);border-radius:14px;padding:14px;margin:10px 0}
@@ -215,8 +221,27 @@ function ficha(id,soloVer){
  <details><summary class="mut">Poner un video de YouTube a este ejercicio</summary><input class="fld" id="vlink" placeholder="Pega aquí el link del video" value="${v?'https://youtu.be/'+esc(v):''}"><div class="row"><button class="btn sec" id="vguardar" data-id="${esc(id)}">Guardar video</button><span class="mut small">Queda guardado en este teléfono y viaja con la pauta.</span></div></details>`}
  ${x.r?'':`<p class="mut small">Nombre original: ${esc(x.en)}</p>`}</div>`;
  if(!$('#dlg').open)$('#dlg').showModal();
- if(con3)V3.abrir(id);
+ if(con3)V3.abrir(id);else FOTO.montar();
 }
+/* ===== Fotos en movimiento: las dos fotos (inicio y final) se repiten con el ritmo de una repetición:
+   inicio 0,8 s · movimiento 1,2 s · mantener 0,9 s · vuelta lenta 1,7 s, y cuenta las repeticiones. */
+const FOTO={el:null,run:false,t:0,last:0,pausa:false,lento:false,
+ F:[[.8,'Posición inicial'],[1.2,'Haz el movimiento'],[.9,'Mantén'],[1.7,'Vuelve lento']],
+ montar(){const m=$('#dlg .media.anim');if(!m)return;const im=m.querySelectorAll('img');if(im.length<2)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){m.classList.add('fquieto');return}
+  m.insertAdjacentHTML('beforeend','<div class="fph"></div><div class="frep"></div><div class="fbar"><i></i></div>');
+  m.insertAdjacentHTML('afterend','<div class="v3c fctl"><button data-fc="pausa" class="on">Pausa</button><button data-fc="lento">Lento</button></div>');
+  this.el=m;this.t=0;this.pausa=false;this.lento=false;this.last=performance.now();this.pintar();
+  if(!this.run){this.run=true;requestAnimationFrame(n=>this.cuadro(n))}},
+ cuadro(now){if(!this.el||!this.el.isConnected||!$('#dlg').open){this.run=false;this.el=null;return}
+  const dt=Math.min(.1,(now-this.last)/1000);this.last=now;if(!this.pausa)this.t+=dt/(this.lento?2:1);this.pintar();requestAnimationFrame(n=>this.cuadro(n))},
+ pintar(){const T=this.F.reduce((a,f)=>a+f[0],0),k=this.t%T,m=this.el;let a=0,i=0;while(i<3&&k>=a+this.F[i][0]){a+=this.F[i][0];i++}
+  const x=(k-a)/this.F[i][0],e=.5-.5*Math.cos(Math.PI*x),op=i===0?0:i===1?e:i===2?1:1-e;
+  m.querySelectorAll('img')[1].style.opacity=op.toFixed(3);m.querySelector('.fph').textContent=this.F[i][1];
+  m.querySelector('.frep').textContent='Repetición '+(Math.floor(this.t/T)+1);m.querySelector('.fbar i').style.width=(k/T*100).toFixed(1)+'%'},
+ clic(b){if(b.dataset.fc==='pausa'){this.pausa=!this.pausa;b.textContent=this.pausa?'Seguir':'Pausa';b.classList.toggle('on',!this.pausa)}
+  else{this.lento=!this.lento;b.classList.toggle('on',this.lento)}}};
+window.FOTO=FOTO;
 /* ===== Figura 3D: el mismo motor de YUNQUE (y3d.js), que se descarga solo la primera vez que se abre una.
    Un solo lienzo para toda la app: se mueve a la ficha que se abre. */
 const V3={v:null,cv:null,carga:null,
@@ -279,6 +304,7 @@ document.addEventListener('click',e=>{
  else if(ds.fz!==undefined){filtro.z=ds.fz;filtro.lim=60;render()}
  else if(ds.v3)V3.abrir(ds.v3);
  else if(ds.v3c)V3.clic(t);
+ else if(ds.fc)FOTO.clic(t);
  else if(ds.v3var!==undefined){const bx=$('#v3');if(bx)V3.abrir(bx.dataset.id,+ds.v3var)}
  else if(ds.ej)ficha(ds.ej);
  else if(ds.ver)ficha(ds.ver,true);
