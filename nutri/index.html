@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YUNQUE Nutri</title>
+<meta name="claude:search" content="Panel web para nutricionistas: fichas de pacientes con RUT, antropometría con gráfico de peso, cálculo de requerimientos y creador de pautas por porciones de intercambio. Incluye agenda, plantillas de pauta, consentimiento de datos y un módulo de enlace futuro con una app de gimnasio. Parecido a Practice Better o That Clean Life, adaptado a Chile.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínico y cálido, herramienta de trabajo diaria de una nutri
+   IDEA: la pauta de intercambio impresa que la nutri entrega en consulta
+   PICTURE: la grilla de porciones por comida con totales vivos
+   COLOUR and TYPE: verde palta dominante, crema de papel, acento tomate; Manrope
+   LAYOUT: barra lateral (abajo en móvil), ficha del paciente con pestañas */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#121612);--card:light-dark(#fff,#1b211b);--ink:light-dark(#18211a,#e8efe6);--mut:light-dark(#5d6b5f,#9fb0a1);--line:light-dark(#dfe5dc,#2c362d);--pri:light-dark(#3f6b2a,#8fc46c);--pri2:light-dark(#e6f0dc,#24331d);--acc:light-dark(#d9452b,#ff7a5c);--onpri:light-dark(#fff,#10170d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0 0 12px;text-wrap:balance}h1{font-size:30px}h2{font-size:22px}h3{font-size:17px}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:44px}
+textarea{min-height:90px;resize:vertical}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.p{background:var(--pri);color:var(--onpri);border-color:var(--pri)}.btn.d{color:var(--acc)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+nav{background:var(--pri);color:var(--onpri);padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+nav .brand{font-weight:800;font-size:22px;padding:4px 10px 18px}nav .brand small{display:block;font-weight:500;font-size:13px;opacity:.8}
+nav button{background:none;border:0;color:inherit;text-align:left;padding:12px 12px;border-radius:10px;font-weight:600;cursor:pointer;min-height:44px}
+nav button.on{background:color-mix(in srgb,var(--onpri) 18%,transparent)}
+main{padding:clamp(18px,3vw,40px);max-width:1240px;width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut);font-weight:600}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
+.mut{color:var(--mut);font-size:14px}.note{font-size:13px;color:var(--mut)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 16px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;border:0;background:none;padding:12px 14px;font-weight:600;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.tabs button.on{color:var(--ink);border-color:var(--pri)}
+table{border-collapse:collapse;width:100%}th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13px;color:var(--mut)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.pl{cursor:pointer}.pl:hover{background:var(--pri2)}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--pri2);color:var(--pri);font-size:13px;font-weight:700}
+.tag.off{background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--pri2);border-radius:14px;padding:14px}.kpi b{display:block;font-size:clamp(22px,4vw,30px);line-height:1.1}.kpi span{font-size:13px;color:var(--mut)}
+.fig{position:relative;min-height:240px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.pg input{width:64px;min-height:40px;padding:6px;text-align:right}
+.pg td:first-child{min-width:190px}.pg .ex{font-size:12px;color:var(--mut)}
+.meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--pri)}
+.meter.over i{background:var(--acc)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9}
+#toast.on{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:8}
+.modal.on{display:flex}.modal .card{max-width:560px;width:100%;max-height:90vh;overflow:auto}
+@media(max-width:760px){.app{grid-template-columns:1fr}nav{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px;z-index:5;justify-content:space-around}nav .brand{display:none}nav button{text-align:center;font-size:13px;padding:10px 6px;flex:1}main{padding-bottom:96px}}
+@media(max-width:600px){table{font-size:14px}}
+/* Hoja imprimible de la pauta */
+#print{display:none}
+@media print{.app,#toast,.modal{display:none!important}#print{display:block;color:#000;background:#fff;font-size:12px}#print table{font-size:11px}#print th,#print td{border-bottom:1px solid #ccc;padding:4px}body{background:#fff}}
+</style>
+<div class="app">
+  <nav id="nav">
+    <div class="brand" id="brand">YUNQUE Nutri<small>Panel de la nutricionista</small></div>
+    <button data-v="pacientes">Pacientes</button>
+    <button data-v="agenda">Agenda</button>
+    <button data-v="plantillas">Plantillas</button>
+    <button data-v="gym">Mi gimnasio</button>
+    <button data-v="ajustes">Ajustes</button>
+  </nav>
+  <main id="main"><p class="mut">Cargando panel…</p></main>
+</div>
+<div class="modal" id="modal"><div class="card" id="mbody"></div></div>
+<div id="toast"></div>
+<div id="print"></div>
+
+<script>
+{
+const KEY='yn-datos';
+const COMIDAS=['Desayuno','Colación','Almuerzo','Once','Cena'];
+const GRUPOS=[
+ ['cer','Cereales, papas y leguminosas frescas',140,3,1,30,'½ marraqueta, arroz o fideos cocidos, papa'],
+ ['vgen','Verduras de consumo general',30,2,0,5,'zanahoria, betarraga, zapallo, porotos verdes'],
+ ['vlib','Verduras de libre consumo',10,1,0,2.5,'lechuga, apio, pepino, tomate, acelga'],
+ ['fru','Frutas',65,1,0,15,'manzana, naranja, plátano, frutillas'],
+ ['cbg','Carnes bajas en grasa',65,11,2,1,'pollo o pavo sin piel, pescado blanco, clara de huevo'],
+ ['cag','Carnes altas en grasa',120,11,8,1,'vacuno, cerdo, huevo entero, jurel'],
+ ['leg','Leguminosas',170,9,1,30,'porotos, lentejas, garbanzos'],
+ ['lal','Lácteos altos en grasa',110,5,6,9,'leche entera, yogur entero'],
+ ['lme','Lácteos medios en grasa',85,5,3,9,'leche semidescremada'],
+ ['lba','Lácteos bajos en grasa',70,7,0,10,'leche descremada, yogur light, quesillo'],
+ ['ace','Aceites y grasas',180,0,20,0,'aceite vegetal, mantequilla'],
+ ['ali','Alimentos ricos en lípidos',175,5,15,5,'palta, frutos secos, aceitunas'],
+ ['azu','Azúcares',20,0,0,5,'azúcar, miel, mermelada']
+].map(([id,nombre,kcal,p,g,cho,ej])=>({id,nombre,kcal,p,g,cho,ej}));
+const ACT=[[1.2,'Sedentaria'],[1.375,'Ligera (1–3 días/sem)'],[1.55,'Moderada (3–5 días/sem)'],[1.725,'Alta (6–7 días/sem)'],[1.9,'Muy alta / deportista']];
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtF=f=>{if(!f)return'';const[y,m,d]=f.split('-');return d+'-'+m+'-'+y};
+const r1=n=>Math.round(n*10)/10;
+const $=s=>document.querySelector(s);
+
+function distVacia(){const d={};GRUPOS.forEach(g=>d[g.id]=[0,0,0,0,0]);return d}
+function distDe(obj){const d=distVacia();for(const k in obj)d[k]=obj[k].slice();return d}
+
+function semilla(){
+ const p1={cer:[1,0,2,1,1],vgen:[0,0,1,0,1],vlib:[0,0,1,0,1],fru:[0,1,0,1,0],cbg:[0,0,1,0,1],lba:[1,0,0,1,0],ace:[0,0,0.5,0,0.5],ali:[0.5,0,0,0,0]};
+ const p2={cer:[2,0,3,2,2],vgen:[0,0,1,0,1],vlib:[0,0,1,0,1],fru:[1,1,0,1,0],cbg:[0,0,2,0,1],cag:[1,0,0,0,0],lba:[1,0,0,1,0],ace:[0,0,1,0,0.5],ali:[0.5,0.5,0,0,0]};
+ return {cfg:{consulta:'YUNQUE Nutri',nutri:'',contacto:'',logo:'',grupos:GRUPOS},
+  pacientes:[{id:uid(),ejemplo:true,rut:'11.111.111-1',nombre:'Paciente de ejemplo',nac:'1992-05-14',sexo:'F',tel:'',email:'',objetivo:'Bajar de peso y ordenar horarios',
+   anam:{motivo:'Quiere bajar 6 kg antes del verano',patologias:'',farmacos:'',alergias:'',habitos:'Se salta el desayuno; come pan en la once',actividad:'Gimnasio 3 veces por semana'},
+   med:[{f:'2026-09-10',peso:74.2,talla:163,cin:88,cad:104,grasa:34},{f:'2026-10-08',peso:72.9,talla:163,cin:86,cad:103,grasa:33},{f:'2026-11-12',peso:71.6,talla:163,cin:84,cad:102,grasa:32},{f:'2026-12-03',peso:71.0,talla:163,cin:83,cad:101,grasa:31.5}],
+   act:1.55,pauta:{kcal:1500,dist:distDe(p1),notas:'Tomar 2 litros de agua al día. Preferir preparaciones al horno o a la plancha.'},
+   consent:{peso:true,asistencia:true,rutinas:false,lesiones:false,fecha:'2026-09-10'}}],
+  citas:[],
+  plantillas:[{id:uid(),nombre:'Base ~1.500 kcal',dist:p1},{id:uid(),nombre:'Base ~2.000 kcal',dist:p2}]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(!S||!S.pacientes)S=semilla();
+if(!S.cfg.grupos)S.cfg.grupos=GRUPOS;
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let onSave=()=>{};
+const save=()=>{saveLocal();onSave()};
+const G=()=>S.cfg.grupos;
+
+let view='pacientes',pid=null,tab='ficha',q='',editando=false;
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* RUT chileno */
+function rutLimpio(r){return String(r).replace(/[^0-9kK]/g,'').toUpperCase()}
+function rutValido(r){r=rutLimpio(r);if(r.length<2)return false;const c=r.slice(0,-1),dv=r.slice(-1);let s=0,m=2;for(let i=c.length-1;i>=0;i--){s+=+c[i]*m;m=m==7?2:m+1}const e=11-s%11;return dv===(e==11?'0':e==10?'K':String(e))}
+function rutFmt(r){r=rutLimpio(r);if(r.length<2)return r;const c=r.slice(0,-1),dv=r.slice(-1);return c.replace(/\B(?=(\d{3})+(?!\d))/g,'.')+'-'+dv}
+
+function edad(nac){if(!nac)return null;const n=new Date(nac+'T12:00'),h=new Date();let a=h.getFullYear()-n.getFullYear();if(h.getMonth()<n.getMonth()||(h.getMonth()==n.getMonth()&&h.getDate()<n.getDate()))a--;return a}
+const ult=p=>p.med.length?p.med.slice().sort((a,b)=>a.f<b.f?-1:1).at(-1):null;
+const imc=m=>m&&m.peso&&m.talla?r1(m.peso/((m.talla/100)**2)):null;
+function imcTxt(v){if(v==null)return'';return v<18.5?'Bajo peso':v<25?'Normal':v<30?'Sobrepeso':'Obesidad'}
+function geb(p){const m=ult(p),a=edad(p.nac);if(!m||!m.peso||!m.talla||a==null)return null;return Math.round(10*m.peso+6.25*m.talla-5*a+(p.sexo=='M'?5:-161))}
+function totales(dist){let k=0,P=0,Gr=0,C=0;G().forEach(g=>{const n=(dist[g.id]||[]).reduce((a,b)=>a+(+b||0),0);k+=n*g.kcal;P+=n*g.p;Gr+=n*g.g;C+=n*g.cho});return{k:Math.round(k),P:r1(P),G:r1(Gr),C:r1(C)}}
+
+function nav(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==view));$('#brand').innerHTML=esc(S.cfg.consulta||'YUNQUE Nutri')+'<small>Panel de la nutricionista</small>'}
+function render(){nav();const m=$('#main');
+ if(view=='pacientes')m.innerHTML=pid?vPaciente():vLista();
+ else if(view=='agenda')m.innerHTML=vAgenda();
+ else if(view=='plantillas')m.innerHTML=vPlantillas();
+ else if(view=='gym'){GY.vista(m);return}
+ else m.innerHTML=vAjustes();
+ if(view=='pacientes'&&pid&&tab=='antro')dibujar();
+ if(view=='pacientes'&&pid&&tab=='app')AP.cargar(pid);
+}
+
+/* ---------- Lista de pacientes ---------- */
+function vLista(){
+ const L=S.pacientes.filter(p=>(p.nombre+' '+p.rut).toLowerCase().includes(q.toLowerCase()));
+ const prox=S.citas.filter(c=>c.f>=hoy()).sort((a,b)=>(a.f+a.h)<(b.f+b.h)?-1:1);
+ return `<h1>Pacientes</h1>${nubeAviso()}
+ <div class="kpis" style="margin-bottom:16px"><div class="kpi"><b>${S.pacientes.length}</b><span>pacientes</span></div><div class="kpi"><b>${prox.filter(c=>c.f==hoy()).length}</b><span>citas hoy</span></div><div class="kpi"><b>${prox.length}</b><span>citas próximas</span></div></div>
+ <div class="card"><div class="row"><input id="q" placeholder="Buscar por nombre o RUT" value="${esc(q)}" style="flex:1 1 220px"><button class="btn p" data-a="nuevo">+ Nuevo paciente</button></div></div>
+ <div class="card scroll">${L.length?`<table><thead><tr><th>Paciente</th><th>RUT</th><th>Objetivo</th><th class="n">Peso actual</th><th class="n">IMC</th></tr></thead><tbody>${L.map(p=>{const u=ult(p);return`<tr class="pl" data-pid="${esc(p.id)}"><td><b>${esc(p.nombre)}</b>${p.ejemplo?' <span class="tag">ejemplo</span>':''}${p.app?' <span class="tag">app</span>':''}</td><td>${esc(p.rut)}</td><td class="mut">${esc(p.objetivo)}</td><td class="n">${u?esc(u.peso)+' kg':'—'}</td><td class="n">${imc(u)??'—'}</td></tr>`}).join('')}</tbody></table>`:'<p class="mut">No hay pacientes con ese nombre. Crea uno con «Nuevo paciente».</p>'}</div>`;
+}
+
+function formPaciente(p){p=p||{};return `<h2>${p.id?'Editar paciente':'Nuevo paciente'}</h2><form id="fp" class="grid">
+ <label>Nombre completo<input name="nombre" required value="${esc(p.nombre)}"></label>
+ <label>RUT<input name="rut" required placeholder="12.345.678-9" value="${esc(p.rut)}"></label>
+ <label>Fecha de nacimiento<input type="date" name="nac" value="${esc(p.nac)}"></label>
+ <label>Sexo<select name="sexo"><option value="F"${p.sexo=='F'?' selected':''}>Femenino</option><option value="M"${p.sexo=='M'?' selected':''}>Masculino</option></select></label>
+ <label>Celular<input name="tel" inputmode="tel" value="${esc(p.tel)}" placeholder="+569…"></label>
+ <label>Correo<input name="email" type="email" value="${esc(p.email)}"></label>
+ <label style="grid-column:1/-1">Objetivo<input name="objetivo" value="${esc(p.objetivo)}"></label>
+ <p id="ferr" class="note" style="color:var(--acc);grid-column:1/-1"></p>
+ <div class="row" style="grid-column:1/-1"><button class="btn p">Guardar</button><button type="button" class="btn" data-a="cerrar">Cancelar</button></div></form>`}
+
+/* ---------- Ficha del paciente ---------- */
+function vPaciente(){const p=S.pacientes.find(x=>x.id==pid);if(!p){pid=null;return vLista()}
+ const u=ult(p),T=[['ficha','Ficha'],['antro','Antropometría'],['req','Requerimientos'],['pauta','Pauta'],['app','App del paciente'],['datos','Datos compartidos']];
+ return `<div class="row" style="justify-content:space-between"><button class="btn" data-a="volver">← Pacientes</button><div class="row"><button class="btn" data-a="editar">Editar datos</button><button class="btn d" data-a="borrarP">Eliminar</button></div></div>
+ <h1 style="margin-top:16px">${esc(p.nombre)}</h1><p class="mut">RUT ${esc(p.rut)} · ${edad(p.nac)??'—'} años · ${u?esc(u.peso)+' kg · IMC '+imc(u):'sin mediciones'} ${p.tel?'· '+esc(p.tel):''}</p>
+ ${p.ejemplo?'<p class="note">Datos de ejemplo para mostrar el panel. Puedes eliminar este paciente cuando quieras.</p>':''}
+ <div class="tabs">${T.map(([k,t])=>`<button data-tab="${k}" class="${tab==k?'on':''}">${t}</button>`).join('')}</div>
+ ${tab=='ficha'?tFicha(p):tab=='antro'?tAntro(p):tab=='req'?tReq(p):tab=='pauta'?tPauta(p):tab=='app'?tApp(p):tDatos(p)}`}
+
+function tFicha(p){const a=p.anam||{};const F=[['motivo','Motivo de consulta'],['patologias','Enfermedades / diagnósticos'],['farmacos','Medicamentos y suplementos'],['alergias','Alergias e intolerancias'],['habitos','Hábitos alimentarios (recordatorio 24 h)'],['actividad','Actividad física']];
+ return `<form id="fa" class="card"><h2>Anamnesis</h2><div class="grid">${F.map(([k,t])=>`<label>${t}<textarea name="${k}">${esc(a[k])}</textarea></label>`).join('')}</div>
+ <label style="margin-top:12px">Objetivo<input name="objetivo" value="${esc(p.objetivo)}"></label>
+ <div class="row" style="margin-top:12px"><button class="btn p">Guardar ficha</button></div></form>`}
+
+function tAntro(p){const M=p.med.slice().sort((a,b)=>a.f<b.f?1:-1),u=M[0],pr=M[1];
+ const dif=u&&pr?r1(u.peso-pr.peso):null,ini=M.at(-1);
+ return `<div class="kpis" style="margin-bottom:16px">
+ <div class="kpi"><b>${u?esc(u.peso)+' kg':'—'}</b><span>peso actual${dif!=null?` (${dif>0?'+':''}${dif} kg vs. control anterior)`:''}</span></div>
+ <div class="kpi"><b>${imc(u)??'—'}</b><span>IMC ${imcTxt(imc(u))}</span></div>
+ <div class="kpi"><b>${u&&ini&&u!==ini?r1(u.peso-ini.peso)+' kg':'—'}</b><span>cambio desde el inicio</span></div>
+ <div class="kpi"><b>${u&&u.cin&&u.cad?(u.cin/u.cad).toFixed(2):'—'}</b><span>índice cintura/cadera</span></div></div>
+ <div class="card"><h3>Evolución del peso</h3><div class="fig" id="fig"><svg id="svg"></svg></div></div>
+ <form id="fm" class="card"><h3>Nueva medición</h3><div class="grid">
+ <label>Fecha<input type="date" name="f" value="${hoy()}" required></label><label>Peso (kg)<input name="peso" type="number" step="0.1" required></label>
+ <label>Talla (cm)<input name="talla" type="number" step="0.1" value="${u?esc(u.talla):''}" required></label><label>Cintura (cm)<input name="cin" type="number" step="0.1"></label>
+ <label>Cadera (cm)<input name="cad" type="number" step="0.1"></label><label>% grasa<input name="grasa" type="number" step="0.1"></label></div>
+ <div class="row" style="margin-top:12px"><button class="btn p">Agregar medición</button></div></form>
+ <div class="card scroll"><table><thead><tr><th>Fecha</th><th class="n">Peso</th><th class="n">Talla</th><th class="n">IMC</th><th class="n">Cintura</th><th class="n">Cadera</th><th class="n">% grasa</th><th></th></tr></thead><tbody>
+ ${M.map(m=>`<tr><td>${fmtF(m.f)}</td><td class="n">${esc(m.peso)}</td><td class="n">${esc(m.talla)}</td><td class="n">${imc(m)??''}</td><td class="n">${esc(m.cin??'')}</td><td class="n">${esc(m.cad??'')}</td><td class="n">${esc(m.grasa??'')}</td><td class="n"><button class="btn d" data-delm="${esc(m.f)}">Quitar</button></td></tr>`).join('')||'<tr><td colspan="8" class="mut">Aún no hay mediciones.</td></tr>'}</tbody></table></div>`}
+
+function dibujar(){const s=$('#svg');if(!s)return;const p=S.pacientes.find(x=>x.id==pid);
+ const draw=()=>{const W=s.clientWidth,H=s.clientHeight;const M=p.med.slice().sort((a,b)=>a.f<b.f?-1:1).filter(m=>m.peso);
+  if(M.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">Agrega 2 mediciones para ver la curva</text>`;return}
+  const L=46,R=16,T=18,B=34,ps=M.map(m=>+m.peso),mn=Math.floor(Math.min(...ps)-1),mx=Math.ceil(Math.max(...ps)+1);
+  const x=i=>L+(W-L-R)*i/(M.length-1),y=v=>T+(H-T-B)*(1-(v-mn)/(mx-mn));
+  let g='';const st=Math.max(1,Math.ceil((mx-mn)/4));for(let v=mn;v<=mx;v+=st)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`;
+  const pts=M.map((m,i)=>x(i)+','+y(m.peso)).join(' ');
+  const every=W<520?Math.ceil(M.length/3):1;
+  g+=`<polygon points="${L},${H-B} ${pts} ${W-R},${H-B}" fill="var(--pri)" opacity=".12"/><polyline points="${pts}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round"/>`;
+  g+=M.map((m,i)=>`<circle cx="${x(i)}" cy="${y(m.peso)}" r="5" fill="var(--card)" stroke="var(--pri)" stroke-width="3"/>${i%every==0||i==M.length-1?`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">${fmtF(m.f).slice(0,5)}</text>`:''}`).join('');
+  g+=`<text x="${x(M.length-1)}" y="${y(M.at(-1).peso)-12}" text-anchor="end" font-size="13" font-weight="700" fill="currentColor">${M.at(-1).peso} kg</text>`;
+  s.innerHTML=g};
+ draw();if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s)}
+
+function tReq(p){const b=geb(p),f=p.act||1.2,get=b?Math.round(b*f):null;
+ return `<div class="card"><h2>Requerimiento energético</h2><p class="mut">Fórmula de Mifflin-St Jeor con el último peso y talla registrados, por el factor de actividad.</p>
+ <label style="max-width:360px">Nivel de actividad<select id="act">${ACT.map(([v,t])=>`<option value="${v}"${v==f?' selected':''}>${t} (×${v})</option>`).join('')}</select></label>
+ ${b?`<div class="kpis" style="margin-top:16px"><div class="kpi"><b>${b}</b><span>kcal gasto en reposo</span></div><div class="kpi"><b>${get}</b><span>kcal gasto total estimado</span></div><div class="kpi"><b>${get-500}</b><span>kcal con déficit de 500</span></div><div class="kpi"><b>${get+300}</b><span>kcal con superávit de 300</span></div></div>
+ <div class="row" style="margin-top:14px"><input id="kobj" type="number" value="${p.pauta?.kcal||get}" style="max-width:160px"><button class="btn p" data-a="usarK">Usar como meta de la pauta</button></div>`
+ :'<p class="note" style="margin-top:12px">Falta fecha de nacimiento, peso o talla para calcular.</p>'}</div>`}
+
+function tPauta(p){p.pauta=p.pauta||{kcal:0,dist:distVacia(),notas:''};const d=p.pauta.dist,t=totales(d),k=p.pauta.kcal||0;
+ const pct=k?Math.min(100,Math.round(t.k/k*100)):0,mk=t.P*4+t.G*9+t.C*4||1;
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Pauta por porciones de intercambio</h2>
+ <div class="row"><select id="tpl" style="width:auto"><option value="">Aplicar plantilla…</option>${S.plantillas.map(x=>`<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select><button class="btn" data-a="guardTpl">Guardar como plantilla</button><button class="btn p" data-a="imprimir">PDF / imprimir</button></div></div>
+ <div class="kpis" style="margin:16px 0"><div class="kpi"><b>${t.k}</b><span>kcal de la pauta${k?` · meta ${k}`:''}</span></div><div class="kpi"><b>${t.P} g</b><span>proteínas · ${Math.round(t.P*4/mk*100)}%</span></div><div class="kpi"><b>${t.G} g</b><span>lípidos · ${Math.round(t.G*9/mk*100)}%</span></div><div class="kpi"><b>${t.C} g</b><span>carbohidratos · ${Math.round(t.C*4/mk*100)}%</span></div></div>
+ ${k?`<div class="meter${t.k>k*1.05?' over':''}"><i style="width:${pct}%"></i></div><p class="note">${t.k>k*1.05?'La pauta pasa la meta en '+(t.k-k)+' kcal.':'Faltan '+Math.max(0,k-t.k)+' kcal para la meta.'}</p>`:'<p class="note">Define la meta de calorías en «Requerimientos».</p>'}</div>
+ <div class="card scroll pg"><table><thead><tr><th>Grupo</th>${COMIDAS.map(c=>`<th class="n">${c}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>
+ ${G().map(g=>{const a=d[g.id]||[0,0,0,0,0],s=a.reduce((x,y)=>x+(+y||0),0);return`<tr><td><b>${esc(g.nombre)}</b><div class="ex">${esc(g.ej)}</div></td>${a.map((v,i)=>`<td class="n"><input type="number" min="0" step="0.5" inputmode="decimal" data-g="${esc(g.id)}" data-i="${i}" value="${v||''}" aria-label="${esc(g.nombre)} ${COMIDAS[i]}"></td>`).join('')}<td class="n"><b>${s||''}</b></td></tr>`}).join('')}
+ </tbody></table><p class="note">Porciones por comida. Valores nutricionales de referencia de la tabla de intercambio chilena, editables en Ajustes.</p></div>
+ <div class="card"><label>Indicaciones para el paciente<textarea id="pnotas">${esc(p.pauta.notas)}</textarea></label></div>`}
+
+function tDatos(p){const c=p.consent=p.consent||{};const D=[['peso','Peso y mediciones'],['asistencia','Asistencia al gimnasio'],['rutinas','Rutinas de entrenamiento'],['lesiones','Lesiones (módulo kine)']];
+ return `<div class="card"><h2>Datos compartidos con el gimnasio</h2>${p.gym?`<p><span class="tag">Enlazado con el gimnasio ${esc(p.gym.gym)}</span></p><p class="mut">Los permisos reales los da el socio desde su app YUNQUE. Esta lista es tu registro de lo que conversaron en consulta.</p>`:'<p class="mut">Este paciente no está enlazado con un gimnasio. Si es socio de un gimnasio con YUNQUE, ábrelo desde «Mi gimnasio» y tócale «Enlazar».</p>'}
+ ${D.map(([k,t])=>`<label class="row" style="color:var(--ink);font-size:16px;font-weight:500;margin:10px 0"><input type="checkbox" data-c="${k}" ${c[k]?'checked':''} style="width:22px;min-height:22px"> ${t}</label>`).join('')}
+ <p class="note">Último registro de consentimiento: ${c.fecha?fmtF(c.fecha):'sin registro'}.</p></div>`}
+
+/* ---------- Agenda ---------- */
+function vAgenda(){const C=S.citas.slice().sort((a,b)=>(a.f+a.h)<(b.f+b.h)?-1:1),fut=C.filter(c=>c.f>=hoy()),pas=C.filter(c=>c.f<hoy()).reverse().slice(0,10);
+ const fila=c=>{const p=S.pacientes.find(x=>x.id==c.pid);return`<tr><td class="n" style="font-size:18px;font-weight:800;text-align:left">${esc(c.h)}</td><td>${fmtF(c.f)}</td><td><b>${esc(p?p.nombre:'(eliminado)')}</b><div class="mut">${esc(c.tipo)}${c.nota?' · '+esc(c.nota):''}</div></td><td class="n">${p&&p.tel?`<a href="https://wa.me/${esc(p.tel.replace(/\D/g,''))}?text=${encodeURIComponent('Hola '+p.nombre.split(' ')[0]+', te recuerdo tu hora de '+c.tipo.toLowerCase()+' el '+fmtF(c.f)+' a las '+c.h+'.')}" target="_blank" rel="noopener">Recordar por WhatsApp</a>`:''} <button class="btn d" data-delc="${esc(c.id)}">Quitar</button></td></tr>`};
+ return `<h1>Agenda</h1><form id="fc" class="card"><h3>Nueva cita</h3><div class="grid">
+ <label>Paciente<select name="pid" required>${S.pacientes.map(p=>`<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></label>
+ <label>Fecha<input type="date" name="f" value="${hoy()}" required></label><label>Hora<input type="time" name="h" value="10:00" required></label>
+ <label>Tipo<select name="tipo"><option>Primera consulta</option><option>Control</option><option>Entrega de pauta</option><option>Teleconsulta</option></select></label>
+ <label style="grid-column:1/-1">Nota<input name="nota"></label></div><div class="row" style="margin-top:12px"><button class="btn p">Agendar</button></div></form>
+ <div class="card scroll"><h3>Próximas</h3>${fut.length?`<table><tbody>${fut.map(fila).join('')}</tbody></table>`:'<p class="mut">Sin citas próximas.</p>'}</div>
+ ${pas.length?`<div class="card scroll"><h3>Anteriores</h3><table><tbody>${pas.map(fila).join('')}</tbody></table></div>`:''}`}
+
+/* ---------- Plantillas ---------- */
+function vPlantillas(){return `<h1>Plantillas de pauta</h1><p class="mut">Guarda una pauta desde la ficha de un paciente y reutilízala con otros. Las dos primeras son ejemplos para ajustar.</p>
+ ${S.plantillas.map(t=>{const x=totales(t.dist);return`<div class="card row" style="justify-content:space-between"><div><h3 style="margin:0">${esc(t.nombre)}</h3><span class="mut">${x.k} kcal · P ${x.P} g · L ${x.G} g · CHO ${x.C} g</span></div><button class="btn d" data-delt="${esc(t.id)}">Eliminar</button></div>`}).join('')||'<div class="card mut">No hay plantillas.</div>'}`}
+
+/* ---------- Ajustes ---------- */
+function vAjustes(){const c=S.cfg;return `<h1>Ajustes</h1>${vNube()}
+ <form id="fcfg" class="card"><h2>Mi consulta</h2><div class="grid"><label>Nombre de la consulta<input name="consulta" value="${esc(c.consulta)}"></label><label>Nutricionista<input name="nutri" value="${esc(c.nutri)}"></label><label>Contacto (sale en el PDF)<input name="contacto" value="${esc(c.contacto)}"></label>
+ <label>Logo<input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></label></div>${c.logo?`<img src="${esc(c.logo)}" alt="Logo" style="max-height:60px;margin-top:10px">`:''}
+ <div class="row" style="margin-top:12px"><button class="btn p">Guardar</button></div></form>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Mi gimnasio (YUNQUE)</h2>${GY.ok()?`<span class="tag">Conectada a ${esc(GY.ses.gymNombre)}</span>`:'<span class="tag off">Sin conectar</span>'}</div>
+ <p class="mut">Si trabajas en un gimnasio con YUNQUE, entra en «Mi gimnasio» con la cuenta que te crea la administración. Verás a los socios enlazados contigo, su peso y sus comidas (si te dan permiso) y podrás mandarles la pauta a su app. Si no, la app funciona sola.</p>
+ <button class="btn" data-v2="gym">Ir a Mi gimnasio</button></div>
+ <div class="card"><h2>Respaldo</h2><p class="mut">Los datos se guardan en este navegador. Copia un respaldo con frecuencia.</p><div class="row"><button class="btn" data-a="copiar">Copiar respaldo</button><button class="btn" data-a="importar">Restaurar respaldo</button></div></div>
+ <div class="card scroll"><h2>Tabla de intercambio</h2><p class="note">Valores por porción. Ajusta según la tabla que uses en tu consulta.</p><table><thead><tr><th>Grupo</th><th class="n">kcal</th><th class="n">Prot.</th><th class="n">Líp.</th><th class="n">CHO</th></tr></thead><tbody>
+ ${G().map((g,i)=>`<tr><td>${esc(g.nombre)}</td>${['kcal','p','g','cho'].map(k=>`<td class="n"><input type="number" step="0.5" data-gi="${i}" data-gk="${k}" value="${g[k]}" style="width:76px;min-height:40px;padding:6px;text-align:right"></td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+
+/* ---------- PDF ---------- */
+function imprimir(p){const c=S.cfg,d=p.pauta.dist,t=totales(d);
+ $('#print').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #3f6b2a;padding-bottom:8px">${c.logo?`<img src="${esc(c.logo)}" style="max-height:50px">`:''}<div style="text-align:right"><b style="font-size:16px">${esc(c.consulta)}</b><br>${esc(c.nutri)}<br>${esc(c.contacto)}</div></div>
+ <h2 style="margin:12px 0 4px">Pauta de alimentación</h2><p>${esc(p.nombre)} · ${fmtF(hoy())} · ${t.k} kcal aprox.</p>
+ <table><thead><tr><th>Grupo</th>${COMIDAS.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${G().filter(g=>(d[g.id]||[]).some(v=>+v)).map(g=>`<tr><td><b>${esc(g.nombre)}</b><br><small>${esc(g.ej)}</small></td>${d[g.id].map(v=>`<td style="text-align:center">${+v?v:''}</td>`).join('')}</tr>`).join('')}</tbody></table>
+ ${p.pauta.notas?`<h3 style="margin-top:12px">Indicaciones</h3><p style="white-space:pre-wrap">${esc(p.pauta.notas)}</p>`:''}`;
+ try{window.print();toast('Abriendo impresión…')}catch(e){toast('Abre el panel desde su enlace para imprimir')}}
+
+function modal(h){$('#mbody').innerHTML=h;$('#modal').classList.add('on')}
+const cerrar=()=>$('#modal').classList.remove('on');
+const P=()=>S.pacientes.find(x=>x.id==pid);
+let armado=null;const doble=(k,fn,btn)=>{if(armado===k){armado=null;fn()}else{armado=k;btn.textContent='¿Seguro? Toca otra vez';setTimeout(()=>{if(armado===k){armado=null;render()}},3000)}};
+
+document.addEventListener('click',e=>{const b=e.target.closest('button,tr.pl');if(!b)return;
+ if(b.dataset.v2){view=b.dataset.v2;pid=null;render();return}
+ if(b.closest('#nav')&&b.dataset.v){view=b.dataset.v;pid=null;if(view=='gym'){GY.socio=null;GY.msg=''}render();return}
+ if(b.dataset.pid){pid=b.dataset.pid;tab='ficha';render();return}
+ if(b.dataset.tab){tab=b.dataset.tab;render();return}
+ if(b.dataset.delm!=null){const p=P();p.med=p.med.filter(m=>m.f!=b.dataset.delm);save();render();return}
+ if(b.dataset.delc){S.citas=S.citas.filter(c=>c.id!=b.dataset.delc);save();render();return}
+ if(b.dataset.delt){doble('t'+b.dataset.delt,()=>{S.plantillas=S.plantillas.filter(t=>t.id!=b.dataset.delt);save();render()},b);return}
+ const a=b.dataset.a;if(!a)return;
+ if(a=='nuevo'){editando=false;modal(formPaciente())}
+ else if(a=='editar'){editando=true;modal(formPaciente(P()))}
+ else if(a=='cerrar')cerrar();
+ else if(a=='volver'){pid=null;render()}
+ else if(a=='borrarP')doble('p'+pid,()=>{S.pacientes=S.pacientes.filter(x=>x.id!=pid);S.citas=S.citas.filter(c=>c.pid!=pid);pid=null;save();render();toast('Paciente eliminado')},b);
+ else if(a=='usarK'){const p=P();p.pauta=p.pauta||{dist:distVacia(),notas:''};p.pauta.kcal=+$('#kobj').value||0;save();tab='pauta';render();toast('Meta guardada')}
+ else if(a=='guardTpl')modal(`<h2>Guardar como plantilla</h2><form id="ft"><label>Nombre<input name="n" required placeholder="Ej: Deportista 2.400 kcal"></label><div class="row" style="margin-top:12px"><button class="btn p">Guardar</button><button type="button" class="btn" data-a="cerrar">Cancelar</button></div></form>`);
+ else if(a=='imprimir')imprimir(P());
+ else if(a=='copiar'){const t=JSON.stringify(S);navigator.clipboard.writeText(t).then(()=>toast('Respaldo copiado'),()=>modal(`<h2>Respaldo</h2><p class="mut">Copia este texto y guárdalo:</p><textarea readonly style="min-height:200px">${esc(t)}</textarea><button class="btn" data-a="cerrar">Listo</button>`))}
+ else if(a=='importar')modal(`<h2>Restaurar respaldo</h2><p class="mut">Pega el texto del respaldo. Reemplaza todos los datos actuales.</p><form id="fi"><textarea name="t" required style="min-height:200px"></textarea><div class="row" style="margin-top:12px"><button class="btn p">Restaurar</button><button type="button" class="btn" data-a="cerrar">Cancelar</button></div></form>`);
+});
+$('#modal').addEventListener('click',e=>{if(e.target.id=='modal')cerrar()});
+
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+ if(f.id=='fp'){if(!rutValido(v.rut)){$('#ferr').textContent='El RUT no es válido. Revisa el dígito verificador.';return}
+  v.rut=rutFmt(v.rut);const dup=S.pacientes.find(x=>x.rut==v.rut&&!(editando&&x.id==pid));if(dup){$('#ferr').textContent='Ya existe un paciente con ese RUT.';return}
+  const p=editando?P():null;
+  if(p)Object.assign(p,v);else{const n={id:uid(),...v,anam:{},med:[],act:1.2,pauta:{kcal:0,dist:distVacia(),notas:''},consent:{}};S.pacientes.unshift(n);pid=n.id;view='pacientes';tab='ficha'}
+  save();cerrar();render();toast('Paciente guardado')}
+ else if(f.id=='fa'){const p=P();const{objetivo,...an}=v;p.anam=an;p.objetivo=objetivo;save();toast('Ficha guardada')}
+ else if(f.id=='fm'){const p=P();const m={f:v.f};['peso','talla','cin','cad','grasa'].forEach(k=>{if(v[k]!=='')m[k]=+v[k]});p.med=p.med.filter(x=>x.f!=m.f).concat(m);save();render();toast('Medición agregada')}
+ else if(f.id=='fc'){S.citas.push({id:uid(),...v});save();render();toast('Cita agendada')}
+ else if(f.id=='ft'){S.plantillas.push({id:uid(),nombre:v.n,dist:distDe(P().pauta.dist)});save();cerrar();toast('Plantilla guardada')}
+ else if(f.id=='fcfg'){Object.assign(S.cfg,v);save();render();toast('Ajustes guardados')}
+ else if(f.id=='fi'){try{const n=JSON.parse(v.t);if(!n.pacientes)throw 0;S=n;if(!S.cfg.grupos)S.cfg.grupos=GRUPOS;save();cerrar();pid=null;render();toast('Respaldo restaurado')}catch(err){toast('El texto no es un respaldo válido')}}
+});
+
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id=='q'){q=t.value;const pos=t.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(pos,pos);return}
+ if(t.dataset.g){const p=P();p.pauta.dist[t.dataset.g]=p.pauta.dist[t.dataset.g]||[0,0,0,0,0];p.pauta.dist[t.dataset.g][+t.dataset.i]=+t.value||0;save();
+  const sel=`[data-g="${t.dataset.g}"][data-i="${t.dataset.i}"]`;render();const n=$(sel);if(n){n.focus();const L=n.value.length;try{n.setSelectionRange(L,L)}catch(_){}}return}
+ if(t.id=='pnotas'){P().pauta.notas=t.value;save();return}
+ if(t.dataset.gk){const g=S.cfg.grupos[+t.dataset.gi];g[t.dataset.gk]=+t.value||0;save()}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id=='act'){P().act=+t.value;save();render()}
+ else if(t.id=='tpl'&&t.value){const x=S.plantillas.find(p=>p.id==t.value);P().pauta.dist=distDe(x.dist);save();render();toast('Plantilla aplicada')}
+ else if(t.dataset.c){const p=P();p.consent[t.dataset.c]=t.checked;p.consent.fecha=hoy();save();render()}
+ else if(t.id=='logo'&&t.files[0]){const r=new FileReader();r.onload=()=>{S.cfg.logo=r.result;save();render();toast('Logo cargado')};r.readAsDataURL(t.files[0])}
+});
+
+/* ===== Mi gimnasio: conexión con el panel YUNQUE (mismo servidor y misma cuenta de nutri que en el panel) ===== */
+const SERVIDOR='https://script.google.com/macros/s/AKfycbwjfKZwHc1UYogMj3PMXvNcNf7LBbFqmwABpzxOP-Jen1FPNuPbLL6MEaqA7rhC-Loh/exec';
+const LSg={get(k){try{return JSON.parse(localStorage.getItem('yn-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('yn-'+k,JSON.stringify(v))}catch(e){}}};
+const ERRG={clave:'Usuario o clave incorrectos.',bloqueada:'Cuenta bloqueada por 15 minutos.',limite:'Demasiados intentos. Espera unos minutos.',red:'Sin conexión con el gimnasio.',sesion:'Tu sesión venció. Entra de nuevo.',permiso:'Tu cuenta no tiene permiso para esto.',sin_enlace:'Este socio no está enlazado contigo.',datos:'Faltan datos o hay uno inválido (las calorías deben estar entre 800 y 6.000).'};
+const GY={ses:LSg.get('ses'),msg:'',cache:{},socio:null,
+ ok(){return !!(this.ses&&this.ses.vence>Date.now())},
+ async api(accion,extra){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
+  try{const r=await fetch(SERVIDOR,{method:'POST',body:JSON.stringify(Object.assign({accion,gym:this.ses&&this.ses.gym},this.ses?{token:this.ses.token}:{},extra||{})),signal:ctl.signal});const j=await r.json();
+   if(j.error==='sesion'){this.ses=null;LSg.set('ses',null)}return j}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}
+ },
+ err(j){return ERRG[j.error]||('No se pudo ('+esc(j.error||'error')+').')},
+ aviso(){return this.msg?`<p class="card" style="border-color:var(--pri)">${esc(this.msg)}</p>`:''},
+ vista(m){if(!this.ok()){m.innerHTML=this.formEntrar();return}return this.socio?this.ficha(m,this.socio):this.lista(m)},
+ formEntrar(){return `<h1>Mi gimnasio</h1><p class="mut">Conecta YUNQUE Nutri con el panel de tu gimnasio para ver a los socios enlazados contigo, su peso y lo que comen (si te dan permiso), y mandarles la pauta directo a su app YUNQUE.</p>
+  <form id="fEntrar" class="card" style="max-width:440px;display:grid;gap:10px"><label>Código del gimnasio<input name="gym" autocapitalize="characters" required value="${esc(LSg.get('ultGym')||'')}"></label>
+  <label>Usuario<input name="usuario" autocapitalize="none" required></label><label>Clave<input name="clave" type="password" required></label>
+  <button class="btn p">Entrar</button></form><p class="note">La cuenta de nutricionista la crea la administración del gimnasio en el panel YUNQUE. Es la misma que usas en el panel.</p>${this.aviso()}`},
+ async entrar(f){
+  const b={gym:f.gym.value.trim().toUpperCase(),usuario:f.usuario.value.trim(),clave:f.clave.value};
+  this.ses=null;this.msg='Entrando…';render();
+  const j=await this.api('entrar',b);
+  if(!j.ok){this.msg=this.err(j);render();return}
+  if(j.rol!=='nutri'){this.msg='Esta app es para nutricionistas. Tu cuenta es de '+(j.rolNombre||j.rol)+'.';render();return}
+  this.ses={token:j.token,gym:b.gym,nombre:j.nombre,rol:j.rol,gymNombre:(j.gimnasio&&j.gimnasio.nombre)||b.gym,vence:Date.now()+5.5*3600e3};LSg.set('ses',this.ses);LSg.set('ultGym',b.gym);
+  this.msg=j.debeCambiar?'Tu clave es temporal: cámbiala en el panel YUNQUE.':'';render();
+ },
+ local(id){return S.pacientes.find(p=>p.gym&&p.gym.socio===id&&p.gym.gym===this.ses.gym)},
+ async lista(m){
+  m.innerHTML='<h1>Mi gimnasio</h1><p class="mut">Cargando socios…</p>';
+  const [c,s]=await Promise.all([this.api('pro_clientes'),this.api('solicitudes')]);
+  if(view!=='gym'||this.socio)return;
+  if(!c.ok){m.innerHTML=`<h1>Mi gimnasio</h1><div class="card" style="color:var(--acc)">${this.err(c)}</div>`+(this.ok()?'':this.formEntrar());return}
+  const cl=c.clientes.sort((a,b)=>(b.control?1:0)-(a.control?1:0)||a.nombre.localeCompare(b.nombre));
+  const sol=s.ok?(s.solicitudes||[]).filter(x=>x.estado!=='cerrada'):[];
+  m.innerHTML=`<div class="row" style="justify-content:space-between"><div><h1 style="margin-bottom:4px">${esc(this.ses.gymNombre)}</h1><p class="mut" style="margin:0">${esc(this.ses.nombre)} · Nutricionista</p></div><button class="btn" data-gsal="1">Salir</button></div>${this.aviso()}
+  <div class="card"><h2>Solicitudes de evaluación ${sol.length?`<span class="tag">${sol.length}</span>`:''}</h2>${sol.length?sol.map(x=>`<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1 1 200px"><b>${esc(x.nombre)}</b><div class="mut">${esc(x.motivo)} · ${esc(x.fecha)} · ${esc(x.estado)}</div></div>${x.celular?`<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(String(x.celular).replace(/\D/g,''))}">WhatsApp</a>`:''}<button class="btn" data-gsol="${esc(x.id)}" data-gest="${x.estado==='nueva'?'contactada':'cerrada'}">${x.estado==='nueva'?'Contactada':'Cerrar'}</button></div>`).join(''):'<p class="mut">No hay solicitudes abiertas.</p>'}
+  ${s.ok&&s.senales&&s.senales.length?`<p class="note">Posibles interesados (aceptaron compartir sus señales): ${s.senales.map(x=>esc(x.nombre)+' ('+esc((x.motivos||[]).join(', '))+')').join(' · ')}</p>`:''}</div>
+  <div class="card scroll"><h2>Mis socios (${cl.length})</h2>${cl.length?`<table><thead><tr><th>Socio</th><th>Última visita</th><th class="n">Visitas 30 días</th><th>Control</th></tr></thead><tbody>${cl.map(x=>`<tr class="pl" data-gsoc="${esc(x.id)}"><td><b>${esc(x.nombre)}</b>${this.local(x.id)?' <span class="tag">en mis pacientes</span>':''}</td><td>${esc((x.asistencia.ultima||'—').slice(0,10))}</td><td class="n">${esc(x.asistencia.visitas30)}</td><td>${x.control?`<span class="tag${x.control.vencido?' off':''}">${x.control.vencido?'Vencido':'Pronto'} ${esc(fmtF(x.control.fecha))}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Todavía no tienes socios. El socio se enlaza contigo desde su app YUNQUE (Profesionales) o la administración te lo asigna en el panel.</p>'}</div>`;
+ },
+ async ficha(m,id){
+  m.innerHTML='<p class="mut">Cargando ficha…</p>';
+  const j=await this.api('ficha',{socio:id});
+  if(view!=='gym'||this.socio!==id)return;
+  if(!j.ok){m.innerHTML=`<button class="btn" data-gvolver="1">← Mis socios</button><div class="card" style="color:var(--acc);margin-top:12px">${this.err(j)}</div>`;return}
+  const f=j.ficha;this.cache[id]=f;const loc=this.local(id),ind=f.indicaciones||[];
+  const plan=ind.find(x=>x.clase==='nutricion'&&x.mia),perfil=ind.find(x=>x.clase==='perfil'),R=ind.filter(x=>x.clase==='restriccion'),fase=ind.find(x=>x.clase==='fase');
+  const pesos=(f.peso||[]).slice(-8).reverse(),com=(f.comida||[]).slice(-7).reverse(),perm=f.permisos||[];
+  const t=loc&&loc.pauta?totales(loc.pauta.dist):null;
+  m.innerHTML=`<button class="btn" data-gvolver="1">← Mis socios</button><h1 style="margin-top:16px">${esc(f.nombre)}</h1>
+  <p class="mut">Comparte contigo: ${esc(perm.join(', ')||'nada todavía')}</p>${this.aviso()}
+  <div class="card"><h2>En mis pacientes</h2>${loc?`<p>Enlazado con <b>${esc(loc.nombre)}</b> en tu consulta.</p><div class="row"><button class="btn" data-gabrir="${esc(loc.id)}">Abrir su ficha</button><button class="btn" data-gimp="${esc(id)}">Traer pesos nuevos</button></div>`:`<p class="mut">Crea su ficha en tu consulta con los datos que comparte, para medirlo y armarle la pauta.</p><button class="btn p" data-gimp="${esc(id)}">Enlazar a mis pacientes</button>`}</div>
+  <div class="card"><h2>Plan de nutrición en su app</h2>${plan?`<p><b>${esc(plan.kcal)} kcal</b> · P ${esc(plan.prot)} g · L ${esc(plan.gras)} g · CHO ${esc(plan.carb)} g · <span class="tag${plan.estado==='aprobado'?'':' off'}">${plan.estado==='aprobado'?'Visible para el socio':'En revisión'}</span>${plan.revision?` · control ${esc(fmtF(plan.revision))}`:''}</p><button class="btn d" data-gret="${esc(plan.id)}">Retirar plan</button>`:'<p class="mut">Todavía no le mandas un plan.</p>'}
+   ${loc&&t&&t.k?`<form id="fGplan" style="margin-top:14px;display:grid;gap:10px"><p style="margin:0">Pauta actual de tu consulta: <b>${t.k} kcal</b> · P ${t.P} g · L ${t.G} g · CHO ${t.C} g</p>
+   <label style="max-width:240px">Fecha del próximo control<input type="date" name="rev"></label>
+   <label class="row" style="color:var(--ink);font-size:16px;font-weight:500"><input type="checkbox" name="pub" checked style="width:22px;min-height:22px"> Que el socio lo vea al tiro (si no, queda «en revisión»)</label>
+   <button class="btn p">${plan?'Reemplazar el plan con esta pauta':'Mandar esta pauta a su app'}</button></form>`:`<p class="note">${loc?'Arma su pauta en la pestaña «Pauta» de su ficha para poder mandarla.':'Primero enlázalo a tus pacientes y ármale la pauta.'}</p>`}</div>
+  ${loc&&ult(loc)?`<div class="card"><h2>Medición</h2><p class="mut">Última medición en tu consulta: ${esc(fmtF(ult(loc).f))} · ${esc(ult(loc).peso)} kg.</p><button class="btn" data-gev="${esc(id)}">Registrarla como evaluación en el gimnasio</button></div>`:''}
+  <div class="card"><h2>Peso que registra</h2>${pesos.length?pesos.map(x=>`<span class="tag" style="margin:3px">${esc(fmtF((x.dia||x.fecha).slice(0,10)))} · ${esc(x.kg)} kg</span>`).join(''):`<p class="mut">Sin registros${perm.includes('peso')?'.':' (no comparte este dato).'}</p>`}</div>
+  <div class="card"><h2>Comidas que registra</h2>${com.length?`<table><tbody>${com.map(x=>`<tr><td>${esc(fmtF((x.dia||x.fecha).slice(0,10)))}</td><td>${esc(x.texto||'')}</td><td class="n">${esc(x.kcal)} kcal</td></tr>`).join('')}</tbody></table>`:`<p class="mut">Sin registros${perm.includes('comida')?'.':' (no comparte este dato).'}</p>`}</div>
+  ${perfil||R.length||fase?`<div class="card"><h2>De otros profesionales</h2>${perfil&&(perfil.alergias||perfil.condiciones)?`<p>${perfil.alergias?'<b>Alergias:</b> '+esc(perfil.alergias)+'<br>':''}${perfil.condiciones?'<b>Condiciones:</b> '+esc(perfil.condiciones):''}</p>`:''}${fase?`<p><b>Kinesiología:</b> ${esc(fase.nombre)} (desde ${esc(fase.desde)})</p>`:''}${R.map(r=>`<p class="mut">Restricción: ${esc(r.ejercicio||r.patron)} · ${esc(r.motivo||'')}</p>`).join('')}</div>`:''}`;
+ },
+ importar(id){const f=this.cache[id];if(!f)return;let p=this.local(id);
+  if(!p){p={id:uid(),rut:'',nombre:f.nombre,nac:'',sexo:'F',tel:f.celular||'',email:'',objetivo:(f.indicaciones||[]).find(x=>x.clase==='perfil')?.objetivo||'',anam:{},med:[],act:1.2,pauta:{kcal:0,dist:distVacia(),notas:''},consent:{},gym:{gym:this.ses.gym,socio:id}};S.pacientes.unshift(p)}
+  const talla=ult(p)?.talla||'';let n=0;
+  (f.peso||[]).forEach(x=>{const d=(x.dia||x.fecha||'').slice(0,10);if(d&&x.kg&&!p.med.some(m=>m.f===d)){p.med.push({f:d,peso:+x.kg,...(talla?{talla}:{})});n++}});
+  save();this.msg=n?`Listo: ${n} peso${n>1?'s':''} traído${n>1?'s':''} a su ficha.`:'Enlazado. No había pesos nuevos.';render();
+ },
+ planDe(p){const d=p.pauta.dist,t=totales(d);
+  const comidas=COMIDAS.map((n,i)=>{let k=0;const det=[];G().forEach(g=>{const v=+((d[g.id]||[])[i])||0;if(v){k+=v*g.kcal;det.push(v+' porc. '+g.nombre.toLowerCase())}});return{nombre:n,kcal:Math.round(k),detalle:det.join(', ').slice(0,400)}}).filter(c=>c.detalle);
+  return{kcal:t.k,prot:Math.round(t.P),gras:Math.round(t.G),carb:Math.round(t.C),comidas,formula:p.act&&p.pauta.kcal?'mifflin':'manual',nota:(p.pauta.notas||'').slice(0,500)}},
+ async mandar(f){const id=this.socio,p=this.local(id);if(!p)return;const datos=this.planDe(p);if(f.rev.value)datos.revision=f.rev.value;
+  this.msg='Enviando…';render();
+  const j=await this.api('indicacion_guardar',{tipo:'nutricion',socio:id,datos,estado:f.pub.checked?'aprobado':''});
+  this.msg=j.ok?(j.estado==='aprobado'?'Plan enviado: ya lo ve en su app YUNQUE.':'Plan guardado «en revisión».'):this.err(j);render();scrollTo(0,0)},
+ async evaluar(id){const p=this.local(id),m=p&&ult(p);if(!m)return;
+  const d={tipo:'fisica',dia:m.f,peso:m.peso};['talla','cintura','cadera','grasa'].forEach(k=>{const v=m[{cintura:'cin',cadera:'cad'}[k]||k];if(v)d[k]=v});
+  const j=await this.api('indicacion_guardar',{tipo:'evaluacion',socio:id,datos:d});this.msg=j.ok?'Evaluación registrada en el gimnasio.':this.err(j);render();scrollTo(0,0)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('button,tr.pl');if(!b||view!=='gym')return;const d=b.dataset;
+ if(d.gsal){GY.api('salir');GY.ses=null;GY.socio=null;LSg.set('ses',null);GY.msg='';render()}
+ else if(d.gsoc){GY.socio=d.gsoc;GY.msg='';render();scrollTo(0,0)}
+ else if(d.gvolver){GY.socio=null;GY.msg='';render()}
+ else if(d.gsol){GY.api('solicitud_estado',{id:d.gsol,estado:d.gest}).then(()=>render())}
+ else if(d.gimp)GY.importar(d.gimp);
+ else if(d.gabrir){view='pacientes';pid=d.gabrir;tab='pauta';render()}
+ else if(d.gret){GY.api('indicacion_retirar',{id:d.gret}).then(j=>{GY.msg=j.ok?'Plan retirado de su app.':GY.err(j);render()})}
+ else if(d.gev)GY.evaluar(d.gev);
+});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id==='fEntrar')GY.entrar(f);else if(f.id==='fGplan')GY.mandar(f)});
+
+/* ===== Cuenta en la nube: los datos se guardan en el servidor de YUNQUE Nutri (nutri/servidor/nutri.gs) ===== */
+const NUBE_API=''; // URL del servidor de YUNQUE Nutri (termina en /exec)
+const ERRN={clave:'Usuario o clave incorrectos.',bloqueada:'Demasiados intentos. Espera 15 minutos.',codigo:'Ese código de activación no existe.',codigo_usado:'Ese código ya se usó.',existe:'Ese usuario ya existe. Elige otro.',clave_corta:'La clave debe tener al menos 8 caracteres.',datos:'Revisa los datos: usuario de 3 a 30 letras o números, sin espacios.',limite:'Demasiados intentos. Espera unos minutos.',red:'Sin conexión.',servidor:'El servidor tuvo un problema. Intenta de nuevo.',grande:'Tus datos pesan demasiado (revisa el tamaño del logo).',sesion:'Tu sesión venció. Entra de nuevo.'};
+const NB={ses:LSg.get('nube'),ver:LSg.get('ver'),sucio:!!LSg.get('sucio'),estado:'',ocupado:false,otra:false,t:null,rem:null,msg:'',
+ on(){return !!(NUBE_API&&this.ses)},
+ async api(accion,extra){
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30000);
+  try{const r=await fetch(NUBE_API,{method:'POST',body:JSON.stringify(Object.assign({accion},this.ses?{token:this.ses.token}:{},extra||{})),signal:ctl.signal});const j=await r.json();
+   if(j.error==='sesion'){this.ses=null;LSg.set('nube',null);this.marcar('Tu sesión venció: entra de nuevo en Ajustes.')}return j}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}
+ },
+ marcar(e){this.estado=e;document.querySelectorAll('.nube').forEach(x=>x.textContent=e)},
+ cambio(){if(!this.on())return;this.sucio=true;LSg.set('sucio',true);this.marcar('Guardando…');clearTimeout(this.t);this.t=setTimeout(()=>this.subir(),1500)},
+ async subir(base){
+  if(!this.on())return;if(this.ocupado){this.otra=true;return}
+  this.ocupado=true;this.otra=false;const r=await this.api('subir',{base:base??(this.ver||0),datos:S});this.ocupado=false;
+  if(r.ok){this.ver=r.version;LSg.set('ver',r.version);if(this.otra)return this.subir();this.sucio=false;LSg.set('sucio',false);this.marcar('Guardado en la nube ✓');return}
+  if(r.error==='conflicto')return this.conflicto();
+  if(r.error==='red')this.marcar('Sin conexión: se guardará en la nube cuando vuelva internet.');
+  else if(r.error!=='sesion')this.marcar(ERRN[r.error]||'No se pudo guardar en la nube.');
+ },
+ async sync(){
+  if(!this.on()||this.ocupado)return;this.marcar('Sincronizando…');
+  const r=await this.api('bajar');
+  if(!r.ok){if(r.error==='red')this.marcar(this.sucio?'Sin conexión: se guardará en la nube cuando vuelva internet.':'Sin conexión. Trabajas con los datos de este equipo.');return}
+  if(!r.datos||!Array.isArray(r.datos.pacientes))return this.subir(r.version);   /* cuenta nueva: sube lo de este equipo */
+  if(r.version===this.ver){if(this.sucio)return this.subir();this.marcar('Guardado en la nube ✓');return}
+  const intacto=S.pacientes.every(p=>p.ejemplo)&&!S.citas.length;
+  if(this.sucio||(this.ver==null&&!intacto))return this.conflicto(r);
+  this.aplicar(r);
+ },
+ aplicar(r){
+  const d=r.datos;d.cfg=d.cfg||{};if(!d.cfg.grupos)d.cfg.grupos=GRUPOS;d.citas=d.citas||[];d.plantillas=d.plantillas||[];
+  S=d;saveLocal();this.ver=r.version;LSg.set('ver',r.version);this.sucio=false;LSg.set('sucio',false);
+  if(pid&&!S.pacientes.some(x=>x.id==pid))pid=null;render();this.marcar('Guardado en la nube ✓');
+ },
+ async conflicto(r){
+  if(!r||!r.datos){r=await this.api('bajar');if(!r.ok)return}
+  this.rem=r;const n=(r.datos.pacientes||[]).length,m=S.pacientes.length;
+  modal(`<h2>Hay datos distintos en la nube</h2><p class="mut">En la nube hay <b>${n}</b> paciente${n==1?'':'s'}, guardados desde otro equipo. En este equipo hay <b>${m}</b>, con cambios que no se han subido. ¿Con cuáles te quedas?</p>
+   <div class="row"><button class="btn p" data-nb="nube">Usar los de la nube</button><button class="btn" data-nb="local">Usar los de este equipo</button></div><p class="note">Los que no elijas se reemplazan. Si tienes dudas, primero copia un respaldo en Ajustes.</p>`);
+ },
+ async entrar(f,crear){
+  this.msg=crear?'Creando tu cuenta…':'Entrando…';render();
+  const b={usuario:f.usuario.value.trim(),clave:f.clave.value};if(crear){b.codigo=f.codigo.value.trim();b.nombre=f.nombre.value.trim()}
+  const j=await this.api(crear?'crear':'entrar',b);
+  if(!j.ok){this.msg=ERRN[j.error]||'No se pudo.';render();return}
+  this.ses={token:j.token,usuario:j.usuario,nombre:j.nombre};LSg.set('nube',this.ses);this.msg='';
+  if(crear&&!S.cfg.nutri)S.cfg.nutri=j.nombre;
+  render();this.sync();
+ },
+ async salir(){await this.api('salir');this.ses=null;this.ver=null;this.sucio=false;['nube','ver','sucio'].forEach(k=>LSg.set(k,null));this.marcar('');render()}
+};
+onSave=()=>NB.cambio();
+function nubeAviso(){if(!NUBE_API)return'';return NB.ses?`<p class="note nube">${esc(NB.estado)}</p>`:`<div class="card" style="border-color:var(--acc)"><b>Tus datos están solo en este equipo.</b> <span class="mut">Entra o crea tu cuenta para guardarlos en la nube y usar la app en el celular y el computador.</span><div style="margin-top:10px"><button class="btn p" data-v2="ajustes">Entrar o crear cuenta</button></div></div>`}
+function vNube(){
+ if(!NUBE_API)return `<div class="card"><h2>Cuenta en la nube</h2><p class="mut">El servidor de YUNQUE Nutri todavía no está instalado. Por ahora los datos quedan solo en este equipo: copia un respaldo seguido.</p></div>`;
+ if(NB.ses)return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Cuenta en la nube</h2><span class="tag">${esc(NB.ses.usuario)}</span></div>
+  <p class="mut nube">${esc(NB.estado)}</p><p class="mut">Tus pacientes, pautas, plantillas, agenda y ajustes se guardan solos. Entra con el mismo usuario en otro equipo y aparecen ahí.</p>
+  <div class="row"><button class="btn" data-nbs="1">Sincronizar ahora</button><button class="btn d" data-nbo="1">Salir de la cuenta</button></div><p class="note">Al salir, los datos quedan también en este equipo.</p></div>`;
+ return `<div class="card"><h2>Cuenta en la nube</h2><p class="mut">Guarda tus datos en la nube para no perderlos y usar la app en varios equipos.</p>
+  <form id="fNube" style="display:grid;gap:10px;max-width:440px"><label>Usuario<input name="usuario" autocapitalize="none" required></label><label>Clave<input name="clave" type="password" required></label><button class="btn p">Entrar</button></form>
+  <details style="margin-top:14px"><summary class="mut">Crear cuenta con código de activación</summary>
+  <form id="fNubeC" style="display:grid;gap:10px;max-width:440px;margin-top:10px"><label>Código de activación<input name="codigo" autocapitalize="characters" required></label><label>Tu nombre<input name="nombre" required></label>
+  <label>Usuario (sin espacios)<input name="usuario" autocapitalize="none" required></label><label>Clave (mínimo 8)<input name="clave" type="password" minlength="8" required></label><button class="btn p">Crear cuenta</button></form></details>
+  ${NB.msg?`<p class="note" style="color:var(--acc)">${esc(NB.msg)}</p>`:''}</div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.nb==='nube'&&NB.rem){cerrar();NB.aplicar(NB.rem)}
+ else if(d.nb==='local'&&NB.rem){cerrar();NB.subir(NB.rem.version)}
+ else if(d.nbs)NB.sync();
+ else if(d.nbo)NB.salir();
+});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id==='fNube')NB.entrar(f,false);else if(f.id==='fNubeC')NB.entrar(f,true)});
+addEventListener('online',()=>NB.sync());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')NB.sync()});
+setInterval(()=>{if(NB.sucio)NB.subir()},60000);
+
+/* ===== App del paciente: acceso con código, pauta publicada, registros y mensajes (nutri/paciente.html) ===== */
+const PAC_URL='https://yunquefit.github.io/nutri/paciente.html';
+const AP={datos:{},cargando:{},msg:'',
+ async cargar(id,forzar){const p=S.pacientes.find(x=>x.id==id);if(!p||!p.app||!NB.on()||(this.cargando[id]&&!forzar))return;
+  if(this.datos[id]&&!forzar&&Date.now()-this.datos[id].t<20000)return;
+  this.cargando[id]=true;const j=await NB.api('pac_ver',{codigo:p.app.codigo});this.cargando[id]=false;
+  if(j.ok){this.datos[id]=Object.assign(j,{t:Date.now()});const u=(j.mensajes.at(-1)||{}).f;if(u&&tab=='app'&&pid==id){p.app.visto=u;saveLocal()}}
+  else this.msg=j.error==='paciente'?'Este acceso ya no existe. Crea uno nuevo.':ERRN[j.error]||'No se pudo cargar.';
+  if(view=='pacientes'&&pid==id&&tab=='app')$('#main').innerHTML=vPaciente()},
+ pauta(p){const d=p.pauta.dist,t=totales(d);
+  return{kcal:t.k,prot:Math.round(t.P),gras:Math.round(t.G),carb:Math.round(t.C),notas:p.pauta.notas||'',fecha:hoy(),
+   comidas:COMIDAS.map((n,i)=>({nombre:n,items:G().filter(g=>+((d[g.id]||[])[i])).map(g=>({g:g.nombre,n:+d[g.id][i],ej:g.ej}))})).filter(c=>c.items.length)}},
+ async invitar(p){this.msg='Creando acceso…';render();const j=await NB.api('pac_invitar',{pid:p.id,nombre:p.nombre});
+  if(!j.ok){this.msg=ERRN[j.error]||'No se pudo.';render();return}p.app={codigo:j.codigo,visto:''};save();this.msg='';
+  if(p.pauta&&totales(p.pauta.dist).k)await this.publicar(p,true);render()},
+ async publicar(p,silencio){const j=await NB.api('pac_publicar',{codigo:p.app.codigo,nombre:p.nombre,nutri:S.cfg.nutri,consulta:S.cfg.consulta,contacto:S.cfg.contacto,pauta:this.pauta(p)});
+  if(j.ok){p.app.publicada=new Date().toISOString();save();if(!silencio)toast('Pauta actualizada en su app')}else toast(ERRN[j.error]||'No se pudo publicar');render()},
+ async responder(p,t){const j=await NB.api('pac_responder',{codigo:p.app.codigo,texto:t});if(!j.ok){toast('No se pudo enviar');return}this.cargar(p.id,true)},
+ async quitar(p){const j=await NB.api('pac_quitar',{codigo:p.app.codigo});if(j.ok||j.error==='paciente'){delete p.app;delete this.datos[p.id];save();toast('Acceso quitado');render()}},
+ pesos(p){const d=this.datos[p.id];if(!d)return;const talla=ult(p)?.talla;let n=0;
+  d.registros.filter(r=>r.tipo==='peso').forEach(r=>{if(!p.med.some(m=>m.f===r.f)){p.med.push({f:r.f,peso:r.kg,...(talla?{talla}:{})});n++}});save();toast(n?n+' peso(s) agregados a Antropometría':'No hay pesos nuevos')}
+};
+function tApp(p){
+ if(!NUBE_API||!NB.ses)return `<div class="card"><h2>App del paciente</h2><p class="mut">Para darle la app a tus pacientes necesitas tu cuenta en la nube.</p><button class="btn p" data-v2="ajustes">Ir a Ajustes</button></div>`;
+ if(!p.app)return `<div class="card"><h2>App del paciente</h2><p class="mut">${esc(p.nombre.split(' ')[0])} podrá ver su pauta comida por comida, marcar lo que cumple, contar el agua, registrar comidas con foto y su peso, y escribirte. Tú lo ves todo aquí.</p><button class="btn p" data-apinv="1">Crear acceso a la app</button>${AP.msg?`<p class="note">${esc(AP.msg)}</p>`:''}</div>`;
+ const d=AP.datos[p.id],link=PAC_URL+'#c='+p.app.codigo,tel=(p.tel||'').replace(/\D/g,'');
+ const wtxt=`Hola ${p.nombre.split(' ')[0]}, esta es tu app de nutrición: ${link}\nTu código es ${p.app.codigo}`;
+ const R=d?d.registros.slice().reverse():[],dias=[...new Set(R.map(r=>r.f))].slice(0,10);
+ const tot=p.pauta?AP.pauta(p).comidas.length||5:5;
+ const resumen=f=>{const L=R.filter(r=>r.f===f),c={};L.filter(r=>r.tipo==='cumple').reverse().forEach(r=>c[r.comida]=r.ok);const agua=(L.find(r=>r.tipo==='agua')||{}).vasos,peso=(L.find(r=>r.tipo==='peso')||{}).kg;
+  return `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${fmtF(f)}</b> · <span class="mut">${Object.values(c).filter(Boolean).length}/${tot} comidas cumplidas${agua!=null?' · '+agua+' vasos de agua':''}${peso?' · '+peso+' kg':''}</span>
+  ${L.filter(r=>r.tipo==='comida').map(r=>`<div class="row" style="margin-top:8px;align-items:flex-start">${r.foto?`<img src="${esc(r.foto)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`:''}<div><b>${esc(r.comida)}</b> <span class="mut">${esc(r.h||'')}</span><div>${esc(r.texto||'')}</div></div></div>`).join('')}</div>`};
+ const M=d?d.mensajes:[];
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">App del paciente</h2><span class="tag">${esc(p.app.codigo)}</span></div>
+  <p class="mut">${d&&d.ultimoUso?'Última vez que abrió la app: '+esc(new Date(d.ultimoUso).toLocaleString('es-CL')):'Todavía no entra a la app.'}</p>
+  <div class="row">${tel?`<a class="btn p" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${esc(tel)}?text=${encodeURIComponent(wtxt)}">Enviar acceso por WhatsApp</a>`:''}<button class="btn" data-apcopy="1">Copiar enlace</button><button class="btn" data-appub="1">Actualizar pauta en su app</button></div>
+  <p class="note">Enlace: ${esc(link)}${tel?'':' · Agrega su celular en «Editar datos» para mandarlo por WhatsApp.'}<br>${p.app.publicada?'Pauta enviada a la app el '+esc(new Date(p.app.publicada).toLocaleString('es-CL'))+'. Si la cambias, toca «Actualizar pauta».':'Todavía no le envías la pauta.'}</p></div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Lo que registra</h2><div class="row"><button class="btn" data-appes="1">Traer pesos a Antropometría</button><button class="btn" data-aprec="1">Actualizar</button></div></div>
+  ${!d?'<p class="mut">Cargando…</p>':dias.length?dias.map(resumen).join(''):'<p class="mut">Todavía no registra nada.</p>'}</div>
+ <div class="card"><h2>Mensajes</h2><div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto">${M.length?M.map(x=>`<div style="align-self:${x.de==='nutri'?'flex-end':'flex-start'};max-width:85%;padding:8px 12px;border-radius:14px;background:${x.de==='nutri'?'var(--pri);color:var(--onpri)':'var(--pri2)'};white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.t)}<div style="font-size:12px;opacity:.7">${esc(new Date(x.f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div></div>`).join(''):'<p class="mut">Sin mensajes.</p>'}</div>
+  <form id="fApMsg" class="row" style="margin-top:10px"><input name="t" placeholder="Responder" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form></div>
+ <p><button class="btn d" data-apquit="1">Quitar acceso a la app</button></p>`}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||view!=='pacientes'||!pid)return;const d=b.dataset,p=P();if(!p)return;
+ if(d.apinv)AP.invitar(p);
+ else if(d.appub)AP.publicar(p);
+ else if(d.aprec)AP.cargar(p.id,true);
+ else if(d.appes)AP.pesos(p);
+ else if(d.apcopy){const l=PAC_URL+'#c='+p.app.codigo;navigator.clipboard.writeText(l).then(()=>toast('Enlace copiado'),()=>toast(l))}
+ else if(d.apquit)doble('ap'+p.id,()=>AP.quitar(p),b);
+});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id==='fApMsg'){const t=f.t.value.trim();if(t)AP.responder(P(),t)}});
+
+window.YN={NB,save,AP,get S(){return S}};   /* para las pruebas automáticas */
+render();
+NB.sync();
+}
+</script>
+</body>
+</html>
