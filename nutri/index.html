@@ -518,7 +518,7 @@ const AP={datos:{},cargando:{},msg:'',
   if(view=='pacientes'&&pid==id&&tab=='app')$('#main').innerHTML=vPaciente()},
  pauta(p){const d=p.pauta.dist,t=totales(d);
   return{kcal:t.k,prot:Math.round(t.P),gras:Math.round(t.G),carb:Math.round(t.C),notas:p.pauta.notas||'',fecha:hoy(),
-   comidas:COMIDAS.map((n,i)=>({nombre:n,kcal:Math.round(G().reduce((a,g)=>a+(+((d[g.id]||[])[i])||0)*g.kcal,0)),items:G().filter(g=>+((d[g.id]||[])[i])).map(g=>({g:g.nombre,n:+d[g.id][i],ej:g.ej}))})).filter(c=>c.items.length)}},
+   metas:(p.metas||[]),comidas:COMIDAS.map((n,i)=>({nombre:n,kcal:Math.round(G().reduce((a,g)=>a+(+((d[g.id]||[])[i])||0)*g.kcal,0)),items:G().filter(g=>+((d[g.id]||[])[i])).map(g=>({g:g.nombre,n:+d[g.id][i],ej:g.ej}))})).filter(c=>c.items.length)}},
  async invitar(p){this.msg='Creando acceso…';render();const j=await NB.api('pac_invitar',{pid:p.id,nombre:p.nombre});
   if(!j.ok){this.msg=ERRN[j.error]||'No se pudo.';render();return}p.app={codigo:j.codigo,visto:''};save();this.msg='';
   if(p.pauta&&totales(p.pauta.dist).k)await this.publicar(p,true);render()},
@@ -529,6 +529,18 @@ const AP={datos:{},cargando:{},msg:'',
  pesos(p){const d=this.datos[p.id];if(!d)return;const talla=ult(p)?.talla;let n=0;
   d.registros.filter(r=>r.tipo==='peso').forEach(r=>{if(!p.med.some(m=>m.f===r.f)){p.med.push({f:r.f,peso:r.kg,...(talla?{talla}:{})});n++}});save();toast(n?n+' peso(s) agregados a Antropometría':'No hay pesos nuevos')}
 };
+
+/* metas de la semana que la nutri pone para la app del paciente */
+const METAS=[['cumplidas','Comidas cumplidas en la semana',28],['agua','Días con 8 vasos de agua',5],['registro','Días registrando lo que come',5],['pasos','Días con 8.000 pasos o más',4],['sueno','Noches con 7 horas de sueño o más',5],['peso','Registrar el peso en la app',1]];
+function vMetasPanel(p){const M=p.metas||[];
+ return `<div class="card"><h2>Metas de la semana</h2><p class="mut">El paciente ve su avance en la app; se reinician cada lunes. Después de cambiarlas toca «Guardar metas y enviar».</p>
+ <form id="fMetas" style="display:grid;gap:8px">${METAS.map(([k,t,d])=>{const m=M.find(x=>x.tipo===k);return `<label class="row" style="color:var(--ink);font-size:15px;font-weight:500"><input type="checkbox" name="on_${k}" ${m?'checked':''} style="width:22px;min-height:22px"> <span style="flex:1 1 200px">${t}</span><input name="obj_${k}" type="number" min="1" max="50" value="${m?m.obj:d}" style="width:80px"></label>`}).join('')}
+ <label>Meta propia (opcional)<input name="txt" maxlength="60" placeholder="Ej: Comer verduras en el almuerzo" value="${esc((M.find(x=>x.tipo==='texto')||{}).texto||'')}"></label>
+ <label style="max-width:240px">Días a la semana<input name="txtobj" type="number" min="1" max="7" value="${(M.find(x=>x.tipo==='texto')||{}).obj||5}"></label>
+ <button class="btn p">Guardar metas y enviar</button></form></div>`}
+function vCheckins(d){const C=d?d.registros.filter(r=>r.tipo==='checkin').slice(-4).reverse():[];if(!C.length)return'';
+ const L=[['animo','Ánimo'],['hambre','Hambre'],['energia','Energía'],['digestion','Digestión'],['descanso','Descanso']];
+ return `<div class="card"><h2>Check-in semanal</h2>${C.map(c=>`<div style="padding:8px 0;border-top:1px solid var(--line)"><b>${fmtF(c.f)}</b> · <span class="mut">${L.filter(([k])=>c[k]).map(([k,t])=>t+' '+c[k]+'/5').join(' · ')}</span>${c.nota?`<div>«${esc(c.nota)}»</div>`:''}</div>`).join('')}</div>`}
 function tApp(p){
  if(!NUBE_API||!NB.ses)return `<div class="card"><h2>App del paciente</h2><p class="mut">Para darle la app a tus pacientes necesitas tu cuenta en la nube.</p><button class="btn p" data-v2="ajustes">Ir a Ajustes</button></div>`;
  if(!p.app)return `<div class="card"><h2>App del paciente</h2><p class="mut">${esc(p.nombre.split(' ')[0])} podrá ver su pauta comida por comida, marcar lo que cumple, contar el agua, registrar comidas con foto y su peso, y escribirte. Tú lo ves todo aquí.</p><button class="btn p" data-apinv="1">Crear acceso a la app</button>${AP.msg?`<p class="note">${esc(AP.msg)}</p>`:''}</div>`;
@@ -539,7 +551,8 @@ function tApp(p){
  const SRC={ia:'foto con IA',buscar:'buscador',barras:'código de barras',receta:'receta'};
  const resumen=f=>{const L=R.filter(r=>r.f===f),c={};L.filter(r=>r.tipo==='cumple').reverse().forEach(r=>c[r.comida]=r.ok);const agua=(L.find(r=>r.tipo==='agua')||{}).vasos,peso=(L.find(r=>r.tipo==='peso')||{}).kg;
   const kc=L.filter(r=>r.tipo==='comida'&&r.kcal!=null).reduce((a,r)=>a+r.kcal,0),meta=p.pauta&&totales(p.pauta.dist).k;
-  return `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${fmtF(f)}</b> · <span class="mut">${Object.values(c).filter(Boolean).length}/${tot} comidas cumplidas${agua!=null?' · '+agua+' vasos de agua':''}${peso?' · '+peso+' kg':''}${kc?' · '+kc+(meta?' de '+meta:'')+' kcal registradas':''}</span>
+  const rl=L.filter(r=>r.tipo==='reloj').reverse().reduce((a,r)=>Object.assign(a,r),{}),rtx=[rl.pasos!=null?Number(rl.pasos).toLocaleString('es-CL')+' pasos':'',rl.act!=null?rl.act+' kcal de ejercicio':'',rl.sueno!=null?String(rl.sueno).replace('.',',')+' h de sueño':'',rl.fc!=null?'FC reposo '+rl.fc:''].filter(Boolean).join(' · ');
+  return `<div style="padding:10px 0;border-top:1px solid var(--line)"><b>${fmtF(f)}</b> · <span class="mut">${Object.values(c).filter(Boolean).length}/${tot} comidas cumplidas${agua!=null?' · '+agua+' vasos de agua':''}${peso?' · '+peso+' kg':''}${kc?' · '+kc+(meta?' de '+meta:'')+' kcal registradas':''}</span>${rtx?`<div class="mut">⌚ ${esc(rtx)}</div>`:''}
   ${L.filter(r=>r.tipo==='comida').map(r=>`<div class="row" style="margin-top:8px;align-items:flex-start">${r.foto?`<img src="${esc(r.foto)}" alt="" style="width:72px;height:72px;object-fit:cover;border-radius:10px">`:''}<div><b>${esc(r.comida)}</b> <span class="mut">${esc(r.h||'')}${r.kcal!=null?' · '+esc(r.kcal)+' kcal (P '+esc(r.p)+' · C '+esc(r.c)+' · G '+esc(r.gr)+')':''}${r.src&&SRC[r.src]?' · '+SRC[r.src]:''}</span><div>${esc(r.texto||'')}</div></div></div>`).join('')}</div>`};
  const M=d?d.mensajes:[];
  return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">App del paciente</h2><span class="tag">${esc(p.app.codigo)}</span></div>
@@ -548,6 +561,7 @@ function tApp(p){
   <p class="note">Enlace: ${esc(link)}${tel?'':' · Agrega su celular en «Editar datos» para mandarlo por WhatsApp.'}<br>${p.app.publicada?'Pauta enviada a la app el '+esc(new Date(p.app.publicada).toLocaleString('es-CL'))+'. Si la cambias, toca «Actualizar pauta».':'Todavía no le envías la pauta.'}</p></div>
  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Lo que registra</h2><div class="row"><button class="btn" data-appes="1">Traer pesos a Antropometría</button><button class="btn" data-aprec="1">Actualizar</button></div></div>
   ${!d?'<p class="mut">Cargando…</p>':dias.length?dias.map(resumen).join(''):'<p class="mut">Todavía no registra nada.</p>'}</div>
+ ${vCheckins(d)}${vMetasPanel(p)}
  <div class="card"><h2>Mensajes</h2><div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow:auto">${M.length?M.map(x=>`<div style="align-self:${x.de==='nutri'?'flex-end':'flex-start'};max-width:85%;padding:8px 12px;border-radius:14px;background:${x.de==='nutri'?'var(--pri);color:var(--onpri)':'var(--pri2)'};white-space:pre-wrap;overflow-wrap:anywhere">${esc(x.t)}<div style="font-size:12px;opacity:.7">${esc(new Date(x.f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</div></div>`).join(''):'<p class="mut">Sin mensajes.</p>'}</div>
   <form id="fApMsg" class="row" style="margin-top:10px"><input name="t" placeholder="Responder" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form></div>
  <p><button class="btn d" data-apquit="1">Quitar acceso a la app</button></p>`}
@@ -559,7 +573,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.apcopy){const l=PAC_URL+'#c='+p.app.codigo;navigator.clipboard.writeText(l).then(()=>toast('Enlace copiado'),()=>toast(l))}
  else if(d.apquit)doble('ap'+p.id,()=>AP.quitar(p),b);
 });
-document.addEventListener('submit',e=>{const f=e.target;if(f.id==='fApMsg'){const t=f.t.value.trim();if(t)AP.responder(P(),t)}});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id==='fApMsg'){const t=f.t.value.trim();if(t)AP.responder(P(),t)}
+ else if(f.id==='fMetas'){const p=P(),M=[];METAS.forEach(([k,t])=>{if(f['on_'+k].checked)M.push({id:k,tipo:k,texto:t,obj:Math.max(1,+f['obj_'+k].value||1)})});
+  const tx=f.txt.value.trim();if(tx)M.push({id:'propia',tipo:'texto',texto:tx,obj:Math.min(7,Math.max(1,+f.txtobj.value||5))});p.metas=M;save();AP.publicar(p)}});
 
 window.YN={NB,save,AP,get S(){return S}};   /* para las pruebas automáticas */
 render();

@@ -183,7 +183,7 @@ function vEntrar(){return `<div class="welcome"><b>YUNQUE Nutri</b><span>Tu paut
  ${msg?`<p class="card" style="color:var(--acc)">${esc(msg)}</p>`:''}${API?'':'<p class="note">Esta app todavía no está conectada al servidor.</p>'}<p class="note">Tus datos los ve solo tu nutricionista.</p>`}
 
 function anillo(v,max){const pct=max?Math.min(1,v/max):0,R=52,C=2*Math.PI*R;
- return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="12"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="${v>max*1.05&&max?'var(--acc)':'currentColor'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${r0(v)}</text><text x="60" y="78" text-anchor="middle" font-size="12" fill="currentColor" opacity=".8">kcal</text></svg>`}
+ return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="12"/>${pct>0?`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${v>max*1.05&&max?'var(--acc)':'currentColor'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 60 60)"/>`:''}<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${r0(v)}</text><text x="60" y="78" text-anchor="middle" font-size="12" fill="currentColor" opacity=".8">kcal</text></svg>`}
 function vHoy(){
  const p=D.pauta,R=hoyR(),agua=(ultimo(R,r=>r.tipo==='agua')||{}).vasos||0,c=consumo(dia()),mk=meta(),mm=metaM();
  const hecha=x=>{const y=ultimo(R,r=>r.tipo==='cumple'&&r.comida===x);return y?y.ok:false};
@@ -192,8 +192,8 @@ function vHoy(){
  const heroe=`<div class="hero">${anillo(c.k,mk)}<div><b>${mk?(mk-c.k>=0?r0(mk-c.k)+' kcal':'Pasaste '+r0(c.k-mk)):r0(c.k)+' kcal'}</b><span>${mk?(mk-c.k>=0?'te quedan hoy de '+mk:'kcal sobre tu meta de '+mk):'registradas hoy'}</span>
   <div class="macros"><div>Proteínas<br><b style="font-size:15px;display:inline">${r0(c.p)}</b>${mm.p?' / '+mm.p:''} g</div><div>Carbos<br><b style="font-size:15px;display:inline">${r0(c.c)}</b>${mm.c?' / '+mm.c:''} g</div><div>Grasas<br><b style="font-size:15px;display:inline">${r0(c.f)}</b>${mm.f?' / '+mm.f:''} g</div></div></div></div>`;
  const accion=`<div class="big3" style="margin-bottom:14px"><label>${ico('foto')}Foto del plato<input type="file" accept="image/*" capture="environment" id="iaFoto" hidden></label><button data-abrir="buscar">${ico('buscar')}Buscar alimento</button><button data-abrir="barras">${ico('barras')}Código de barras</button></div>`;
- if(!p)return cab+heroe+accion+`<div class="card"><p style="margin:0">Tu nutricionista todavía no te envía la pauta. Cuando lo haga, aparece aquí.</p></div>`+vAgua(agua);
- return cab+heroe+accion+vAgua(agua)+
+ if(!p)return cab+heroe+accion+`<div class="card"><p style="margin:0">Tu nutricionista todavía no te envía la pauta. Cuando lo haga, aparece aquí.</p></div>`+vAgua(agua)+vReloj();
+ return cab+heroe+vCheckin()+accion+vMetas()+vAgua(agua)+vReloj()+
  p.comidas.map(x=>{const ok=hecha(x.nombre),reg=R.filter(r=>r.tipo==='comida'&&r.comida===x.nombre),kc=reg.reduce((a,r)=>a+(r.kcal||0),0);return `<div class="card comida${ok?' ok':''}"><div class="row" style="justify-content:space-between"><div><h2 style="margin:0">${esc(x.nombre)}</h2><span class="mut">${x.kcal?'Meta ~'+esc(x.kcal)+' kcal':''}${kc?' · registraste '+kc+' kcal':''}</span></div><button class="chk${ok?' on':''}" data-cumple="${esc(x.nombre)}" aria-pressed="${ok}">${ok?'✓ Cumplida':'Marcar cumplida'}</button></div>
   <div style="margin-top:8px">${x.items.map(i=>`<div class="it"><span class="n">${esc(i.n)}</span><div><b>${esc(i.g)}</b><div class="mut">${esc(i.ej)}</div></div></div>`).join('')}</div>
   <div class="row" style="margin-top:8px"><button class="btn" data-idea="${esc(x.nombre)}">Ideas de recetas</button><button class="btn" data-reg="${esc(x.nombre)}">Registrar lo que comí</button></div></div>`}).join('')+
@@ -291,6 +291,58 @@ function agregarSC(){const R=SC.res,f=R.fac||1,t=R.items.reduce((a,x)=>({k:a.k+x
  registrar({tipo:'comida',comida:com,texto:R.items.map(x=>x.n).join(', ').slice(0,300),kcal:r0(t.k),p:r0(t.p),c:r0(t.c),gr:r0(t.f),src:R.src,...(R.foto?{foto:R.foto}:{})});
  cerrar();toast(`${r0(t.k)} kcal agregadas a ${com}`)}
 
+
+/* ---------- reloj inteligente: datos del día que el paciente copia de la app de su reloj ---------- */
+const MARCAS=[['huawei','Huawei','Abre Huawei Health → pestaña Salud: verás pasos y calorías en «Actividad», el sueño en «Sueño» y la frecuencia en reposo en «Frecuencia cardíaca».'],
+ ['xiaomi','Xiaomi / Redmi','Abre Mi Fitness → Hoy: pasos y calorías arriba; toca «Sueño» y «Frecuencia cardíaca» para ver las horas y el reposo.'],
+ ['amazfit','Amazfit / Zepp','Abre Zepp → Hoy: pasos, calorías, sueño y frecuencia cardíaca en reposo aparecen en las tarjetas.'],
+ ['samsung','Samsung','Abre Samsung Health: pasos y calorías de actividad en «Actividad diaria», sueño y frecuencia en sus tarjetas.'],
+ ['apple','Apple Watch','Abre la app Salud del iPhone → Resumen: pasos, energía activa, sueño y frecuencia cardíaca en reposo.'],
+ ['garmin','Garmin','Abre Garmin Connect → Mi día: pasos, calorías activas, sueño y frecuencia cardíaca en reposo.'],
+ ['otro','Otro','En la app de tu reloj busca: pasos, calorías activas o de ejercicio, horas de sueño y frecuencia cardíaca en reposo.']];
+const relojDe=f=>{const L=(D.registros||[]).filter(r=>r.f===f&&r.tipo==='reloj');return L.reduce((a,r)=>Object.assign(a,r),{})};
+function vReloj(){const r=relojDe(dia()),m=LS.get('marca','');const M=MARCAS.find(x=>x[0]===m);
+ const hay=r.pasos!=null||r.act!=null||r.sueno!=null||r.fc!=null;
+ return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Mi reloj hoy</h3>${hay?`<button class="btn" data-reloj="1">Editar</button>`:''}</div>
+ ${hay?`<div class="big3" style="margin-top:10px;grid-template-columns:repeat(4,minmax(0,1fr))">${[['Pasos',r.pasos!=null?Number(r.pasos).toLocaleString('es-CL'):'—'],['Kcal ejercicio',r.act??'—'],['Sueño',r.sueno!=null?String(r.sueno).replace('.',',')+' h':'—'],['FC reposo',r.fc!=null?r.fc+' lpm':'—']].map(([t,v])=>`<div style="display:grid;place-items:center;text-align:center;min-height:72px;border-radius:14px;background:var(--pri2);color:var(--pri);padding:6px"><b style="font-size:17px">${esc(v)}</b><span style="font-size:12px;font-weight:700">${t}</span></div>`).join('')}</div>`
+ :`<p class="mut" style="margin:6px 0 10px">Anota los datos de tu reloj o pulsera (${M?esc(M[1]):'Huawei, Xiaomi, Amazfit, Samsung, Apple, Garmin…'}). Tu nutri los usa para ajustar tu alimentación.</p><button class="btn p" data-reloj="1">Anotar datos del reloj</button>`}</div>`}
+function formReloj(){const r=relojDe(dia()),m=LS.get('marca','huawei'),M=MARCAS.find(x=>x[0]===m)||MARCAS[0];
+ modal(`<div class="row" style="justify-content:space-between"><h2 style="margin:0">Datos de mi reloj</h2><button class="btn" data-cerrar="1" aria-label="Cerrar">✕</button></div>
+ <div class="seg" style="margin-top:10px">${MARCAS.map(([k,t])=>`<button class="chip${k===m?' on':''}" data-marca="${k}">${t}</button>`).join('')}</div>
+ <p class="mut">${esc(M[2])}</p>
+ <form id="fReloj" style="display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))">
+ <label>Pasos<input name="pasos" type="number" inputmode="numeric" min="0" max="100000" value="${esc(r.pasos??'')}"></label>
+ <label>Kcal de ejercicio<input name="act" type="number" inputmode="numeric" min="0" max="5000" value="${esc(r.act??'')}"></label>
+ <label>Horas de sueño<input name="sueno" type="number" inputmode="decimal" step="0.1" min="0" max="24" value="${esc(r.sueno??'')}"></label>
+ <label>FC en reposo<input name="fc" type="number" inputmode="numeric" min="25" max="220" value="${esc(r.fc??'')}"></label>
+ <button class="btn p" style="grid-column:1/-1">Guardar</button></form>
+ <p class="note">Puedes llenar solo lo que tengas. Si es de anoche o de ayer, anótalo igual hoy.</p>`)}
+
+
+/* ---------- metas de la semana (las pone la nutri) y check-in semanal ---------- */
+const semana=()=>{const h=new Date(),l=new Date(h);l.setDate(h.getDate()-((h.getDay()+6)%7));const L=[];for(let d=new Date(l);d<=h;d.setDate(d.getDate()+1))L.push(dia(d));return L};
+function avance(m){const S=semana(),R=D.registros||[],en=f=>R.filter(r=>r.f===f);
+ const ult=(f,fn)=>{const x=en(f).filter(fn);return x[x.length-1]};
+ switch(m.tipo){
+  case 'cumplidas':return S.reduce((a,f)=>{const c={};en(f).filter(r=>r.tipo==='cumple').forEach(r=>c[r.comida]=r.ok);return a+Object.values(c).filter(Boolean).length},0);
+  case 'agua':return S.filter(f=>((ult(f,r=>r.tipo==='agua')||{}).vasos||0)>=8).length;
+  case 'registro':return S.filter(f=>en(f).some(r=>r.tipo==='comida')).length;
+  case 'pasos':return S.filter(f=>(relojDe(f).pasos||0)>=8000).length;
+  case 'sueno':return S.filter(f=>(relojDe(f).sueno||0)>=7).length;
+  case 'peso':return S.reduce((a,f)=>a+en(f).filter(r=>r.tipo==='peso').length,0);
+  default:return S.filter(f=>{const x=ult(f,r=>r.tipo==='meta'&&r.meta===m.id);return x&&x.ok}).length}}
+function vMetas(){const M=(D.pauta&&D.pauta.metas)||[];if(!M.length)return'';
+ return `<div class="card"><h3>Metas de la semana</h3><p class="mut" style="margin-top:-4px">Las puso tu nutri. Se reinician cada lunes.</p>${M.map(m=>{const v=avance(m),ok=v>=m.obj,hoyOk=(()=>{const x=hoyR().filter(r=>r.tipo==='meta'&&r.meta===m.id).at(-1);return x&&x.ok})();
+  return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${esc(m.texto)}</b><span class="mut">${v} de ${m.obj}${ok?' ✓':''}</span></div>
+  <div class="bar" style="grid-template-columns:minmax(0,1fr);margin:6px 0 0"><div><i style="width:${Math.min(100,v/m.obj*100)}%;${ok?'':'opacity:.85'}"></i></div></div>
+  ${m.tipo==='texto'?`<button class="chk${hoyOk?' on':''}" style="margin-top:8px" data-meta="${esc(m.id)}">${hoyOk?'✓ Hoy cumplí':'Hoy cumplí'}</button>`:''}</div>`}).join('')}</div>`}
+const PREG=[['animo','Ánimo'],['hambre','Hambre (1 poca · 5 mucha)'],['energia','Energía'],['digestion','Digestión'],['descanso','Descanso']];
+function vCheckin(){const S=semana(),hecho=(D.registros||[]).some(r=>r.tipo==='checkin'&&S.includes(r.f));
+ if(hecho||new Date().getDay()%7<4&&new Date().getDay()!==0&&!LS.get('ciForzar',0))return'';
+ return `<form id="fCheck" class="card"><h3>¿Cómo te fue esta semana?</h3><p class="mut" style="margin-top:-4px">1 minuto. Tu nutri lo ve antes del próximo control.</p>
+ ${PREG.map(([k,t])=>`<div style="margin:10px 0"><b style="font-size:15px">${t}</b><div class="row" style="margin-top:6px">${[1,2,3,4,5].map(n=>`<label class="chip" style="cursor:pointer"><input type="radio" name="${k}" value="${n}" style="width:auto;min-height:auto;margin:0 6px 0 0">${n}</label>`).join('')}</div></div>`).join('')}
+ <label>¿Algo que contarle a tu nutri?<textarea name="nota" rows="2" maxlength="300"></textarea></label><button class="btn p" style="margin-top:10px;width:100%">Enviar</button></form>`}
+
 /* ---------- progreso y mensajes ---------- */
 function vProgreso(){
  const P=(D.registros||[]).filter(r=>r.tipo==='peso'),dias=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);dias.push(dia(d))}
@@ -302,6 +354,8 @@ function vProgreso(){
  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">Peso</h2>${u?`<b>${esc(u.kg)} kg${pr&&pr!==u?` <span class="mut">(${u.kg-pr.kg>0?'+':''}${Math.round((u.kg-pr.kg)*10)/10} kg desde ${esc(fmtF(pr.f))})</span>`:''}</b>`:''}</div><div class="fig"><svg id="svg"></svg></div></div>
  <div class="card"><h2>Calorías registradas</h2>${dias.map(f=>{const k=consumo(f).k;return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${mk?Math.min(100,k/mk*100):k?100:0}%;${mk&&k>mk*1.05?'background:var(--acc)':''}"></i></div><b>${k||'—'}</b></div>`}).join('')}${mk?`<p class="note">Meta diaria: ${mk} kcal.</p>`:''}</div>
  <div class="card"><h2>Comidas cumplidas</h2>${dias.map(f=>{const c=cum(f);return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${Math.round(c/tot*100)}%"></i></div><b>${c}/${tot}</b></div>`}).join('')}</div>
+ <div class="card"><h2>Pasos</h2>${dias.map(f=>{const v=relojDe(f).pasos;return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${v?Math.min(100,v/10000*100):0}%"></i></div><b>${v!=null?Number(v).toLocaleString('es-CL'):'—'}</b></div>`}).join('')}<p class="note">La barra llena son 10.000 pasos.</p></div>
+ <div class="card"><h2>Sueño</h2>${dias.map(f=>{const v=relojDe(f).sueno;return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${v?Math.min(100,v/8*100):0}%;background:var(--agua)"></i></div><b>${v!=null?String(v).replace('.',',')+' h':'—'}</b></div>`}).join('')}</div>
  <div class="card"><h2>Agua</h2>${dias.map(f=>{const v=ag(f);return `<div class="bar"><span>${esc(fmtF(f))}</span><div><i style="width:${Math.min(100,v/8*100)}%;background:var(--agua)"></i></div><b>${v}</b></div>`}).join('')}</div>`}
 function curva(){const s=$('#svg');if(!s)return;
  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,P=(D.registros||[]).filter(r=>r.tipo==='peso').slice(-20);
@@ -337,6 +391,9 @@ document.addEventListener('click',e=>{
  else if(d.food!=null){const f=FOODS[+d.food];SC.res={items:[{n:f[0]+' ('+f[6]+')',g:f[5],kcal:f[1]*f[5]/100,p:f[2]*f[5]/100,c:f[3]*f[5]/100,f:f[4]*f[5]/100}],fac:1,src:'buscar'};dibEsc()}
  else if(d.scfac){SC.comida=($('#scCom')||{}).value||SC.comida;SC.res.fac=+d.fac;dibEsc()}
  else if(d.scok)agregarSC();
+ else if(d.reloj)formReloj();
+ else if(d.meta){const x=hoyR().filter(r=>r.tipo==='meta'&&r.meta===d.meta).at(-1);registrar({tipo:'meta',meta:d.meta,ok:!(x&&x.ok)})}
+ else if(d.marca){LS.set('marca',d.marca);formReloj()}
  else if(d.limpiar){LS.set('compras',{});render()}
  else if(d.copiar){const t=[...document.querySelectorAll('[data-compra]')].map(x=>'• '+x.closest('label').innerText.replace(/\s+/g,' ').trim()).join('\n');navigator.clipboard.writeText('Lista de compras\n'+t).then(()=>toast('Lista copiada'),()=>toast('No se pudo copiar'))}
 });
@@ -356,6 +413,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  else if(f.id==='fLibre'){const tx=f.texto.value.trim();if(!tx)return;registrar({tipo:'comida',comida:f.comida.value,texto:tx,src:'libre'});toast('Guardado')}
  else if(f.id==='fPeso'){registrar({tipo:'peso',kg:+f.kg.value});toast('Peso guardado')}
  else if(f.id==='fBar')codigo(f.cod.value);
+ else if(f.id==='fCheck'){const o={tipo:'checkin',nota:f.nota.value.trim()};PREG.forEach(([k])=>{const v=f.querySelector(`[name=${k}]:checked`);if(v)o[k]=+v.value});if(Object.keys(o).length<3&&!o.nota){toast('Responde al menos una pregunta');return}registrar(o);toast('¡Gracias! Tu nutri lo verá')}
+ else if(f.id==='fReloj'){const v=k=>f[k].value===''?null:+f[k].value,o={tipo:'reloj',pasos:v('pasos'),act:v('act'),sueno:v('sueno'),fc:v('fc'),marca:LS.get('marca','')};if([o.pasos,o.act,o.sueno,o.fc].every(x=>x==null)){toast('Anota al menos un dato');return}Object.keys(o).forEach(k=>o[k]==null&&delete o[k]);cerrar();registrar(o);toast('Datos del reloj guardados')}
  else if(f.id==='fRec'){const r=REC[f.dataset.id],k=+f.dataset.fac||1;registrar({tipo:'comida',comida:f.comida.value,texto:r.n,kcal:r0(r.kcal*k),p:r0(r.p*k),c:r0(r.c*k),gr:r0(r.f*k),src:'receta'});cerrar();toast(r0(r.kcal*k)+' kcal agregadas')}
  else if(f.id==='fMsg'){const t=f.t.value.trim();if(!t)return;const id=uid();D.mensajes=(D.mensajes||[]).concat({id,de:'pac',t,f:new Date().toISOString()});cola.push({t:'m',id,texto:t});guardar();render();enviar().then(render)}
 });
