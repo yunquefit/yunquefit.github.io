@@ -1405,6 +1405,163 @@ KINE3D.push(
          {t:'Tronco erguido',f:(a,x)=>ang(x.c.thorax.y,[0,1,0])<=14},{t:'Arriba, rodilla estirada',f:(a,x)=>x.q.u<.995?null:a.kneeR<=8},R_.info('Empuja con el talón de adelante; no te impulses con el pie de atrás')],mob:['rodilla','cadera']},
 );
 
+/* ===== Tanda 3 (12-dic): tobillo, cadera, rodilla y lumbar ===== */
+const ease=t=>.5-.5*Math.cos(Math.PI*clamp(t,0,1));
+const PARED=[.30,.32,.36];
+/* mano plana contra una pared que mira hacia -z (el motor asume suelo: se compensa el punto) */
+const wallPalm=(x,y,zw,s)=>({ik:{G:[x,y-.03,zw-.03],h:[0,1,0],n:[0,0,1],pole:[s*.8,-.6,-.2],flat:1}});
+const pared=(zw,w=.9,h=1.9)=>box([0,h/2,zw+.04],[w,h/2,.04],'la pared',{sup:['hand'],col:PARED});
+/* silla vista de atrás, con el respaldo hacia la persona (para apoyarse) */
+const sillaAtras=(x,z,top=.88)=>{const W=.22,P=[box([x,.43,z+.2],[W,.025,.2],'el asiento',{col:PAD}),cap([x-W,top,z],[x+W,top,z],.02,'el respaldo',{grip:1,col:STEEL,metal:1})];
+  for(const a of[-1,1]){P.push(cap([x+a*W,0,z],[x+a*W,top,z],.017,'el respaldo',{col:STEEL,metal:1}),cap([x+a*W,0,z+.38],[x+a*W,.41,z+.38],.017,'la pata de la silla',{col:STEEL,metal:1}))}return P};
+
+/* tob04 / tob05 · estiramiento de gemelos y de sóleo en la pared */
+const estPantorrilla=(id,n,sub,dob)=>{const ZW=dob?.48:.55,[zb,z0,z1,L,r0,r1]=dob?[-.30,-.12,-.06,.835,4,14]:[-.34,-.08,.04,.8695,5,24];return {id,grp:'k',n,sub,P:[],St:['gemelos:R'],Sx:[],cam:[0,.85,.05],dist:3.7,yaw:-1.35,
+  base:{pel:[0,.93,z0]},keys:[{q:{u:0,c:0},h:.6,lab:'Manos en la pared, la pierna afectada atrás'},{q:{u:1,c:1},d:1.6,h:2.5,lab:dob?'Dobla la rodilla de atrás y acércate · mantén 30 s':'Inclínate hacia la pared · mantén 30 s'},{q:{u:0,c:0},d:1.4,lab:'Vuelve sin rebotar'}],
+  pre:q=>{q.rp=lerp(r0,r1,ease(q.u));q.nf=-q.rp*.8},
+  adjust:(q,c)=>{const A=flat(-.11,zb,-3,0).ik.A,H=c.H(-1),z=lerp(z0,z1,ease(q.u)),hz=H[2]+(z-q.pel[2]),dz=hz-A[2],dx=H[0]-A[0],t=A[1]+Math.sqrt(L*L-dz*dz-dx*dx);return [0,t-H[1],z-q.pel[2]]},
+  legs:()=>({L:flat(.11,.16,6,0,[0,.1,1]),R:flat(-.11,zb,-3,0,[0,.1,1])}),
+  arms:()=>both(s=>wallPalm(s*.24,1.5,ZW,s)),
+  eq:()=>[pared(ZW),FLOOR()],sup:['foot'],
+  rules:[dob?{t:'Rodilla de atrás doblada',f:a=>a.kneeR>=20&&a.kneeR<=40}:{t:'Rodilla de atrás estirada',f:a=>a.kneeR<=6},
+         {t:'Talón de atrás apoyado, pie hacia adelante',f:(a,x)=>x.legs[1].ft.y[1]>.99},
+         {t:'Se dobla el tobillo de atrás (se siente)',f:(a,x)=>x.q.c<.97?null:a.ankR>=(dob?18:12)},
+         ...(dob?[]:[{t:'Cadera adelante, cuerpo en línea',f:a=>Math.abs(a.hipFR)<=12}]),R_.info('Tensión suave, sin rebotes ni dolor')],mob:['tobillo']}};
+
+/* rod10 · curl de isquiotibiales de pie, manos en el respaldo de una silla */
+KINE3D.push(
+ estPantorrilla('kGemeloPared','Estiramiento de gemelos en pared','Pierna de atrás estirada, talón abajo',0),
+ estPantorrilla('kSoleoPared','Estiramiento del sóleo','Igual que el de gemelos, con la rodilla de atrás doblada',1),
+
+/* tob09 · elevación de talones: sube en 1 s, baja en 3 s, apoyado en la pared */
+{id:'kTalones',grp:'k',n:'Elevación de talones',sub:'Apoyado en la pared · sube en 1 s, baja en 3 s',P:['gemelos'],Sx:[],cam:[0,.85,.1],dist:3.7,yaw:-1.35,
+  base:{pel:[0,.955,.02]},keys:[{q:{hl:0,c:.2},h:.5,lab:'De pie, manos suaves en la pared'},{q:{hl:30,c:1},d:1,h:.5,lab:'Sube en puntas de pie · 1 s'},{q:{hl:0,c:.2},d:3,lab:'Baja lento · 3 s'}],
+  adjust:(q,c)=>{const A=flat(.11,0,6,q.hl).ik.A,H=c.H(1),dz=H[2]-A[2],dx=H[0]-A[0],t=A[1]+Math.sqrt(.8685**2-dz*dz-dx*dx);return [0,t-H[1],0]},
+  legs:q=>({L:flat(.11,0,6,q.hl,[0,.1,1]),R:flat(-.11,0,-6,q.hl,[0,.1,1])}),
+  arms:()=>both(s=>wallPalm(s*.24,1.6,.45,s)),
+  eq:()=>[pared(.45),FLOOR()],sup:['foot'],
+  rules:[{t:'Rodillas estiradas',f:a=>Math.max(a.kneeL,a.kneeR)<=8},{t:'Arriba en punta completa',f:(a,x)=>x.q.c<.97?null:Math.max(a.ankL,a.ankR)<=-25},
+         {t:'Cuerpo derecho, las manos solo apoyan',f:(a,x)=>ang(x.c.thorax.y,[0,1,0])<=4},R_.info('Peso sobre el dedo gordo; los tobillos no se abren hacia afuera')],mob:['tobillo']},
+
+/* tob11 · equilibrio en una pierna, al lado de una silla */
+(()=>{let SX=0,SZ=0;return {id:'kEquilibrio',grp:'k',n:'Equilibrio en una pierna',sub:'Al lado de un apoyo · mantén 30 s',P:['gemelos:R'],Sx:['gluteo:R','core'],cam:[-.15,.95,.1],dist:3.7,yaw:-.7,
+  base:{},keys:[{q:{lk:0,sx:0,sz:0,c:.1},h:.5,lab:'De pie al lado de la silla'},{q:{lk:1,sx:0,sz:0,c:.6},d:1,lab:'Levanta el pie sano'},
+    {q:{lk:1,sx:.012,sz:.008,c:.8},d:1.1,lab:'Mantén el equilibrio · 30 s'},{q:{lk:1,sx:-.01,sz:-.008,c:.8},d:1.2,lab:'Mantén el equilibrio · 30 s'},{q:{lk:1,sx:.008,sz:-.004,c:.8},d:1.1,lab:'Mantén el equilibrio · 30 s'},
+    {q:{lk:1,sx:0,sz:0,c:.6},d:.8,lab:'Mantén el equilibrio · 30 s'},{q:{lk:0,sx:0,sz:0,c:.1},d:1,lab:'Baja el pie'}],
+  init:(c0,ex)=>{SX=-.62;SZ=.02},
+  adjust:(q,c)=>{const A=flat(-.1,0,-6,0).ik.A,H=c.H(-1),x=-.07*q.lk+q.sx,z=q.sz,hx=H[0]+(x-q.pel[0]),hz=H[2]+(z-q.pel[2]),dx=hx-A[0],dz=hz-A[2],t=A[1]+Math.sqrt(.862**2-dx*dx-dz*dz);return [x-q.pel[0],t-H[1],z-q.pel[2]]},
+  legs:(q,c)=>{const B=flat(.1,0,6,0,[0,.1,1]),e=solveLeg(1,{fk:{hf:35,kn:65,ha:2,af:10}},c),k=ease(q.lk),A=add(mixv(B.ik.A,e.A,k),[0,.04*Math.sin(Math.PI*k),0]);
+    return {L:{ik:{A,f:nrm(mixv(B.ik.f,e.ft.z,k)),u:nrm(mixv(B.ik.u,e.ft.y,k)),pole:[0,.2,1]}},R:flat(-.1,0,-6,0,[0,.1,1])}},
+  arms:q=>({L:{fk:{sf:8,sa:lerp(8,22,q.lk),el:12,pr:70}},R:{fk:{sf:10,sa:lerp(8,26,q.lk),el:14,pr:70}}}),
+  eq:(q,c,x)=>{const r=x.arms[1];return [...sillaAtras(SX,SZ,.86),FLOOR()]},sup:['foot'],
+  rules:[{t:'Pelvis nivelada',f:(a,x)=>Math.abs(x.legs[0].H[1]-x.legs[1].H[1])<=.02},{t:'Rodilla de apoyo un poco blanda',f:a=>a.kneeR>=2&&a.kneeR<=16},
+         {t:'Tronco derecho',f:(a,x)=>ang(x.c.thorax.y,[0,1,0])<=5},R_.info('Progresa con ojos cerrados o sobre un cojín')],mob:['tobillo','cadera']}})(),
+
+/* cad01 · abducción de cadera acostado de lado (sobre el lado izquierdo, sube la pierna derecha) */
+{id:'kAbdLado',grp:'k',n:'Abducción de cadera de lado',sub:'Pierna de abajo doblada · sube la de arriba estirada',P:['gluteo:R'],Sx:[],cam:[-.15,.3,.1],dist:4.2,yaw:-.35,
+  base:{pel:[0,.222,0],rr:-90,nl:-8},keys:[{q:{u:0,c:.2},h:.5,lab:'De lado, la pierna de abajo doblada'},{q:{u:1,c:1},d:1.5,h:.6,lab:'Sube la pierna de arriba, pie mirando al frente'},{q:{u:0,c:.2},d:2.2,lab:'Baja lento'}],
+  legs:q=>({L:{fk:{hf:42,kn:82,ha:0,af:8}},R:{fk:{hf:-6,kn:2,ha:lerp(-3,32,ease(q.u)),af:10}}}),
+  arms:()=>({L:{fk:{sf:174,sa:14,el:18,pr:40}},R:palm([.4,.017,.3],-1,[-.2,.6,-1],[0,0,1])}),
+  eq:()=>[FLOOR()],sup:['foot','shin','thigh','pelvis','lumbar','thorax','arm','fore','hand','head'],
+  rules:[{t:'Pierna de arriba estirada',f:a=>a.kneeR<=5},{t:'Sube unos 30°, sin pasarse',f:(a,x)=>x.q.c<.97?(a.hipAR<=36):(a.hipAR>=26&&a.hipAR<=36)},
+         {t:'Pie mirando al frente, no al techo',f:(a,x)=>Math.abs(x.legs[1].ft.z[1])<=.3},{t:'Pierna un poco atrás, no adelante',f:a=>a.hipFR<=2},
+         {t:'Cadera apilada, sin rodar hacia atrás',f:(a,x)=>Math.abs(x.c.pelvis.z[1])<=.1},R_.info('Baja lento en 2–3 s')],mob:['cadera']},
+
+/* cad10 · puente a una pierna: la pierna libre estirada en línea con el otro muslo, pelvis nivelada */
+{id:'kPuenteUna',grp:'k',n:'Puente a una pierna',sub:'Boca arriba · sube con una pierna',P:['gluteo:R'],Sx:['isquios:R','core'],cam:[0,.35,0],dist:3.4,yaw:-1.35,
+  base:{pel:[0,.12,0],rp:-90,nf:18},keys:[{q:{rp:-90,c:.1},h:.5,lab:'Una pierna doblada, la otra estirada'},{q:{rp:-113,c:1},d:1.4,h:.8,lab:'Sube la cadera con la pierna doblada'},{q:{rp:-90,c:.1},d:1.8,lab:'Baja lento'}],
+  adjust:(q,c)=>{const S=c.Sm();return [0,.145-S[1],-.42-S[2]]},
+  legs:(q,c)=>{const R=flat(-.13,.38,-6,0,[-.3,1,.3]),l=solveLeg(-1,R,c),v=nrm(sub(l.K,l.H)),hf=Math.atan2(dot(v,c.pelvis.z),-dot(v,c.pelvis.y))*DG;return {L:{fk:{hf,kn:2,ha:2,af:12}},R}},
+  arms:()=>both(s=>palm([s*.25,.017,.1],s,[s,.3,0],[0,0,1])),
+  eq:()=>[FLOOR()],sup:['foot','hand','fore','arm','thorax','head','pelvis','lumbar','thigh','shin'],
+  rules:[{t:'Pelvis nivelada, no se cae hacia un lado',f:(a,x)=>Math.abs(x.legs[0].H[1]-x.legs[1].H[1])<=.015},
+         {t:'Pierna libre estirada y en línea con el otro muslo',f:a=>a.kneeL<=6&&Math.abs(a.hipFL-a.hipFR)<=6},
+         {t:'Arriba: hombro, cadera y rodilla en línea',f:(a,x)=>x.q.c<.95?null:Math.abs(a.hipFR)<=15},R_.info('Empuja con el talón; baja lento')],mob:['cadera']},
+
+/* cad14 · estocada con control: paso adelante, baja la rodilla de atrás, vuelve */
+{id:'kEstocada',grp:'k',n:'Estocada con control',sub:'Paso adelante · rodilla alineada con el pie',P:['gluteo:R','cuad:R'],Sx:['aductores:R'],cam:[0,.85,.25],dist:3.9,yaw:-1.3,
+  base:{},keys:[{q:{p:0,c:.1},h:.4,lab:'De pie'},{q:{p:1,c:.4},d:.9,lab:'Da un paso adelante'},{q:{p:2,c:1},d:1.4,h:.3,lab:'Baja la rodilla de atrás hacia el suelo'},{q:{p:3,c:.5},d:1.1,lab:'Sube empujando con la pierna de adelante'},{q:{p:4,c:.1},d:.9,lab:'Vuelve al inicio'}],
+  pre:q=>{const p=q.p,st=p<=1?ease(p):p>=3?ease(4-p):1,dn=p<=1?0:p<=2?ease(p-1):p<=3?ease(3-p):0;q.st=st;q.dn=dn;
+    q.pel=[0,lerp(lerp(.955,.872,st),.55,dn),lerp(0,.32,st)];q.rp=lerp(2,5,st);q.nf=-q.rp*.7;q.hlb=lerp(0,22,st)+lerp(0,30,dn)},
+  legs:q=>{const F=flat(-.1,0,-4,0),T=flat(-.1,.72,-4,0),k=q.st,mid=q.p<=1||q.p>=3,A=add(mixv(F.ik.A,T.ik.A,k),[0,mid?.1*Math.sin(Math.PI*k):0,0]);
+    return {L:flat(.1,0,4,q.hlb,[0,.1,1]),R:{ik:{A,f:T.ik.f,u:T.ik.u,pole:[0,.1,1]}}}},
+  arms:()=>both(s=>REST(s)),
+  eq:()=>[FLOOR()],sup:['foot'],
+  rules:[{t:'Rodilla de adelante alineada con el pie',f:(a,x)=>{const l=x.legs[1];return Math.abs(l.K[0]-l.A[0])<=.045}},
+         {t:'Rodilla de adelante sobre el tobillo',f:(a,x)=>x.q.c<.97?null:ang(sub(x.legs[1].K,x.legs[1].A),[0,1,0])<=15},
+         {t:'Tronco erguido',f:(a,x)=>ang(x.c.thorax.y,[0,1,0])<=10},{t:'Rodilla de atrás cerca del suelo, sin golpear',f:(a,x)=>x.q.c<.97?null:x.legs[0].K[1]<=.22&&x.legs[0].K[1]>=.07},
+         R_.info('Paso largo; empuja con el talón de adelante')],mob:['cadera','rodilla']},
+
+/* rod13 · sentadilla búlgara: pie de atrás apoyado en la punta sobre un banco */
+{id:'kBulgara',grp:'k',n:'Sentadilla búlgara',sub:'Empeine de atrás en un banco · baja la rodilla de atrás',P:['cuad:R','gluteo:R'],Sx:[],cam:[0,.75,0],dist:3.9,yaw:-1.3,
+  base:{},keys:[{q:{u:0,c:.3},h:.4,lab:'Empeine de atrás sobre el banco, peso adelante'},{q:{u:1,c:1},d:2,h:.3,lab:'Baja la rodilla de atrás hacia el suelo'},{q:{u:0,c:.3},d:1.4,lab:'Sube empujando con la pierna de adelante'}],
+  pre:q=>{const e=ease(q.u);q.pel=[-.02,lerp(.89,.56,e),lerp(.24,.1,e)];q.rp=lerp(12,20,e);q.nf=-q.rp*.7},
+  legs:(q,c)=>{/* empeine apoyado en el banco: el pie gira sobre el empeine y el tobillo se queda dentro de su rango */
+    const Dw=[.11,.46,-.40],P=[0,-1,.3],wr=v=>((v+180)%360+360)%360-180;let ps=190*D,f,u,A;
+    for(let i=0;i<4;i++){f=[0,Math.sin(ps),Math.cos(ps)];u=[0,Math.cos(ps),-Math.sin(ps)];A=sub(Dw,add(mS(f,.09),mS(u,-.009)));
+      const g=solveLeg(1,{ik:{A,f,u,pole:P}},c),us=nrm(sub(g.K,A)),b=Math.atan2(us[1],us[2]),ak=90-wr((b-190*D)*DG);ps=ak<-45?b-135*D:ak>5?b-85*D:190*D}
+    return {L:{ik:{A,f,u,pole:P}},R:flat(-.11,.5,-4,0,[0,.1,1])}},
+  arms:()=>both(s=>REST(s)),
+  eq:()=>[box([0,.225,-.52],[.28,.225,.2],'el banco',{sup:['foot','shin'],col:PAD}),FLOOR()],sup:['foot'],
+  rules:[{t:'Rodilla de adelante alineada con el pie',f:(a,x)=>{const l=x.legs[1];return Math.abs(l.K[0]-l.A[0])<=.045}},
+         {t:'La rodilla no pasa mucho la punta del pie',f:(a,x)=>x.legs[1].K[2]<=x.legs[1].A[2]+.18},
+         {t:'Baja hasta el muslo casi paralelo',f:(a,x)=>x.q.c<.97?null:a.hipFR>=70},{t:'Tronco firme, inclinación leve',f:(a,x)=>ang(x.c.thorax.y,[0,1,0])<=22},
+         R_.info('El peso va en la pierna de adelante')],mob:['rodilla','cadera']},
+
+/* rod10 · curl de isquiotibiales de pie, apoyado en una silla */
+{id:'kCurlPie',grp:'k',n:'Curl de isquiotibiales de pie',sub:'Apoyado en una silla · talón al glúteo',P:['isquios:R'],Sx:['gemelos:R'],cam:[0,.8,.1],dist:3.6,yaw:-1.35,
+  base:{pel:[.035,.955,0]},keys:[{q:{u:0,c:.2},h:.4,lab:'Manos en el respaldo, cadera quieta'},{q:{u:1,c:1},d:1.4,h:.5,lab:'Dobla la rodilla, talón al glúteo'},{q:{u:0,c:.2},d:3,lab:'Baja lento · 3 s'}],
+  legs:q=>({L:flat(.1,0,6,0,[0,0,1]),R:{fk:{hf:2,kn:lerp(4,100,ease(q.u)),af:lerp(2,15,q.u),ha:0}}}),
+  arms:()=>both(s=>grip([s*.14,.88,.3],[1,0,0],[0,-.3,1],[s*.6,-1,-.3])),
+  eq:()=>[...sillaAtras(0,.3,.88),FLOOR()],sup:['foot'],
+  rules:[{t:'Muslo vertical, cadera quieta',f:a=>Math.abs(a.hipFR)<=8},{t:'Talón hacia el glúteo arriba',f:(a,x)=>x.q.c<.97?null:a.kneeR>=90},
+         {t:'Tronco derecho',f:(a,x)=>ang(x.c.thorax.y,[0,1,0])<=6},R_.info('Baja lento en 3 s')],mob:['rodilla']},
+
+/* rod16 · peso muerto a una pierna: bisagra de cadera, espalda recta, pierna libre en línea con el tronco */
+{id:'kPesoMuertoUna',grp:'k',n:'Peso muerto a una pierna',sub:'Bisagra de cadera · espalda recta',P:['isquios:R','gluteo:R'],Sx:['lumbar'],cam:[0,.8,-.05],dist:3.9,yaw:-1.35,
+  base:{},keys:[{q:{h:0,c:.2},h:.5,lab:'De pie en una pierna, rodilla suave'},{q:{h:1,c:1},d:2.2,h:.4,lab:'Inclina el tronco y lleva la otra pierna atrás'},{q:{h:0,c:.4},d:1.6,lab:'Vuelve arriba apretando el glúteo'}],
+  pre:q=>{const e=ease(q.h),al=lerp(2,12,e);q.rp=lerp(2,72,e);q.kn=lerp(5,20,e);q.hf=q.rp+al;q.af=q.kn-al;q.nf=0},
+  adjust:(q,c)=>{const t=flat(-.1,0,0,0).ik.A,l=solveLeg(-1,{fk:{hf:q.hf,kn:q.kn,af:q.af}},c);return sub(t,l.A)},
+  legs:q=>({L:{fk:{hf:lerp(-4,-3,q.h),kn:lerp(28,4,ease(q.h)),ha:2,af:10}},R:{fk:{hf:q.hf,kn:q.kn,af:q.af}}}),
+  arms:q=>both(s=>({fk:{sf:q.rp-3,sa:5,el:6,pr:70}})),
+  eq:()=>[FLOOR()],sup:['foot'],
+  rules:[{t:'Espalda recta',f:a=>Math.abs(a.lf)<=4},{t:'Rodilla de apoyo un poco doblada',f:a=>a.kneeR>=3&&a.kneeR<=25},
+         {t:'Pierna libre en línea con el tronco',f:(a,x)=>x.q.c<.97?null:a.kneeL<=8&&Math.abs(a.hipFL)<=10},
+         {t:'Baja hasta el tronco casi horizontal',f:(a,x)=>x.q.c<.97?null:ang(x.c.thorax.y,[0,1,0])>=60},
+         {t:'Cadera cuadrada, sin abrirse',f:(a,x)=>Math.abs(x.c.pelvis.x[1])<=.05},R_.info('Mira al suelo, cuello en línea con la espalda')],mob:['cadera']},
+
+/* lum04 · postura del niño: de cuatro apoyos a sentarse en los talones, brazos adelante */
+{id:'kNino',grp:'k',n:'Postura del niño',sub:'De rodillas, glúteos a los talones',P:[],St:['dorsal','lumbar'],Sx:[],cam:[0,.4,-.02],dist:3.5,yaw:-1.4,
+  base:{pel:[0,.52,-.18],rp:80},keys:[{q:{w:0,c:0},h:.5,lab:'En cuatro apoyos'},{q:{w:1,c:1},d:2.2,h:2.5,lab:'Siéntate hacia los talones, brazos adelante · 30 s'},{q:{w:0,c:0},d:1.8,lab:'Vuelve a cuatro apoyos'}],
+  init:(c0,ex)=>{ex.G=[1,-1].map(s=>{const S=c0.S(s);return [S[0],0,S[2]+.1]});ex.K=[1,-1].map(s=>{const H=c0.H(s);return [H[0],0,H[2]-.42]})},
+  pre:q=>{const e=ease(q.w);q.pel=mixv([0,.52,-.18],[0,.41,-.47],e);q.rp=lerp(80,84,e);q.lf=lerp(0,26,e);q.tf=lerp(0,10,e);q.nf=lerp(0,18,e)},
+  legs:(q,c,x,ex)=>({L:tuck(ex.K[0][0],ex.K[0][2]),R:tuck(ex.K[1][0],ex.K[1][2])}),
+  arms:(q,c,x,ex)=>{const e=ease(q.w),G=i=>{const S=c.S(i?-1:1),y=S[1]-.03;return mixv(ex.G[i],[S[0],0,S[2]+Math.sqrt(Math.max(0,.615*.615-y*y))],e)};
+    return {L:{ik:{G:G(0),h:[0,0,1],n:[0,-1,0],pole:[.3,.6,-1],flat:1}},R:{ik:{G:G(1),h:[0,0,1],n:[0,-1,0],pole:[-.3,.6,-1],flat:1}}}},
+  eq:()=>[FLOOR()],sup:['foot','hand','shin','thigh','head'],
+  rules:[{t:'Glúteos hacia los talones',f:(a,x)=>x.q.c<.97?null:x.c.pelvis.o[1]<=.43},{t:'Brazos estirados adelante',f:(a,x)=>x.q.c<.97?null:Math.max(a.elbL,a.elbR)<=25},
+         {t:'Frente cerca del suelo',f:(a,x)=>x.q.c<.97?null:L2W(x.c.neck,[0,.17,.09])[1]<=.2},R_.info('Si molesta la rodilla, pon un cojín'),R_.info('Respira profundo y suelta la espalda')],mob:['columna','hombro']},
+);
+
+/* lum12 · plancha lateral sobre el antebrazo izquierdo: con rodillas (para partir) y completa */
+[[1,'kPlanchaLatRod','Con rodillas'],[0,'kPlanchaLat','Completa']].map(([rod,id,vn])=>{let TH=12,LL0=20;const TGT=[.0,.35,0],
+  legs=()=>both(s=>({fk:{hf:rod?-4:-3,kn:rod?92:2,ha:-6,af:10}})),
+  place=q=>{let c=chain(q);q.pel=add(q.pel,sub(TGT,c.S(1)));return chain(q)},
+  baja=(q,c)=>{const L=solveLeg(1,legs().L,c);return rod?L.K[1]:L.A[1]};
+  return {id,grp:'k',n:'Plancha lateral',var:vn,sub:vn+' · apoyado en el antebrazo',P:['core'],Sx:['gluteo:L','lumbar'],cam:[-.2,.3,.1],dist:4.2,yaw:rod?.55:.05,
+  base:{pel:[0,.2,0],rr:-90},keys:[{q:{l:0,c:.2},h:.5,lab:'De lado, codo bajo el hombro'},{q:{l:1,c:1},d:1.2,h:2.5,lab:'Sube la cadera en línea recta · mantén 20–30 s'},{q:{l:0,c:.2},d:1.4,lab:'Baja lento'}],
+  init:(c0,ex)=>{const q0={...c0.q};let lo=0,hi=35;for(let i=0;i<30;i++){const m=(lo+hi)/2,c=place({...q0,rr:-90+m,ll:0,tl:0});if(baja(null,c)>(rod?.06:.05))hi=m;else lo=m}TH=(lo+hi)/2;
+    lo=0;hi=45;for(let i=0;i<30;i++){const m=(lo+hi)/2,c=place({...q0,rr:-90,ll:m,tl:m*.6});if(c.pelvis.o[1]>.16)lo=m;else hi=m}LL0=(lo+hi)/2},
+  pre:q=>{const e=ease(q.l);q.rr=-90+TH*e;q.ll=LL0*(1-e);q.tl=q.ll*.6;q.nl=-q.ll*.3},
+  adjust:(q,c)=>sub(TGT,c.S(1)),
+  legs,
+  arms:(q,c)=>{const n=c.pelvis.x,h=nrm(perp(add(c.pelvis.z,mS(c.pelvis.y,-.6)),n)),G=L2W(c.pelvis,[-.165,.07,.02]);
+    return {L:palm([TGT[0],.012,TGT[2]+.31],1,[0,-1,-.2],[0,0,1]),R:{ik:{G:sub(sub(G,[0,.03,0]),mS(n,.03)),h,n,pole:[0,.6,-1],flat:1}}}},
+  eq:()=>[FLOOR()],sup:['foot','shin','thigh','pelvis','lumbar','thorax','arm','fore','hand','head'],
+  rules:[{t:'Cadera arriba en línea recta',f:(a,x)=>x.q.c<.97?null:Math.abs(x.q.ll)<=1&&x.c.pelvis.o[1]>=.2},
+         {t:'Codo bajo el hombro',f:(a,x)=>{const r=x.arms[0];return Math.abs(r.S[0]-r.E[0])<=.06&&Math.abs(r.S[2]-r.E[2])<=.06}},
+         {t:'Cuerpo de frente, sin girar',f:(a,x)=>Math.abs(x.c.pelvis.z[1])<=.1},R_.info(rod?'Empieza así; cuando aguantes 30 s, pasa a la completa':'Pies uno sobre otro; respira'),R_.info('Mantén 20–30 s por lado')],mob:['columna']}}).forEach(f=>KINE3D.push(f));
+
 /* ===== Cuerpo más humano (solo en Kine) =====
    Cambia solo el dibujo: piel, cabeza con pelo, mandíbula y orejas, pies con talón y dedos, rótulas, tendón de Aquiles
    y dedos en la mano abierta. La revisión de choques (verify) sigue usando el cuerpo original del motor. */
