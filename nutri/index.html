@@ -433,7 +433,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,tr.pl');i
 document.addEventListener('submit',e=>{const f=e.target;if(f.id==='fEntrar')GY.entrar(f);else if(f.id==='fGplan')GY.mandar(f)});
 
 /* ===== Cuenta en la nube: los datos se guardan en el servidor de YUNQUE Nutri (nutri/servidor/nutri.gs) ===== */
-const NUBE_API=''; // URL del servidor de YUNQUE Nutri (termina en /exec)
+const NUBE_API='https://script.google.com/macros/s/AKfycbxO8Bi5FvIMO-ie3H3CX-aAiIU1NrVYs--kKqM3jgxy4_1dW_XmAuyeMG9QEPck-o7Y/exec'; // URL del servidor de YUNQUE Nutri (termina en /exec)
 const ERRN={clave:'Usuario o clave incorrectos.',bloqueada:'Demasiados intentos. Espera 15 minutos.',codigo:'Ese código de activación no existe.',codigo_usado:'Ese código ya se usó.',existe:'Ese usuario ya existe. Elige otro.',clave_corta:'La clave debe tener al menos 8 caracteres.',datos:'Revisa los datos: usuario de 3 a 30 letras o números, sin espacios.',limite:'Demasiados intentos. Espera unos minutos.',red:'Sin conexión.',servidor:'El servidor tuvo un problema. Intenta de nuevo.',grande:'Tus datos pesan demasiado (revisa el tamaño del logo).',sesion:'Tu sesión venció. Entra de nuevo.'};
 const NB={ses:LSg.get('nube'),ver:LSg.get('ver'),sucio:!!LSg.get('sucio'),estado:'',ocupado:false,otra:false,t:null,rem:null,msg:'',
  on(){return !!(NUBE_API&&this.ses)},
