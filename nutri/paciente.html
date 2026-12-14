@@ -36,6 +36,7 @@ main{max-width:620px;margin:0 auto;padding:20px 16px 110px}
 .mut{color:var(--mut);font-size:14px}.note{font-size:13px;color:var(--mut)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 label{display:block;font-size:13px;color:var(--mut);font-weight:700}label>input,label>select,label>textarea{margin-top:4px;color:var(--ink);font-weight:400}
+nav[hidden]{display:none!important}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:5}
 nav button{flex:1;border:0;background:none;padding:10px 2px;font-size:12px;font-weight:700;color:var(--mut);border-radius:12px;cursor:pointer;min-height:48px;position:relative}
 nav button.on{color:var(--pri);background:var(--pri2)}
@@ -123,7 +124,7 @@ let rq='',rf='',rd=0,est=LS.get('estilo','eq'),SC={};
 const ERR={codigo:'Ese código no existe. Revísalo con tu nutricionista.',limite:'Demasiados intentos. Espera un rato.',red:'Sin conexión.',sesion:'Tu acceso ya no está activo. Pídele un código nuevo a tu nutri.',datos:'Revisa los datos.'};
 
 async function api(accion,extra){
- if(!API)return{ok:false,error:'red'};
+ if(!API||(ses&&ses.demo))return{ok:false,error:'red'};
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30000);
  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({accion},ses?{token:ses.token}:{},extra||{})),signal:ctl.signal});const j=await r.json();
   if(j.error==='sesion'){ses=null;LS.set('ses',null);msg=ERR.sesion;render()}return j}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}
@@ -131,15 +132,15 @@ async function api(accion,extra){
 
 /* registros: se guardan al tiro en el teléfono y se envían en orden; sin internet quedan en cola */
 function registrar(r,callado){r.id=r.id||uid();r.f=r.f||dia();r.h=r.h||hora();D.registros=(D.registros||[]).filter(x=>x.id!==r.id).concat(r);cola=cola.filter(x=>!(x.t==='r'&&x.r.id===r.id));cola.push({t:'r',r});guardar();if(!callado){render();enviar()}}
-function guardar(){LS.set('datos',D);LS.set('cola',cola)}
+function guardar(){if(ses&&ses.demo)return;LS.set('datos',D);LS.set('cola',cola)}
 async function enviar(){
- if(enviando||!cola.length||!ses)return;enviando=true;
+ if(enviando||!cola.length||!ses||ses.demo)return;enviando=true;
  while(cola.length){const x=cola[0];const j=x.t==='r'?await api('pac_registrar',{registro:x.r}):await api('pac_mensaje',{texto:x.texto,id:x.id});
   if(!j.ok&&(j.error==='red'||j.error==='limite'||j.error==='servidor'))break;cola.shift();LS.set('cola',cola)}
  enviando=false;
 }
 async function sync(){
- if(!ses)return;revisarHuawei();if(APP&&API){AndroidApp.guardarSesion(API,ses.token);if(RJ.n>0)leerReloj()}await enviar();const j=await api('pac_bajar');if(!j.ok)return;
+ if(!ses||ses.demo)return;revisarHuawei();if(APP&&API){AndroidApp.guardarSesion(API,ses.token);if(RJ.n>0)leerReloj()}await enviar();const j=await api('pac_bajar');if(!j.ok)return;
  const pend=new Set(cola.map(x=>x.t==='r'?x.r.id:x.id));
  const loc=(D&&D.registros||[]).filter(r=>pend.has(r.id)),locM=(D&&D.mensajes||[]).filter(m=>pend.has(m.id));
  const antes=D?(D.mensajes||[]).length:0;
@@ -165,6 +166,26 @@ function elegir(di,ci,nombre){
  const fac=Math.min(2,Math.max(.5,Math.round(obj/r.kcal*4)/4));return{id,r,fac,obj}}
 const cant=(q,u,fac)=>{const v=Math.round(q*fac*(u==='u'?2:1))/(u==='u'?2:1);return u==='u'?(v===.5?'½':String(v).replace('.5',' ½'))+' '+(v>1?'unidades':'unidad'):r0(q*fac)+' '+u};
 
+
+/* ---------- demo: para mostrar la app sin código (nada se envía) ---------- */
+function datosDemo(){const f=n=>{const d=new Date();d.setDate(d.getDate()-n);return dia(d)},R=[];
+ for(let i=6;i>=1;i--){R.push({id:'dr'+i,f:f(i),h:'23:59',tipo:'reloj',marca:'Automático',pasos:6000+i*700,act:180+i*30,sueno:6.5+(i%3)*.5,fc:58+i%3});
+  ['Desayuno','Almuerzo','Once','Cena'].forEach((c,k)=>{if((i+k)%4)R.push({id:'dc'+i+k,f:f(i),tipo:'cumple',comida:c,ok:true})});
+  R.push({id:'da'+i,f:f(i),tipo:'agua',vasos:5+i%4});if(i%2)R.push({id:'dp'+i,f:f(i),tipo:'peso',kg:+(74.2-(6-i)*.3).toFixed(1)})}
+ R.push({id:'dh',f:dia(),h:'08:10',tipo:'comida',comida:'Desayuno',texto:'Pan integral con palta y huevo, café con leche',kcal:420,p:19,c:38,gr:21,src:'ia'});
+ const it=(g,n,ej)=>({g,n,ej});
+ return{demo:true,perfil:{nombre:'Camila',nutri:'Nutricionista de ejemplo',consulta:'Consulta de ejemplo'},citas:[{id:'demo1',f:f(-4),h:'10:30',tipo:'Control',lugar:'Consulta de ejemplo'}],
+  pauta:{kcal:1600,prot:85,carb:190,gras:55,notas:'Tomar 2 litros de agua al día. Preferir preparaciones al horno o a la plancha.',metas:[{id:'agua',tipo:'agua',texto:'Días con 8 vasos de agua',obj:5},{id:'pasos',tipo:'pasos',texto:'Días con 8.000 pasos o más',obj:4},{id:'propia',tipo:'texto',texto:'Verduras en el almuerzo',obj:5}],
+   comidas:[{nombre:'Desayuno',kcal:380,items:[it('Cereales, papas y leguminosas frescas',1,'½ marraqueta, arroz o fideos cocidos, papa'),it('Lácteos bajos en grasa',1,'leche descremada, yogur light, quesillo'),it('Alimentos ricos en lípidos',.5,'palta, frutos secos, aceitunas')]},
+    {nombre:'Colación',kcal:130,items:[it('Frutas',2,'manzana, naranja, plátano, frutillas')]},
+    {nombre:'Almuerzo',kcal:520,items:[it('Cereales, papas y leguminosas frescas',2,'½ marraqueta, arroz o fideos cocidos, papa'),it('Carnes bajas en grasa',2,'pollo o pavo sin piel, pescado blanco, clara de huevo'),it('Verduras de consumo general',1,'zanahoria, betarraga, zapallo, porotos verdes'),it('Aceites y grasas',.5,'aceite vegetal, mantequilla')]},
+    {nombre:'Once',kcal:280,items:[it('Cereales, papas y leguminosas frescas',1,'½ marraqueta, arroz o fideos cocidos, papa'),it('Lácteos bajos en grasa',1,'leche descremada, yogur light, quesillo')]},
+    {nombre:'Cena',kcal:290,items:[it('Carnes bajas en grasa',1,'pollo o pavo sin piel, pescado blanco, clara de huevo'),it('Verduras de libre consumo',2,'lechuga, apio, pepino, tomate, acelga'),it('Cereales, papas y leguminosas frescas',1,'½ marraqueta, arroz o fideos cocidos, papa')]}]},
+  registros:R.concat({id:'dq',f:f(5),tipo:'cuestionario',objetivo:'Bajar de peso'}),
+  mensajes:[{id:'dm1',de:'pac',t:'Hola, ¿puedo cambiar el pan de la once por avena?',f:new Date(Date.now()-864e5).toISOString()},{id:'dm2',de:'nutri',t:'¡Sí! 1 porción = ½ taza de avena cocida. Vas muy bien con el agua 💪',f:new Date(Date.now()-8e7).toISOString()}]}}
+function entrarDemo(){ses={demo:true};if(APP){RJ.n=7;RJ.fondo=true;RJ.leido=new Date().toISOString()}D=datosDemo();cola=[];view='hoy';render();scrollTo(0,0)}
+function salirDemo(){ses=null;D=null;cola=[];LS.set('ses',null);LS.set('datos',null);LS.set('cola',[]);msg='';render()}
+
 /* ---------- vistas ---------- */
 function render(){
  const m=$('#main');$('#nav').hidden=!ses;
@@ -174,13 +195,14 @@ function render(){
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  const noLeidos=(D.mensajes||[]).filter(x=>x.de==='nutri'&&x.f>LS.get('visto','')).length;
  $('#nav [data-v=mensajes]').innerHTML='Mensajes'+(noLeidos&&view!=='mensajes'?'<i></i>':'');
- m.innerHTML={hoy:vHoy,diario:vDiario,cocina:vCocina,progreso:vProgreso,mensajes:vMensajes}[view]();
+ m.innerHTML=(ses.demo?`<div class="card" style="background:var(--acc);color:#fff;border:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px"><b>Modo demo · datos de ejemplo</b><button class="btn" data-demosal="1" style="min-height:38px">Salir</button></div>`:'')+{hoy:vHoy,diario:vDiario,cocina:vCocina,progreso:vProgreso,mensajes:vMensajes}[view]();
  if(view==='progreso')curva();
  if(view==='mensajes'){LS.set('visto',(D.mensajes.at(-1)||{}).f||'');const b=$('.msgs');if(b&&b.lastElementChild)b.lastElementChild.scrollIntoView({block:'end'})}
 }
 function vEntrar(){return `<div class="welcome"><b>YUNQUE Nutri</b><span>Tu pauta, tus recetas y tu nutri, en el bolsillo.</span></div>
  <form id="fEntrar" class="card" style="display:grid;gap:12px"><label>Código que te dio tu nutricionista<input name="codigo" placeholder="ABCDE-12345" autocapitalize="characters" autocomplete="off" required value="${esc(LS.get('codigo',''))}"></label><button class="btn p">Entrar</button></form>
- ${msg?`<p class="card" style="color:var(--acc)">${esc(msg)}</p>`:''}${API?'':'<p class="note">Esta app todavía no está conectada al servidor.</p>'}<p class="note">Tus datos los ve solo tu nutricionista.</p>`}
+ ${msg?`<p class="card" style="color:var(--acc)">${esc(msg)}</p>`:''}${API?'':'<p class="note">Esta app todavía no está conectada al servidor.</p>'}<p class="note">Tus datos los ve solo tu nutricionista.</p>
+ <div class="card" style="text-align:center"><p class="mut" style="margin:0 0 10px">¿Todavía no tienes código? Mira cómo funciona.</p><button class="btn" data-demo="1" style="width:100%">Ver demo</button></div>`}
 
 function anillo(v,max){const pct=max?Math.min(1,v/max):0,R=52,C=2*Math.PI*R;
  return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="12"/>${pct>0?`<circle cx="60" cy="60" r="${R}" fill="none" stroke="${v>max*1.05&&max?'var(--acc)':'currentColor'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 60 60)"/>`:''}<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="800" fill="currentColor">${r0(v)}</text><text x="60" y="78" text-anchor="middle" font-size="12" fill="currentColor" opacity=".8">kcal</text></svg>`}
@@ -309,7 +331,7 @@ window.__reloj=txt=>{let j;try{j=JSON.parse(txt)}catch(e){return}if(!j||j.error|
  RJ.leido=j.leido||new Date().toISOString();LS.set('relojLeido',RJ.leido);if(n)enviar();if(!$('#md').classList.contains('on'))render()};
 const FUENTES='Mi Fitness (Xiaomi y Redmi), Zepp (Amazfit), Samsung Health, Garmin Connect, Fitbit, Polar o Google Fit';
 const HW={disponible:false,conectado:false,ultima:''};
-async function revisarHuawei(){if(!ses||!API)return;const j=await api('pac_huawei');if(j.ok){Object.assign(HW,j);if(view==='hoy')render()}}
+async function revisarHuawei(){if(!ses||!API||ses.demo)return;const j=await api('pac_huawei');if(j.ok){Object.assign(HW,j);if(view==='hoy')render()}}
 const urlHuawei=()=>API+'?hw=inicio&t='+encodeURIComponent(ses.token);
 function vHuawei(){if(!HW.disponible&&!HW.conectado)return'';
  return HW.conectado?`<div class="row" style="margin-top:10px;justify-content:space-between"><span class="mut">✓ Huawei Health conectado${HW.ultima?' · '+new Date(HW.ultima).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</span><button class="btn" data-hwq="1">Desconectar</button></div>`
@@ -399,6 +421,8 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.v){view=d.v;render();scrollTo(0,0)}
  else if(d.cerrar)cerrar();
+ else if(d.demo)entrarDemo();
+ else if(d.demosal)salirDemo();
  else if(d.cumple){const x=ultimo(hoyR(),r=>r.tipo==='cumple'&&r.comida===d.cumple);registrar({tipo:'cumple',comida:d.cumple,ok:!(x&&x.ok)})}
  else if(d.vasos!=null)registrar({tipo:'agua',vasos:+d.vasos});
  else if(d.abrir)abrirEsc(d.abrir);
@@ -451,7 +475,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
 /* el enlace que manda la nutri trae el código: …/paciente.html#c=ABCDE-12345 */
 const hc=location.hash.match(/^#c=([A-Za-z0-9-]{10,12})$/);if(hc&&!ses)LS.set('codigo',hc[1].toUpperCase());
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});setInterval(sync,90000);
-if(APP)AndroidApp.relojRevisar();
+if(APP&&!(ses&&ses.demo))AndroidApp.relojRevisar();
 window.YNP={get D(){return D},sync};   /* para las pruebas automáticas */
 render();sync();
 }
