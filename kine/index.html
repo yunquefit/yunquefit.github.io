@@ -47,6 +47,13 @@ h1{font-size:28px;line-height:1.1;margin:8px 0 6px}h2{font-size:20px;margin:22px
 .tag.f1{color:#93c5fd}.tag.f2{color:#86efac}.tag.f3{color:#fde047}.tag.f4{color:#fdba74}
 .fase{background:var(--pan);border:1px solid var(--li);border-radius:14px;padding:14px;margin:10px 0}
 .fase h3{margin:0 0 4px;font-size:17px}
+.lnk{background:none;border:0;color:var(--ac);text-decoration:underline;padding:0;font:inherit;cursor:pointer}
+.dolor{display:flex;gap:4px;margin:6px 0 10px}.dolor button{flex:1;min-width:0;height:38px;border-radius:8px;border:1px solid var(--li);background:var(--pan2);color:var(--ink);font-weight:700;font-size:14px;padding:0}
+.dolor button.on{background:var(--ac);color:#04221e;border-color:var(--ac)}
+.avd{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:10px 0 4px}.avd div{text-align:center;font-size:10px;color:var(--mut)}
+.avd .bar{height:46px;background:var(--pan2);border-radius:5px;position:relative;overflow:hidden;margin-bottom:3px}.avd .bar i{position:absolute;left:0;right:0;bottom:0;background:var(--ac);border-radius:5px 5px 0 0}
+.avd .dl{display:block;font-weight:700;font-size:11px;color:var(--ink)}.avd .dl.m{color:#fbbf24}.avd .dl.a{color:var(--al)}
+.avn{border-left:3px solid var(--li);padding:2px 0 2px 8px;margin:6px 0}
 .btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;background:var(--ac);color:#04221e;font-weight:700;cursor:pointer}
 .btn.sec{background:var(--pan2);color:var(--ink);border:1px solid var(--li)}
 .btn.al{background:var(--al);color:#1f0d00}
@@ -302,13 +309,13 @@ function vistaPlan(){
  <textarea class="fld" id="nota" rows="2" placeholder="Indicaciones (ej.: 3 veces por semana, hielo después)">${esc(plan.nota)}</textarea>
  ${plan.items.length?plan.items.map((it,i)=>{const x=get(it.id);return x?`<div class="pl">${thumb(x)}<div style="flex:1"><b>${esc(x.n)}</b><br><input data-dosis="${i}" value="${esc(it.d)}" aria-label="Dosis"></div><button class="btn sec" data-quitar="${i}" aria-label="Quitar">✕</button></div>`:''}).join(''):'<div class="vacio">La pauta está vacía. Abre un ejercicio y toca «Agregar a la pauta».</div>'}
  <div class="row" style="margin-top:12px"><button class="btn" id="wsp" ${plan.items.length?'':'disabled'}>Enviar por WhatsApp</button>${plan.socio&&G.ok()?`<button class="btn" data-genv="${esc(plan.socio)}">Enviar a su app YUNQUE</button>`:''}<button class="btn sec" id="copiar">Copiar link</button><button class="btn sec" id="guardarP">Guardar paciente</button><button class="btn sec" id="nueva">Pauta nueva</button></div>
- <p class="mut small" id="msg"></p></div>`;
+ <p class="mut small" id="msg"></p>${plan.av?`<div class="fase" style="margin-top:14px"><h3>📈 Avance del paciente</h3><p class="mut small" style="margin:0 0 8px">Lo que el paciente marca en su pauta, si aceptó compartirlo.</p><button class="btn sec" id="verAv">Ver avance</button><div id="avVer"></div></div>`:''}</div>`;
  if(!$('#dlg').open)$('#dlg').showModal();
 }
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
 function linkPlan(){
- const p={p:plan.pac,n:plan.nota,e:plan.items.map(i=>[i.id,i.d,vid(i.id)||''])};
+ const p={p:plan.pac,n:plan.nota,a:avId(),e:plan.items.map(i=>[i.id,i.d,vid(i.id)||''])};
  return location.href.split('#')[0]+'#plan-'+b64e(JSON.stringify(p));
 }
 let pacPlan=null;
@@ -317,7 +324,74 @@ function vistaPaciente(){
  return `<h1>${p.p?'Hola, '+esc(p.p.split(' ')[0]):'Tu pauta de ejercicios'}</h1>${p.n?`<div class="warn">${esc(p.n)}</div>`:''}
  <p class="mut">Toca un ejercicio para ver cómo se hace. Marca los que vayas terminando hoy.</p>`+
  p.e.map(([id,d,v])=>{const x=get(id);if(!x)return'';if(v&&!vid(id))misVideos[id]=v;return `<div class="pl"><input type="checkbox" class="hecho" data-hecho="${esc(id)}" ${hechos[id]?'checked':''} aria-label="Hecho"><button class="card" style="border:0;padding:0;background:none" data-ver="${esc(id)}">${thumb(x)}<span class="ct"><b>${esc(x.n)}</b><span class="tag f${x.f||1}">${esc(d)}</span></span></button></div>`}).join('')+
- `<p class="mut small">Si algo te duele más de lo normal, para y avísale a tu kinesiólogo.</p>`;
+ (p.a?cajaAvance(p):'')+`<p class="mut small">Si algo te duele más de lo normal, para y avísale a tu kinesiólogo.</p>`;
+}
+/* ---------- Avance del paciente ----------
+   El link lleva un código al azar (p.a). Si el paciente acepta, cada día se envía qué marcó, su dolor (0–10) y un comentario.
+   No va nombre, RUT ni contacto. El kine lo ve con el mismo código desde la pauta guardada. */
+const hex32=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+const isoDia=(dd=0)=>{const d=new Date(Date.now()+dd*864e5),z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+function avId(){
+ if(plan.av)return plan.av;
+ plan.av=hex32();LS.set('plan',plan);
+ const ps=LS.get('pacientes',[]),i=plan.datos?ps.findIndex(x=>x.datos&&x.datos.id===plan.datos.id):-1;
+ if(i>=0&&!ps[i].av){ps[i].av=plan.av;LS.set('pacientes',ps)}
+ return plan.av;
+}
+function cajaAvance(p){
+ const c=LS.get('avComp-'+p.a,null),k=p.a+'-'+isoDia(),dol=LS.get('dolor-'+k,''),nota=LS.get('nota-'+k,'');
+ if(c===null)return `<div class="fase" id="avCaja"><h3>¿Tu kinesiólogo puede ver tu avance?</h3><p class="mut small" style="margin:0 0 10px">Vería qué ejercicios marcas cada día, cuánto dolor anotas y tu comentario. No se envía tu nombre ni otros datos tuyos. <a href="privacidad.html#avance" style="color:var(--ac)">Más detalles</a></p><div class="row"><button class="btn" data-avcomp="1">Sí, compartir</button><button class="btn sec" data-avcomp="0">No, solo en mi teléfono</button></div></div>`;
+ return `<div class="fase" id="avCaja"><h3>¿Cómo te sentiste hoy?</h3><p class="mut small" style="margin:0">Dolor durante los ejercicios: 0 es nada, 10 es el máximo.</p>
+ <div class="dolor" role="group" aria-label="Dolor de hoy">${Array.from({length:11},(_,i)=>`<button class="${dol!==''&&+dol===i?'on':''}" data-dolor="${i}" aria-pressed="${dol!==''&&+dol===i}">${i}</button>`).join('')}</div>
+ <input class="fld" id="avNota" maxlength="200" placeholder="Comentario para tu kinesiólogo (opcional)" value="${esc(nota)}">
+ <p class="mut small" style="margin:8px 0 0">${c?`Tu kinesiólogo ve lo que marcas. <span id="avSync"></span> <button class="lnk" data-avcomp="0">Dejar de compartir</button>`:`Tu avance queda solo en este teléfono. <button class="lnk" data-avcomp="1">Compartir con mi kinesiólogo</button>`}</p></div>`;
+}
+let avT=0;
+function programarAvance(){clearTimeout(avT);avT=setTimeout(enviarAvance,1200)}
+function enviarAvance(){
+ const p=pacPlan;if(!p||!p.a||LS.get('avComp-'+p.a,null)!==true)return;
+ const f=isoDia(),k=p.a+'-'+f,h=LS.get('hechos-'+new Date().toLocaleDateString('es-CL'),{}),ids=p.e.map(x=>x[0]);
+ const dol=LS.get('dolor-'+k,'');
+ pendAv(p.a+'|'+f,{accion:'avance_subir',app:'Kine',id:p.a,fecha:f,hechos:ids.filter(i=>h[i]),total:ids.length,dolor:dol===''?'':+dol,nota:LS.get('nota-'+k,'')});
+}
+function pendAv(clave,b){const q=LS.get('avPend',{});q[clave]=b;LS.set('avPend',q);flushAv()}
+let avOcupado=false;
+async function flushAv(){
+ if(avOcupado)return;avOcupado=true;let estado='';
+ try{for(const [k,b] of Object.entries(LS.get('avPend',{}))){
+  const j=await reg(b);
+  if(j.ok||j.error==='datos'){const q=LS.get('avPend',{});if(JSON.stringify(q[k])===JSON.stringify(b))delete q[k];LS.set('avPend',q);estado=j.ok?'Enviado ✓':estado}
+  else estado=j.error==='red'?'Sin señal: se envía cuando vuelva.':'Se envía más tarde.';
+ }}finally{avOcupado=false}
+ const el=$('#avSync');if(el)el.textContent=estado;
+}
+function borrarAvance(a){const q=LS.get('avPend',{});for(const k in q)if(k.startsWith(a+'|'))delete q[k];LS.set('avPend',q);pendAv(a+'|borrar',{accion:'avance_borrar',app:'Kine',id:a})}
+addEventListener('online',()=>flushAv());
+// Lo que ve el kine
+async function verAvance(){
+ const el=$('#avVer');if(!el||!plan.av)return;
+ el.innerHTML='<p class="mut small">Cargando el avance…</p>';
+ const j=await reg({accion:'avance_ver',app:'Kine',id:plan.av});
+ if($('#avVer'))$('#avVer').innerHTML=avanceHTML(j);
+}
+function avanceHTML(j){
+ if(!j.ok)return `<p class="mut small">${j.error==='red'?'Sin conexión. Prueba de nuevo cuando tengas señal.':j.error==='accion'?'El servidor todavía no tiene esta función: falta publicar su versión nueva (registro-4).':'No se pudo cargar el avance. Prueba de nuevo en un rato.'}</p>`;
+ const dias=j.dias||[];
+ if(!dias.length)return '<p class="mut small">Todavía no hay avance. Aparece cuando el paciente marca ejercicios en su pauta y acepta compartirlos.</p>';
+ const por={};dias.forEach(d=>por[d.fecha]=d);
+ const sem=['do','lu','ma','mi','ju','vi','sá'],col=[];let conEj=0;
+ for(let i=13;i>=0;i--){const f=isoDia(-i),d=por[f],dt=new Date(f+'T12:00'),r=d&&d.total?Math.min(1,d.hechos.length/d.total):0;
+  if(d&&d.hechos.length)conEj++;
+  const dl=d&&d.dolor!=null?`<span class="dl ${d.dolor>=7?'a':d.dolor>=4?'m':''}">${d.dolor}</span>`:'<span class="dl">·</span>';
+  col.push(`<div aria-label="${sem[dt.getDay()]} ${dt.getDate()}: ${d?d.hechos.length+' de '+d.total+' ejercicios':'sin registro'}${d&&d.dolor!=null?', dolor '+d.dolor:''}"><div class="bar"><i style="height:${Math.round(r*100)}%"></i></div>${dl}${sem[dt.getDay()]}<br>${dt.getDate()}</div>`)}
+ const dols=dias.filter(d=>d.dolor!=null),ult=dias[dias.length-1],uDol=dols.length?dols[dols.length-1].dolor:null;
+ const prom=dols.length?(dols.reduce((s,d)=>s+d.dolor,0)/dols.length).toFixed(1).replace('.',','):'';
+ const cuenta={};dias.forEach(d=>d.hechos.forEach(h=>cuenta[h]=(cuenta[h]||0)+1));
+ const filas=plan.items.map(it=>{const x=get(it.id);return x?`<div class="pl" style="padding:6px 10px;margin:4px 0"><span style="flex:1">${esc(x.n)}</span><b>${cuenta[it.id]||0}</b><span class="mut small">${(cuenta[it.id]||0)===1?'día':'días'}</span></div>`:''}).join('');
+ const notas=dias.filter(d=>d.nota).slice(-5).reverse().map(d=>`<div class="avn"><span class="mut small">${d.fecha.slice(8)}-${d.fecha.slice(5,7)}</span> ${esc(d.nota.replace(/^'/,''))}</div>`).join('');
+ return `<p style="margin:6px 0 0"><b>${conEj}</b> de los últimos 14 días con ejercicios${prom?` · dolor promedio <b>${prom}</b>/10${uDol!=null?` (último: ${uDol})`:''}`:''} · última vez ${ult.fecha.slice(8)}-${ult.fecha.slice(5,7)}</p>
+ <div class="avd">${col.join('')}</div><p class="mut small" style="margin:0 0 8px">Barra: parte de la pauta hecha ese día. Número: dolor de 0 a 10.</p>
+ <h3 style="margin:10px 0 4px;font-size:15px">Días que hizo cada ejercicio (últimos 30)</h3>${filas}${notas?`<h3 style="margin:12px 0 4px;font-size:15px">Comentarios del paciente</h3>${notas}`:''}`;
 }
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-v]');if(!t)return;
@@ -339,7 +413,7 @@ document.addEventListener('click',e=>{
  else if(ds.addles){D.rehab.filter(x=>x.i.includes(ds.addles)&&x.f<=2).forEach(x=>addPlan(x.id));render();vistaPlan()}
  else if(ds.quitar!==undefined){plan.items.splice(+ds.quitar,1);LS.set('plan',plan);vistaPlan();render()}
  else if(ds.abrir!==undefined){plan=JSON.parse(JSON.stringify(LS.get('pacientes',[])[+ds.abrir]));LS.set('plan',plan);render();vistaPlan()}
- else if(ds.borrar!==undefined){const ps=LS.get('pacientes',[]),p=ps.splice(+ds.borrar,1)[0];LS.set('pacientes',ps);if(p&&p.datos&&p.datos.enviado)borrarRemoto(p.datos.id);RESP.programar();render()}
+ else if(ds.borrar!==undefined){const ps=LS.get('pacientes',[]),p=ps.splice(+ds.borrar,1)[0];LS.set('pacientes',ps);if(p&&p.av)borrarAvance(p.av);if(p&&p.datos&&p.datos.enviado)borrarRemoto(p.datos.id);RESP.programar();render()}
  else if(t.id==='cerrar')$('#dlg').close();
  else if(t.id==='bPlan')vistaPlan();
  else if(t.id==='mas'){filtro.lim+=60;busca()}
@@ -348,6 +422,9 @@ document.addEventListener('click',e=>{
   const a=document.createElement('a');const w=fono(dat().wsp);a.href='https://wa.me/'+(w?w.slice(1):'')+'?text='+encodeURIComponent(txt);a.target='_blank';a.rel='noopener';a.click()}
  else if(t.id==='copiar'){navigator.clipboard?.writeText(linkPlan()).then(()=>$('#msg').textContent='Link copiado.',()=>$('#msg').textContent=linkPlan())}
  else if(t.id==='guardarP')guardarPaciente(t);
+ else if(t.id==='verAv')verAvance();
+ else if(ds.avcomp!==undefined&&pacPlan){const a=pacPlan.a,antes=LS.get('avComp-'+a,null);LS.set('avComp-'+a,ds.avcomp==='1');if(ds.avcomp==='1')enviarAvance();else if(antes===true)borrarAvance(a);render()}
+ else if(ds.dolor!==undefined&&pacPlan){const k='dolor-'+pacPlan.a+'-'+isoDia(),v=+ds.dolor;LS.set(k,LS.get(k,'')===v?'':v);const y=scrollY;render();scrollTo(0,y);programarAvance()}
  else if(t.id==='nueva'){plan={pac:'',nota:'',items:[]};LS.set('plan',plan);vistaPlan();render()}
 else if(t.id&&t.id.startsWith('resp'))RESP.clic(t);
 else G.clic(t,ds);
@@ -357,6 +434,7 @@ document.addEventListener('input',e=>{
  if(t.id==='q'){filtro.q=t.value;filtro.lim=60;busca()}
  else if(t.id==='pac'){plan.pac=t.value;LS.set('plan',plan)}
  else if(t.id==='nota'){plan.nota=t.value;LS.set('plan',plan)}
+ else if(t.id==='avNota'&&pacPlan){LS.set('nota-'+pacPlan.a+'-'+isoDia(),t.value.slice(0,200));programarAvance()}
  else if(t.dataset.dosis!==undefined){plan.items[+t.dataset.dosis].d=t.value;LS.set('plan',plan)}
  else if(DCAMPO[t.id]&&t.type!=='checkbox'){dat()[DCAMPO[t.id]]=t.value;LS.set('plan',plan);avisoDatos()}
 });
@@ -364,7 +442,7 @@ document.addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='fe'){filtro.e=t.value;busca()}else if(t.id==='fk'){filtro.k=t.value;busca()}
  else if(t.id==='dAut'){dat().ok=t.checked;LS.set('plan',plan);avisoDatos()}
- else if(t.dataset.hecho){const k='hechos-'+new Date().toLocaleDateString('es-CL'),h=LS.get(k,{});h[t.dataset.hecho]=t.checked;LS.set(k,h)}
+ else if(t.dataset.hecho){const k='hechos-'+new Date().toLocaleDateString('es-CL'),h=LS.get(k,{});h[t.dataset.hecho]=t.checked;LS.set(k,h);programarAvance()}
 });
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
 $('#dlg').addEventListener('close',()=>V3.parar());
@@ -590,6 +668,7 @@ function rutaInicial(){
 }
 rutaInicial();render();
 if(LS.get('borrarPend',[]).length)reintentarBorrados();
+if(Object.keys(LS.get('avPend',{})).length)flushAv();
 if(RESP.cod()&&LS.get('respPend',false))RESP.subir();
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

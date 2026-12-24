@@ -34,7 +34,16 @@ a{color:var(--ac)}b{color:#fff}
 </ul>
 
 <h2>El link de la pauta</h2>
-<p>El link que recibe el paciente lleva solo el nombre que escribió el kinesiólogo, los ejercicios con su dosis y la nota de la pauta. Nunca lleva el RUT, la fecha de nacimiento, el peso ni los datos de contacto. Quien tenga el link puede ver esa pauta, así que conviene mandarlo solo al paciente.</p>
+<p>El link que recibe el paciente lleva solo el nombre que escribió el kinesiólogo, los ejercicios con su dosis, la nota de la pauta y un código al azar para el avance. Nunca lleva el RUT, la fecha de nacimiento, el peso ni los datos de contacto. Quien tenga el link puede ver esa pauta, así que conviene mandarlo solo al paciente.</p>
+
+<h2 id="avance">El avance del paciente</h2>
+<p>Al abrir su pauta, el paciente elige si su kinesiólogo puede ver su avance. Solo si responde «Sí, compartir», cada día se envía al servidor de YUNQUE:</p>
+<ul>
+<li>el código al azar de esa pauta y la fecha;</li>
+<li>qué ejercicios marcó como hechos y cuántos tiene la pauta;</li>
+<li>el dolor que anotó, de 0 a 10, y su comentario, si escribió uno.</li>
+</ul>
+<p>No se envía su nombre, RUT ni datos de contacto. El kinesiólogo lo ve desde la pauta guardada en su teléfono, con el mismo código. El servidor guarda los últimos 60 días de cada pauta y el kinesiólogo ve los últimos 30. Si el paciente toca «Dejar de compartir», o el kinesiólogo borra al paciente, el avance se borra del servidor. Si responde «No», lo que marca queda solo en su teléfono.</p>
 
 <h2>Para qué se usan</h2>
 <p>Para que el kinesiólogo arme y siga la rehabilitación de su paciente y, si el paciente lo autoriza, para que su nutricionista o su gimnasio YUNQUE lo reconozcan como la misma persona. No se usan para publicidad, no se venden y no se entregan a terceros fuera de esas apps.</p>
@@ -44,7 +53,7 @@ a{color:var(--ac)}b{color:#fff}
 <p>Los videos de los ejercicios se muestran con el reproductor de YouTube en modo sin cookies; al reproducirlos, YouTube recibe que se vio ese video. Las fotos de la biblioteca se cargan desde GitHub (free-exercise-db).</p>
 
 <h2>Cuánto tiempo</h2>
-<p>Mientras el kinesiólogo mantenga al paciente en la app. Si el paciente retira la autorización o el kinesiólogo lo borra, sus datos se borran del servidor de YUNQUE y quedan solo en el teléfono (o desaparecen, si se borró al paciente). El respaldo se puede borrar desde la misma app.</p>
+<p>Mientras el kinesiólogo mantenga al paciente en la app. El avance del paciente se guarda hasta 60 días. Si el paciente retira la autorización o el kinesiólogo lo borra, sus datos se borran del servidor de YUNQUE y quedan solo en el teléfono (o desaparecen, si se borró al paciente). El respaldo se puede borrar desde la misma app.</p>
 
 <h2>Tus derechos</h2>
 <p>Los datos de salud son datos sensibles: por eso se piden con autorización expresa. Como paciente puedes pedir ver tus datos, corregirlos, borrarlos u oponerte a que se usen, conforme a la Ley 19.628 sobre protección de la vida privada y a la Ley 21.719 de protección de datos personales. Pídeselo a tu kinesiólogo o escríbenos.</p>
