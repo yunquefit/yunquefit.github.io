@@ -56,6 +56,10 @@ h1{font-size:28px;line-height:1.1;margin:8px 0 6px}h2{font-size:20px;margin:22px
 .avn{border-left:3px solid var(--li);padding:2px 0 2px 8px;margin:6px 0}
 .btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;background:var(--ac);color:#04221e;font-weight:700;cursor:pointer}
 .btn.sec{background:var(--pan2);color:var(--ink);border:1px solid var(--li)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ascta{border-color:var(--ac);margin:14px 0 0;background:linear-gradient(90deg,#2dd4bf1f,transparent)}.ascta b{font-size:18px;color:var(--ac)}
+.asc{display:grid;gap:10px;margin:14px 0 10px}.asm{max-width:86%;padding:10px 14px;border-radius:16px 16px 16px 5px;background:var(--pan);border:1px solid var(--li);justify-self:start;overflow-wrap:anywhere}.asm.u{justify-self:end;background:var(--pan2);border-radius:16px 16px 5px 16px}
+.asin{position:sticky;bottom:10px;display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--li);border-radius:16px;padding:6px 8px;z-index:4}.asin .fld{margin:0;border:0;background:none;flex:1}.asin:focus-within{border-color:var(--ac)}.asin .fld:focus{outline:0}
 .btn.al{background:var(--al);color:#1f0d00}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .les{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
@@ -102,7 +106,7 @@ details.fase summary{cursor:pointer}
 <body>
 <header><div class="logo">YUNQUE <b>Kine</b></div><div class="sp"></div><button class="btn sec" id="bPlan">Pauta <span class="badge" id="nPlan">0</span></button></header>
 <nav id="nav">
-<button data-v="inicio" class="on">Inicio</button><button data-v="lesiones">Por lesión</button><button data-v="zonas">Por zona</button><button data-v="biblio">Biblioteca completa</button><button data-v="pacientes">Pacientes</button><button data-v="gym">Mi gimnasio</button>
+<button data-v="inicio" class="on">Inicio</button><button data-v="asis">Asistente</button><button data-v="lesiones">Por lesión</button><button data-v="zonas">Por zona</button><button data-v="biblio">Biblioteca completa</button><button data-v="pacientes">Pacientes</button><button data-v="gym">Mi gimnasio</button>
 </nav>
 <main id="main"></main>
 <dialog id="dlg"></dialog>
@@ -152,6 +156,7 @@ function render(){
   <p class="mut">${D.rehab.length} ejercicios de rehabilitación por fase y ${D.biblio.length} de gimnasio. Busca, arma la pauta y mándasela al paciente por WhatsApp.</p>
   <input class="srch" id="q" placeholder="Busca un ejercicio, músculo o lesión" value="${esc(filtro.q)}">
   <div id="res"></div>
+  <button class="card ascta" data-v="asis"><span class="ct"><b>Asistente Kine</b><span>Escribe «manguito fase 2, 5 ejercicios en casa» y te arma el borrador de la pauta</span></span></button>
   <h2>Empieza por la zona</h2><div class="chips">${D.zonas.map(([k,n])=>`<button class="chip" data-zona="${k}">${esc(n)}</button>`).join('')}</div>
   <h2>Lesiones frecuentes</h2>${lesBtns(Object.keys(D.lesiones).slice(0,8))}
   <p><button class="btn sec" data-v="lesiones">Ver las ${Object.keys(D.lesiones).length} lesiones</button></p>${instalar()}`;
@@ -180,6 +185,8 @@ function render(){
  }else if(vista==='pacientes'){
   const ps=LS.get('pacientes',[]);
   m.innerHTML=`<h1>Pacientes</h1><p class="mut">Pautas guardadas en este teléfono.</p>`+RESP.tarjeta()+(ps.length?ps.map((p,i)=>`<div class="pl"><div style="flex:1"><b>${esc(p.pac||'Sin nombre')}</b><div class="mut small">${p.items.length} ejercicios · ${esc(p.fecha||'')}${resumenDatos(p.datos)}</div></div><button class="btn sec" data-abrir="${i}">Abrir</button><button class="btn sec" data-borrar="${i}" aria-label="Borrar">✕</button></div>`).join(''):`<div class="vacio">Todavía no guardas pautas. Arma una y toca «Guardar paciente».</div>`);
+ }else if(vista==='asis'){
+  m.innerHTML=AS.vista();
  }else if(vista==='gym'||vista.startsWith('gp:')){
   m.innerHTML='<p class="mut">Cargando…</p>';G.vista(m);
  }else if(vista==='paciente'){
@@ -302,13 +309,15 @@ const V3={v:null,cv:null,carga:null,
   else if(c==='joints'){S.joints=!S.joints;b.classList.toggle('on',S.joints)}}};
 window.V3=V3;V3.D=D; // para las pruebas automáticas
 function addPlan(id){const x=get(id);if(!x||plan.items.some(i=>i.id===id))return;plan.items.push({id,d:x.d||'3 x 12',v:vid(id)});LS.set('plan',plan)}
+const porRev=()=>!!(plan.asis&&!plan.rev&&plan.items.length);
 function vistaPlan(){
  $('#dlg').innerHTML=`<div class="x"><button class="btn sec" id="cerrar">Cerrar</button></div><div class="fic"><h2>Pauta del paciente</h2>
  <input class="fld" id="pac" placeholder="Nombre del paciente" value="${esc(plan.pac)}">
  ${formDatos()}
  <textarea class="fld" id="nota" rows="2" placeholder="Indicaciones (ej.: 3 veces por semana, hielo después)">${esc(plan.nota)}</textarea>
  ${plan.items.length?plan.items.map((it,i)=>{const x=get(it.id);return x?`<div class="pl">${thumb(x)}<div style="flex:1"><b>${esc(x.n)}</b><br><input data-dosis="${i}" value="${esc(it.d)}" aria-label="Dosis"></div><button class="btn sec" data-quitar="${i}" aria-label="Quitar">✕</button></div>`:''}).join(''):'<div class="vacio">La pauta está vacía. Abre un ejercicio y toca «Agregar a la pauta».</div>'}
- <div class="row" style="margin-top:12px"><button class="btn" id="wsp" ${plan.items.length?'':'disabled'}>Enviar por WhatsApp</button>${plan.socio&&G.ok()?`<button class="btn" data-genv="${esc(plan.socio)}">Enviar a su app YUNQUE</button>`:''}<button class="btn sec" id="copiar">Copiar link</button><button class="btn sec" id="guardarP">Guardar paciente</button><button class="btn sec" id="nueva">Pauta nueva</button></div>
+ ${plan.asis&&plan.items.length?`<label class="aut warn" style="margin-top:12px"><input type="checkbox" class="hecho" id="asRev" ${plan.rev?'checked':''}><span>Parte de esta pauta la sugirió el asistente. <b>Revisé cada ejercicio y su dosis para este paciente.</b> Hasta marcarlo no se puede enviar.</span></label>`:''}
+ <div class="row" style="margin-top:12px"><button class="btn" id="wsp" ${plan.items.length&&!porRev()?'':'disabled'}>Enviar por WhatsApp</button>${plan.socio&&G.ok()?`<button class="btn" data-genv="${esc(plan.socio)}" ${porRev()?'disabled':''}>Enviar a su app YUNQUE</button>`:''}<button class="btn sec" id="copiar" ${porRev()?'disabled':''}>Copiar link</button><button class="btn sec" id="guardarP">Guardar paciente</button><button class="btn sec" id="nueva">Pauta nueva</button></div>
  <p class="mut small" id="msg"></p>${plan.av?`<div class="fase" style="margin-top:14px"><h3>📈 Avance del paciente</h3><p class="mut small" style="margin:0 0 8px">Lo que el paciente marca en su pauta, si aceptó compartirlo.</p><button class="btn sec" id="verAv">Ver avance</button><div id="avVer"></div></div>`:''}</div>`;
  if(!$('#dlg').open)$('#dlg').showModal();
 }
@@ -407,6 +416,11 @@ document.addEventListener('click',e=>{
  else if(ds.mt){document.querySelectorAll('[data-mt]').forEach(b=>b.classList.toggle('on',b===t));const f=ds.mt==='foto',m=$('#mfoto'),b3=$('#v3');if(m)m.hidden=!f;if(b3)b3.hidden=f;
   if(f){V3.parar();FOTO.montar()}else{FOTO.el=null;if(b3)V3.abrir(b3.dataset.id)}}
  else if(ds.v3var!==undefined){const bx=$('#v3');if(bx)V3.abrir(bx.dataset.id,+ds.v3var)}
+ else if(ds.asop){if(ds.asop==='Empezar de nuevo'){AS.st={msgs:[],F:null,L:[]};AS.guarda();render()}else AS.enviar(ds.asop)}
+ else if(ds.ascam)AS.cambiar(ds.ascam);
+ else if(ds.asqui)AS.quitar(ds.asqui);
+ else if(ds.aspasa)AS.pasar();
+ else if(ds.asnew){AS.st={msgs:[],F:null,L:[]};AS.guarda();render();scrollTo(0,0)}
  else if(ds.ej)ficha(ds.ej);
  else if(ds.ver)ficha(ds.ver,true);
  else if(ds.add){addPlan(ds.add);ficha(ds.add);render()}
@@ -441,11 +455,83 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.id==='fe'){filtro.e=t.value;busca()}else if(t.id==='fk'){filtro.k=t.value;busca()}
+ else if(t.id==='asRev'){plan.rev=t.checked?1:0;LS.set('plan',plan);const d=$('#dlg'),y=d.scrollTop;vistaPlan();d.scrollTop=y}
  else if(t.id==='dAut'){dat().ok=t.checked;LS.set('plan',plan);avisoDatos()}
  else if(t.dataset.hecho){const k='hechos-'+new Date().toLocaleDateString('es-CL'),h=LS.get(k,{});h[t.dataset.hecho]=t.checked;LS.set(k,h);programarAvance()}
 });
+document.addEventListener('submit',e=>{if(e.target.id==='fAs'){e.preventDefault();AS.enviar($('#asT').value);const i=$('#asT');if(i&&matchMedia('(pointer:fine)').matches)i.focus()}});
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
 $('#dlg').addEventListener('close',()=>V3.parar());
+
+/* ===== Asistente Kine: arma el borrador de la pauta conversando =====
+   Entiende la frase DENTRO del teléfono (sin internet y sin mandar nada) y elige del catálogo de rehabilitación, con su dosis y su cuidado.
+   No usa Gemini ni otra IA de afuera: sus términos no permiten usarlas en la práctica clínica, y así ningún dato del paciente sale de aquí.
+   El kine revisa y aprueba: hasta que confirma, la pauta no se puede enviar. */
+const AS={
+ ZON:[['hombro',/hombro|manguito|escapul|omoplat/],['rodilla',/rodilla|rotula|rotulian|cuadriceps|menisc/],['cervical',/cuello|cervical/],['tobillo',/tobillo|\bpies?\b|aquiles|plantar|soleo|gemelo/],['cadera',/cadera|glute|ingle|pubis/],['muñeca',/muneca|\bcodos?\b|\bmanos?\b|antebrazo|dedos/],['lumbar',/lumbar|espalda baja|columna|zona baja/]],
+ LES:{lca:/\blca\b|cruzado/,menisco:/menisc/,patelo:/patelofem|femoropat|condromalac|dolor (de|en la) rotula/,tendin_rot:/tendin\w* (rotulian|patelar)|saltador/,artrosis_rod:/(artrosis|artritis)[^.]*rodilla|gonartrosis/,esguince_rod:/colateral|esguince[^.]*rodilla/,
+  manguito:/manguito|supraespinoso/,pinzamiento:/pinzamiento|subacromial/,inestabilidad:/inestabilidad[^.]*hombro|luxacion|hombro inestable/,capsulitis:/capsulitis|hombro congelado/,postop_hom:/(post ?-?op\w*|operad\w*|cirugia)[^.]*hombro|hombro[^.]*(post ?-?op|operad|cirugia)/,
+  lumbago:/lumbago|lumbalgia|dolor lumbar/,hernia:/hernia/,ciatica:/ciatic/,postural:/postura/,embarazo:/embaraz/,cervicalgia:/cervicalgia|dolor (de|en el) cuello/,latigazo:/latigazo|whiplash/,cefalea:/cefalea|dolor de cabeza|migrana/,
+  esguince_tob:/esguince[^.]*tobillo|tobillo[^.]*esguince/,aquiles:/aquiles/,fascitis:/fasc[ie]i?tis|fascia plantar/,fractura_tob:/(fractura|yeso|bota)[^.]*(tobillo|\bpie\b)|tobillo[^.]*(fractura|yeso)/,postop_rod:/hinchazon|edema/,
+  artrosis_cad:/(artrosis|artritis)[^.]*cadera|coxartrosis/,tendin_glut:/tendin\w* glute|trocanter|lateral de cadera/,pubalgia:/pubalgia|dolor de ingle/,protesis_cad:/protesis/,epicondilitis:/epicondil|tenista/,epitrocleitis:/epitrocl|golfista/,tunel_carpiano:/tunel|carpiano/,fractura_mun:/fractura[^.]*(muneca|radio)|colles/},
+ TIP:[['movilidad',/movilidad|rango|soltar/],['estiramiento',/estir|elongac|flexibilidad/],['isométrico',/isometric/],['fuerza',/fuerza|fortalec/],['propiocepción',/equilibrio|propiocep/],['control',/control|motor/],['pliometría',/saltos?\b|pliom/],['neurodinámica',/neurodin|nervio/]],
+ EQ:[['banda',/bandas?\b|elastic|theraband/,/banda/],['mancuerna',/mancuernas?|pesitas?/,/mancuerna|martillo|kettlebell/],['pared',/pared/,/pared/],['silla',/\bsillas?\b/,/silla/],['toalla',/toalla/,/toalla/],['escalón',/escalon|peldano|escalera/,/escalon/],['polea',/polea|maquina/,/polea/],['balón',/balon|pelota/,/balon|pelota/]],
+ NADA:/^$|toalla|pared|silla|escalon|cojin|mesa|^mano$|palo|baston|opcional/, CONSULTA:/polea con|medicinal|banco|barra|tabla|\bcono\b|rodillo con peso/, NUM:{un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10},
+ ORD:['movilidad','neurodinámica','isométrico','control','técnica','antirrotación','fuerza','propiocepción','funcional','pliometría','estiramiento'],
+ IDEAS:['Manguito rotador fase 2, 5 ejercicios en casa','Esguince de tobillo fase 1','Lumbago fase 2 sin banda','Rodilla fase 3 con equilibrio'],
+ st:null,
+ s(){return this.st||(this.st=Object.assign({msgs:[],F:null,L:[]},LS.get('asis',{})))},
+ guarda(){const s=this.s();s.msgs=s.msgs.slice(-24);LS.set('asis',s)},
+ nuevo:()=>({les:[],zonas:[],fases:[],n:0,casa:0,eqSi:[],eqNo:[],tSi:[],tNo:[],fuera:[]}),
+ /* lee el pedido y ajusta los filtros; devuelve lo que cambió */
+ leer(txt){
+  const s=this.s(),q=norm(txt).replace(/[,;]/g,' , ');let F=s.F||this.nuevo(),les=Object.keys(this.LES).filter(k=>this.LES[k].test(q));if(les.includes('embarazo'))les=['embarazo']; // en el embarazo, solo lo indicado para el embarazo
+  const zon=[...new Set(les.length?les.map(k=>D.lesiones[k][0]):this.ZON.filter(z=>z[1].test(q)).map(z=>z[0]))];
+  const otra=les.length?les.some(k=>!F.les.includes(k)):zon.length&&zon.some(z=>!F.zonas.includes(z));if(otra){const c=F.casa;F=this.nuevo();F.casa=c&&!/gimnasio/.test(q);F.les=les;F.zonas=zon}
+  const hay=!!(les.length||zon.length);let fz=q.match(/fases?\s*(?:n[°º]?\s*)?([1-4])(?![\d])(?:\s*(?:y|a|e|-)\s*(?:fase )?([1-4])(?!\d|\s*(?:ejer|min|seri|x\b|vece|dia)))?/);
+  if(fz){const a=+fz[1],b=+(fz[2]||fz[1]);F.fases=[];for(let i=Math.min(a,b);i<=Math.max(a,b);i++)F.fases.push(i)}
+  else if(/aguda|recien (lesion|operad)|proteccion/.test(q))F.fases=[1];else if(/fuerza inicial/.test(q))F.fases=[2];else if(/retorno|volver (al|a) (deporte|jugar|correr|trabaj)|alta deportiva/.test(q))F.fases=[4];
+  else if(F.fases.length&&/mas (facil|suave|liviano)|fase anterior|retroced|muy dificil/.test(q))F.fases=[Math.max(1,Math.min(...F.fases)-1)];else if(F.fases.length&&/mas (dificil|exigente|intens)|siguiente fase|avanz|progres/.test(q))F.fases=[Math.min(4,Math.max(...F.fases)+1)];
+  const sin=[...q.matchAll(/(?:^|\s)(?:sin|no tiene|no use|saca|quita|evita|elimina)\s+(?:el |la |los |las |ningun |ejercicios? (?:de |con )?)?([^,.]{2,50})/g)].map(m=>m[1].split(/\s(?:con|pero|y con|en|fase)\s/)[0]).join(' , '),con=sin?q.split(/(?:^|\s)(?:sin|no tiene|no use|saca|quita|evita|elimina)\s/)[0]:q;
+  if(/sin (ningun )?(equipo|implemento|material|nada)|peso corporal/.test(q))F.casa=2;else if(/en (la |su )?casa|domicili/.test(q))F.casa=F.casa||1;if(/gimnasio|\bgym\b|en la consulta|en el box/.test(q))F.casa=0;
+  for(const [k,r] of this.EQ){if(r.test(sin)){if(!F.eqNo.includes(k))F.eqNo.push(k);F.eqSi=F.eqSi.filter(x=>x!==k)}else if(r.test(con)){if(!F.eqSi.includes(k))F.eqSi.push(k);F.eqNo=F.eqNo.filter(x=>x!==k)}}
+  for(const [k,r] of this.TIP){if(r.test(sin)){if(!F.tNo.includes(k))F.tNo.push(k);F.tSi=F.tSi.filter(x=>x!==k)}else if(r.test(con)&&!(k==='fuerza'&&/fuerza inicial/.test(q))){if(!F.tSi.includes(k))F.tSi.push(k);F.tNo=F.tNo.filter(x=>x!==k)}}
+  /* «saca el puente»: quita ese ejercicio del borrador */
+  const pal=sin.split(/[\s,]+/).filter(w=>w.length>4&&!/ejercicio|equipo|implemento|material/.test(w)&&!this.EQ.some(e=>e[1].test(w))&&!this.TIP.some(t=>t[1].test(w)));let sacados=[];
+  if(pal.length)s.L.forEach(id=>{const n=norm(get(id).n);if(pal.some(w=>n.includes(w.replace(/s$/,'')))){F.fuera.push(id);sacados.push(id)}});
+  const nn=q.match(/(\d+|un[oa]?|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+(?:ejercicios?|ejer\b)/),mi=q.match(/(\d+)\s*min/),v=x=>this.NUM[x]||+x;
+  if(nn)F.n=Math.max(1,Math.min(10,v(nn[1])));else if(mi)F.n=Math.max(2,Math.min(10,Math.round(+mi[1]/5)));else if(/mas corta|menos ejercicios|acort/.test(q))F.n=Math.max(2,(s.L.length||5)-2);else if(/mas larga|mas ejercicios|agrega (uno|otro|mas)/.test(q))F.n=Math.min(10,(s.L.length||5)+(/uno|otro/.test(q)?1:2));
+  s.F=F;return{hay,sacados,nada:!hay&&!fz&&!nn&&!mi&&!sin&&JSON.stringify(F)===this.antes}},
+ /* con dos lesiones de la misma zona, solo lo que sirve para las dos */
+ calza(x,F){if(!F.les.length)return F.zonas.includes(x.z);const g={};F.les.forEach(k=>{const z=D.lesiones[k][0];(g[z]=g[z]||[]).push(k)});return Object.values(g).some(L=>L.every(k=>x.i.includes(k)))},
+ pool(F){return D.rehab.filter(x=>this.calza(x,F)&&F.fases.includes(x.f)&&!F.fuera.includes(x.id)&&!F.tNo.includes(x.t)&&(!F.casa||(F.casa===2?this.NADA.test(norm(x.e)):!this.CONSULTA.test(norm(x.e))))&&!F.eqNo.some(k=>{const e=norm(x.e),r=this.EQ.find(y=>y[0]===k)[2];return r.test(e)&&!/opcional/.test(e)}))},
+ /* variado: cada ejercicio parecido al ya elegido vale menos */
+ elige(F){let P=this.pool(F),L=[];const n=F.n||5,pt=x=>{const e=norm(x.e);return(F.tSi.includes(x.t)?4:0)+(F.eqSi.some(k=>this.EQ.find(y=>y[0]===k)[2].test(e))?3:0)+(vid(x.id)||D.f3[x.id]?.5:0)-L.filter(y=>y.t===x.t).length*1.2-L.filter(y=>y.m===x.m).length*1.5-L.filter(y=>y.f===x.f).length*.3};
+  while(L.length<n&&P.length){P.sort((a,b)=>pt(b)-pt(a)||(a.id<b.id?-1:1));L.push(P.shift())}
+  return L.sort((a,b)=>this.ORD.indexOf(a.t)-this.ORD.indexOf(b.t)||a.f-b.f).map(x=>x.id)},
+ nombre(F){const a=F.les.length?F.les.map(k=>D.lesiones[k][1].replace(/ \(.*\)/,'').replace(/^(?!LCA)./,c=>c.toLowerCase())).join(' y '):F.zonas.map(z=>ZN[z].toLowerCase()).join(' y ');return a+(F.fases.length?', fase '+F.fases.join(' y '):'')},
+ dice(t,o){const s=this.s();s.msgs.push(Object.assign({r:'c',t},o||{}));this.guarda();this.ver()},
+ enviar(txt){txt=String(txt||'').replace(/\s+/g,' ').trim().slice(0,300);if(!txt)return;const s=this.s();s.msgs.forEach(m=>{delete m.op});s.msgs.push({r:'u',t:txt});this.antes=JSON.stringify(s.F||this.nuevo());const c=this.leer(txt),F=s.F;
+  if(!F.les.length&&!F.zonas.length)return this.dice('¿Para qué lesión o zona es la pauta? Puedes escribir, por ejemplo, «manguito rotador» o «rodilla».',{op:['Hombro','Rodilla','Columna lumbar','Cuello','Tobillo','Cadera','Muñeca y codo']});
+  if(!F.fases.length)return this.dice('¿En qué fase está? Eso lo decides tú con tu evaluación.',{op:[1,2,3,4].map(f=>'Fase '+f+': '+D.fases[f][0].toLowerCase())});
+  if(c.nada)return this.dice('No entendí ese cambio. Prueba con «sin banda», «más corta», «agrega estiramientos», «fase 3» o toca «Cambiar» en un ejercicio.');
+  s.L=this.elige(F);const n=F.n||5,k=s.L.length;
+  if(!k&&F.les.length>1&&!D.rehab.some(x=>F.fases.includes(x.f)&&this.calza(x,F)))return this.dice('En esa fase no hay ejercicios que sirvan a la vez para '+this.nombre(Object.assign({},F,{fases:[]}))+'. ¿Con cuál partimos?',{op:F.les.map(x=>D.lesiones[x][1].replace(/ \(.*\)/,'')+' fase '+F.fases[0])});
+  if(!k)return this.dice('En el catálogo no hay ejercicios que cumplan todo eso para '+this.nombre(F)+'. ¿Qué dejamos más abierto?',{op:['Empezar de nuevo'].concat(F.fases[0]>1?['Fase '+(F.fases[0]-1)]:['Fase 2'])});
+  const cond=[F.casa===2?'sin equipo':F.casa?'para la casa':'',F.eqSi.length?'con '+F.eqSi.join(' y '):'',F.eqNo.length?'sin '+F.eqNo.join(' ni '):''].filter(Boolean).join(', ');
+  this.dice(`Borrador para ${this.nombre(F)}${cond?', '+cond:''}: ${k} ejercicio${k>1?'s':''}.${k<n?` En el catálogo no hay más que cumplan todo eso.`:''}${c.sacados.length?' Saqué '+c.sacados.map(i=>get(i).n.toLowerCase()).join(', ')+'.':''}`,{b:1,op:['Más corta','Sin banda',F.fases[F.fases.length-1]<4?'Más exigente':'Más fácil']})},
+ cambiar(id){const s=this.s(),x=get(id),F=s.F,i=s.L.indexOf(id);F.fuera.push(id);let P=this.pool(F).filter(y=>!s.L.includes(y.id));P.sort((a,b)=>(b.m===x.m)*2+(b.t===x.t)-((a.m===x.m)*2+(a.t===x.t)));
+  if(P[0])s.L[i]=P[0].id;else{F.fuera.pop();const m=$('#asAviso');if(m)m.textContent='No hay otro ejercicio que cumpla lo que pediste. Puedes quitarlo o cambiar el pedido.';return}this.guarda();this.ver(1)},
+ quitar(id){const s=this.s();s.F.fuera.push(id);s.L=s.L.filter(x=>x!==id);this.guarda();this.ver(1)},
+ pasar(){const s=this.s();s.L.forEach(addPlan);plan.asis=1;plan.rev=0;LS.set('plan',plan);render();vistaPlan()},
+ ver(quieto){if(vista!=='asis')return;const y=scrollY;render();if(quieto)scrollTo(0,y);else{const f=$('#asFin');if(f)f.scrollIntoView({block:'end'})}},
+ vista(){const s=this.s(),ub=s.msgs.map(m=>!!m.b).lastIndexOf(true),bor=()=>s.L.length?`<div class="fase" style="margin:0"><span class="tag" style="color:var(--al);margin:0 0 6px">Borrador · falta tu revisión</span>${s.L.map(id=>{const x=get(id);return `<div class="pl" style="align-items:flex-start;flex-wrap:wrap"><button class="card" style="border:0;padding:0;background:none;flex:1 1 200px" data-ej="${esc(id)}">${thumb(x)}<span class="ct"><b>${esc(x.n)}</b><span class="mut small">${esc(x.d)}${x.e?' · '+esc(x.e):''}</span><br><span class="tag f${x.f}">Fase ${x.f}</span><span class="tag">${esc(x.t)}</span></span></button><div class="mut small" style="flex:1 1 100%"><b style="color:var(--al)">Cuidado:</b> ${esc(x.c)}</div><div class="row"><button class="btn sec" data-ascam="${esc(id)}">Cambiar</button><button class="btn sec" data-asqui="${esc(id)}">Quitar</button></div></div>`}).join('')}<p class="mut small" id="asAviso" role="status"></p><button class="btn" data-aspasa="1" style="width:100%">Pasar a la pauta (${s.L.length})</button></div>`:'';
+  const ul=s.msgs[s.msgs.length-1],op=!ul?this.IDEAS:ul.op||[];
+  return `<h1>Asistente Kine</h1><p class="mut">Escríbele como a un colega y te arma el borrador con los ${D.rehab.length} ejercicios de rehabilitación. Tú evalúas, eliges la fase y apruebas.</p><p class="mut small">Funciona dentro de este teléfono, también sin internet: nada de lo que escribes se envía.</p>
+  <div class="asc" role="log" aria-live="polite">${s.msgs.map((m,i)=>`<div class="asm ${m.r}">${esc(m.t)}</div>${i===ub?bor():''}`).join('')}</div>
+  <div class="chips">${op.map(x=>`<button class="chip" data-asop="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="asFin" style="scroll-margin-bottom:110px"></div>
+  <form id="fAs" class="asin"><input class="fld" id="asT" maxlength="300" autocomplete="off" placeholder="Ej: hombro congelado fase 1, en casa" aria-label="Escribe tu pedido"><button class="btn">Enviar</button></form>${s.msgs.length?'<p><button class="btn sec" data-asnew="1">Empezar de nuevo</button></p>':''}`}
+};
 
 /* ===== Datos del paciente y enlace por RUT con el Panel de apps de YUNQUE =====
    Solo con la autorización del paciente se manda {accion:'registro', app:'Kine', plat:'paciente', rut, nacimiento, peso, correo, whatsapp}.
