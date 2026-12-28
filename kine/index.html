@@ -59,7 +59,9 @@ h1{font-size:28px;line-height:1.1;margin:8px 0 6px}h2{font-size:20px;margin:22px
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .ascta{border-color:var(--ac);margin:14px 0 0;background:linear-gradient(90deg,#2dd4bf1f,transparent)}.ascta b{font-size:18px;color:var(--ac)}
 .asc{display:grid;gap:10px;margin:14px 0 10px}.asm{max-width:86%;padding:10px 14px;border-radius:16px 16px 16px 5px;background:var(--pan);border:1px solid var(--li);justify-self:start;overflow-wrap:anywhere}.asm.u{justify-self:end;background:var(--pan2);border-radius:16px 16px 5px 16px}
-.asin{position:sticky;bottom:10px;display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--li);border-radius:16px;padding:6px 8px;z-index:4}.asin .fld{margin:0;border:0;background:none;flex:1}.asin:focus-within{border-color:var(--ac)}.asin .fld:focus{outline:0}
+.ash{display:flex;align-items:center;gap:12px;margin:18px 0 10px}.ash h1{margin:0}.asav{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--bg)}.asav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.asno{border-left:3px solid var(--al);padding-left:12px}
+.asin small{flex:1 0 100%;font-size:13px;line-height:1.3;color:var(--mut);padding:0 6px 2px}.asc~.chips .chip{max-width:100%;white-space:normal;text-align:left}
+.asin{flex-wrap:wrap;position:sticky;bottom:10px;display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--li);border-radius:16px;padding:6px 8px;z-index:4}.asin .fld{margin:0;border:0;background:none;flex:1}.asin:focus-within{border-color:var(--ac)}.asin .fld:focus{outline:0}
 .btn.al{background:var(--al);color:#1f0d00}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .les{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
@@ -106,7 +108,7 @@ details.fase summary{cursor:pointer}
 <body>
 <header><div class="logo">YUNQUE <b>Kine</b></div><div class="sp"></div><button class="btn sec" id="bPlan">Pauta <span class="badge" id="nPlan">0</span></button></header>
 <nav id="nav">
-<button data-v="inicio" class="on">Inicio</button><button data-v="asis">Asistente</button><button data-v="lesiones">Por lesión</button><button data-v="zonas">Por zona</button><button data-v="biblio">Biblioteca completa</button><button data-v="pacientes">Pacientes</button><button data-v="gym">Mi gimnasio</button>
+<button data-v="inicio" class="on">Inicio</button><button data-v="asis">Kine IA</button><button data-v="lesiones">Por lesión</button><button data-v="zonas">Por zona</button><button data-v="biblio">Biblioteca completa</button><button data-v="pacientes">Pacientes</button><button data-v="gym">Mi gimnasio</button>
 </nav>
 <main id="main"></main>
 <dialog id="dlg"></dialog>
@@ -156,7 +158,7 @@ function render(){
   <p class="mut">${D.rehab.length} ejercicios de rehabilitación por fase y ${D.biblio.length} de gimnasio. Busca, arma la pauta y mándasela al paciente por WhatsApp.</p>
   <input class="srch" id="q" placeholder="Busca un ejercicio, músculo o lesión" value="${esc(filtro.q)}">
   <div id="res"></div>
-  <button class="card ascta" data-v="asis"><span class="ct"><b>Asistente Kine</b><span>Escribe «manguito fase 2, 5 ejercicios en casa» y te arma el borrador de la pauta</span></span></button>
+  <button class="card ascta" data-v="asis"><span class="ct"><b>Kine IA</b><span>Escribe «manguito fase 2, 5 ejercicios en casa» y te arma el borrador. Es una ayuda: no reemplaza a un kinesiólogo</span></span></button>
   <h2>Empieza por la zona</h2><div class="chips">${D.zonas.map(([k,n])=>`<button class="chip" data-zona="${k}">${esc(n)}</button>`).join('')}</div>
   <h2>Lesiones frecuentes</h2>${lesBtns(Object.keys(D.lesiones).slice(0,8))}
   <p><button class="btn sec" data-v="lesiones">Ver las ${Object.keys(D.lesiones).length} lesiones</button></p>${instalar()}`;
@@ -316,7 +318,7 @@ function vistaPlan(){
  ${formDatos()}
  <textarea class="fld" id="nota" rows="2" placeholder="Indicaciones (ej.: 3 veces por semana, hielo después)">${esc(plan.nota)}</textarea>
  ${plan.items.length?plan.items.map((it,i)=>{const x=get(it.id);return x?`<div class="pl">${thumb(x)}<div style="flex:1"><b>${esc(x.n)}</b><br><input data-dosis="${i}" value="${esc(it.d)}" aria-label="Dosis"></div><button class="btn sec" data-quitar="${i}" aria-label="Quitar">✕</button></div>`:''}).join(''):'<div class="vacio">La pauta está vacía. Abre un ejercicio y toca «Agregar a la pauta».</div>'}
- ${plan.asis&&plan.items.length?`<label class="aut warn" style="margin-top:12px"><input type="checkbox" class="hecho" id="asRev" ${plan.rev?'checked':''}><span>Parte de esta pauta la sugirió el asistente. <b>Revisé cada ejercicio y su dosis para este paciente.</b> Hasta marcarlo no se puede enviar.</span></label>`:''}
+ ${plan.asis&&plan.items.length?`<label class="aut warn" style="margin-top:12px"><input type="checkbox" class="hecho" id="asRev" ${plan.rev?'checked':''}><span>Parte de esta pauta la sugirió Kine IA, que no reemplaza tu criterio. <b>Revisé cada ejercicio y su dosis para este paciente.</b> Hasta marcarlo no se puede enviar.</span></label>`:''}
  <div class="row" style="margin-top:12px"><button class="btn" id="wsp" ${plan.items.length&&!porRev()?'':'disabled'}>Enviar por WhatsApp</button>${plan.socio&&G.ok()?`<button class="btn" data-genv="${esc(plan.socio)}" ${porRev()?'disabled':''}>Enviar a su app YUNQUE</button>`:''}<button class="btn sec" id="copiar" ${porRev()?'disabled':''}>Copiar link</button><button class="btn sec" id="guardarP">Guardar paciente</button><button class="btn sec" id="nueva">Pauta nueva</button></div>
  <p class="mut small" id="msg"></p>${plan.av?`<div class="fase" style="margin-top:14px"><h3>📈 Avance del paciente</h3><p class="mut small" style="margin:0 0 8px">Lo que el paciente marca en su pauta, si aceptó compartirlo.</p><button class="btn sec" id="verAv">Ver avance</button><div id="avVer"></div></div>`:''}</div>`;
  if(!$('#dlg').open)$('#dlg').showModal();
@@ -463,7 +465,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='fAs'){e.preventDefault(
 $('#dlg').addEventListener('click',e=>{if(e.target===$('#dlg'))$('#dlg').close()});
 $('#dlg').addEventListener('close',()=>V3.parar());
 
-/* ===== Asistente Kine: arma el borrador de la pauta conversando =====
+/* ===== Kine IA (asistente por reglas): arma el borrador de la pauta conversando =====
    Entiende la frase DENTRO del teléfono (sin internet y sin mandar nada) y elige del catálogo de rehabilitación, con su dosis y su cuidado.
    No usa Gemini ni otra IA de afuera: sus términos no permiten usarlas en la práctica clínica, y así ningún dato del paciente sale de aquí.
    El kine revisa y aprueba: hasta que confirma, la pauta no se puede enviar. */
@@ -525,12 +527,12 @@ const AS={
  quitar(id){const s=this.s();s.F.fuera.push(id);s.L=s.L.filter(x=>x!==id);this.guarda();this.ver(1)},
  pasar(){const s=this.s();s.L.forEach(addPlan);plan.asis=1;plan.rev=0;LS.set('plan',plan);render();vistaPlan()},
  ver(quieto){if(vista!=='asis')return;const y=scrollY;render();if(quieto)scrollTo(0,y);else{const f=$('#asFin');if(f)f.scrollIntoView({block:'end'})}},
- vista(){const s=this.s(),ub=s.msgs.map(m=>!!m.b).lastIndexOf(true),bor=()=>s.L.length?`<div class="fase" style="margin:0"><span class="tag" style="color:var(--al);margin:0 0 6px">Borrador · falta tu revisión</span>${s.L.map(id=>{const x=get(id);return `<div class="pl" style="align-items:flex-start;flex-wrap:wrap"><button class="card" style="border:0;padding:0;background:none;flex:1 1 200px" data-ej="${esc(id)}">${thumb(x)}<span class="ct"><b>${esc(x.n)}</b><span class="mut small">${esc(x.d)}${x.e?' · '+esc(x.e):''}</span><br><span class="tag f${x.f}">Fase ${x.f}</span><span class="tag">${esc(x.t)}</span></span></button><div class="mut small" style="flex:1 1 100%"><b style="color:var(--al)">Cuidado:</b> ${esc(x.c)}</div><div class="row"><button class="btn sec" data-ascam="${esc(id)}">Cambiar</button><button class="btn sec" data-asqui="${esc(id)}">Quitar</button></div></div>`}).join('')}<p class="mut small" id="asAviso" role="status"></p><button class="btn" data-aspasa="1" style="width:100%">Pasar a la pauta (${s.L.length})</button></div>`:'';
+ vista(){const s=this.s(),ub=s.msgs.map(m=>!!m.b).lastIndexOf(true),bor=()=>s.L.length?`<div class="fase" style="margin:0"><span class="tag" style="color:var(--al);margin:0 0 6px">Borrador de Kine IA · falta tu revisión</span>${s.L.map(id=>{const x=get(id);return `<div class="pl" style="align-items:flex-start;flex-wrap:wrap"><button class="card" style="border:0;padding:0;background:none;flex:1 1 200px" data-ej="${esc(id)}">${thumb(x)}<span class="ct"><b>${esc(x.n)}</b><span class="mut small">${esc(x.d)}${x.e?' · '+esc(x.e):''}</span><br><span class="tag f${x.f}">Fase ${x.f}</span><span class="tag">${esc(x.t)}</span></span></button><div class="mut small" style="flex:1 1 100%"><b style="color:var(--al)">Cuidado:</b> ${esc(x.c)}</div><div class="row"><button class="btn sec" data-ascam="${esc(id)}">Cambiar</button><button class="btn sec" data-asqui="${esc(id)}">Quitar</button></div></div>`}).join('')}<p class="mut small" id="asAviso" role="status"></p><button class="btn" data-aspasa="1" style="width:100%">Pasar a la pauta (${s.L.length})</button></div>`:'';
   const ul=s.msgs[s.msgs.length-1],op=!ul?this.IDEAS:ul.op||[];
-  return `<h1>Asistente Kine</h1><p class="mut">Escríbele como a un colega y te arma el borrador con los ${D.rehab.length} ejercicios de rehabilitación. Tú evalúas, eliges la fase y apruebas.</p><p class="mut small">Funciona dentro de este teléfono, también sin internet: nada de lo que escribes se envía.</p>
+  return `<div class="ash"><span class="asav"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.500" r="2"/><path d="M13 8l-1 6 4 3 1 4M12 14l-3 3-3 4M7 11l5-3 4 3h3"/></svg></span><h1>Kine IA</h1></div><p class="asno"><b>No reemplaza a un kinesiólogo.</b> Es un programa que te ahorra tiempo: tú evalúas, eliges la fase y apruebas.</p><p class="mut">Escríbele como a un colega y te arma el borrador con los ${D.rehab.length} ejercicios de rehabilitación.</p><p class="mut small">Funciona con reglas dentro de este teléfono, también sin internet: nada de lo que escribes se envía.</p>
   <div class="asc" role="log" aria-live="polite">${s.msgs.map((m,i)=>`<div class="asm ${m.r}">${esc(m.t)}</div>${i===ub?bor():''}`).join('')}</div>
   <div class="chips">${op.map(x=>`<button class="chip" data-asop="${esc(x)}">${esc(x)}</button>`).join('')}</div><div id="asFin" style="scroll-margin-bottom:110px"></div>
-  <form id="fAs" class="asin"><input class="fld" id="asT" maxlength="300" autocomplete="off" placeholder="Ej: hombro congelado fase 1, en casa" aria-label="Escribe tu pedido"><button class="btn">Enviar</button></form>${s.msgs.length?'<p><button class="btn sec" data-asnew="1">Empezar de nuevo</button></p>':''}`}
+  <form id="fAs" class="asin"><input class="fld" id="asT" maxlength="300" autocomplete="off" placeholder="Ej: hombro congelado fase 1, en casa" aria-label="Escribe tu pedido"><button class="btn">Enviar</button><small>Es un programa y puede equivocarse. No reemplaza a una persona.</small></form>${s.msgs.length?'<p><button class="btn sec" data-asnew="1">Empezar de nuevo</button></p>':''}`}
 };
 
 /* ===== Datos del paciente y enlace por RUT con el Panel de apps de YUNQUE =====
