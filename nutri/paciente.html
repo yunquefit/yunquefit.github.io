@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YUNQUE Nutri · Mi pauta</title>
-<meta name="claude:search" content="App del paciente de una nutricionista: pauta por comida, foto del plato que estima calorías con IA, buscador de alimentos chilenos y código de barras, diario de calorías, recetas con video, minuta semanal según su pauta, lista de compras, agua, peso, progreso y mensajes con la nutri. Parecido a That Clean Life, MyFitnessPal o Cronometer.">
+<meta name="claude:search" content="App del paciente de una nutricionista: pauta por comida, foto del plato que estima calorías con IA, buscador de alimentos chilenos y código de barras, diario de calorías, recetas con video, minuta semanal según su pauta, asistente con IA que arma el menú conversando, lista de compras, agua, peso, progreso y mensajes con la nutri. Parecido a That Clean Life, MyFitnessPal o Cronometer.">
 <meta name="theme-color" content="#3f6b2a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@ h1,h2,h3{line-height:1.1;margin:0 0 10px;text-wrap:balance}h1{font-size:28px}h2{
 input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
 input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:46px}
 :focus-visible{outline:3px solid var(--pri);outline-offset:2px}
-.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn{min-height:46px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.p{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -84,9 +84,15 @@ nav i{position:absolute;top:6px;right:18%;width:9px;height:9px;border-radius:50%
 .vid button span{width:68px;height:48px;border-radius:14px;background:rgba(0,0,0,.7);display:grid;place-items:center}
 .vid button span::after{content:"";border-left:18px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:4px}
 .res{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);width:max-content;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:9;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
 .welcome{background:var(--pri);color:var(--onpri);border-radius:22px;padding:24px;margin:20px 0 14px}.welcome b{font-size:34px;display:block;line-height:1.05}
+.tagia{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:800}
+.iaul{margin:0 0 14px;padding-left:20px;display:grid;gap:8px}
+.diaia{border-top:1px solid var(--line)}.diaia summary{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;cursor:pointer;list-style:none}.diaia summary::-webkit-details-marker{display:none}.diaia summary b::first-letter{text-transform:uppercase}.diaia summary b::after{content:" ▾";color:var(--mut)}.diaia[open] summary b::after{content:" ▴"}
+.lin{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px;width:100%;text-align:left;border:0;background:none;padding:8px 0;min-height:44px;cursor:pointer;align-items:baseline}.lin b{font-size:15px;line-height:1.3}
+.iain{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;margin-top:14px;box-shadow:0 6px 22px rgba(0,0,0,.14);z-index:4}
+.iain textarea{flex:1;border:0;background:none;resize:none;min-height:46px;max-height:140px;outline:0}.iain:focus-within{border-color:var(--pri)}
 @media(max-width:380px){.hero{grid-template-columns:96px minmax(0,1fr)}.hero svg{width:96px;height:96px}}
 </style>
 <main id="main"><p class="mut">Cargando…</p></main>
@@ -157,13 +163,16 @@ const metaM=()=>D.pauta?{p:+D.pauta.prot||0,c:+D.pauta.carb||0,f:+D.pauta.gras||
 function consumo(f){const L=(D.registros||[]).filter(r=>r.f===f&&r.tipo==='comida'&&r.kcal!=null);return L.reduce((a,r)=>({k:a.k+r.kcal,p:a.p+(r.p||0),c:a.c+(r.c||0),f:a.f+(r.gr||0)}),{k:0,p:0,c:0,f:0})}
 function kcalComida(nombre){const p=D.pauta;if(!p)return 0;const c=p.comidas.find(x=>x.nombre===nombre);if(c&&c.kcal)return c.kcal;return Math.round((p.kcal||1800)*(REPARTO[nombre]||.15))}
 /* minuta: recetas que calzan con las calorías de cada comida de la pauta */
-const SEM=(()=>{const d=new Date(),a=new Date(d.getFullYear(),0,1);return Math.floor((d-a)/6048e5)})();
 function filtroEstilo(L){if(est==='eq')return L;const F=L.filter(([,r])=>est==='eco'?r.eco:est==='rap'?r.min<=20:est==='veg'?r.v:r.p*4/r.kcal>=.28);return F.length>=3?F:L}
-function elegir(di,ci,nombre){
- const obj=kcalComida(nombre),sl=SLOT[nombre]||['snack'],sw=LS.get('swap',{})[`${SEM}-${di}-${ci}`]||0;
- const L=filtroEstilo(Object.entries(REC).filter(([,r])=>r.s.some(x=>sl.includes(x)))).sort((a,b)=>Math.abs(a[1].kcal-obj)-Math.abs(b[1].kcal-obj)).slice(0,8);
- if(!L.length)return null;const [id,r]=L[(di*3+ci*5+SEM+sw)%L.length];
- const fac=Math.min(2,Math.max(.5,Math.round(obj/r.kcal*4)/4));return{id,r,fac,obj}}
+const porcion=(r,obj)=>obj?Math.min(2,Math.max(.5,Math.round(obj/r.kcal*4)/4)):1; // sin pauta todavía: la receta tal cual, una porción
+const nDia=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+/* minuta de siempre: el plato depende de la fecha, así el menú del jueves no cambia cuando llega el jueves */
+function elegirBase(di,ci,nombre,extra){
+ const obj=kcalComida(nombre),ref=obj||2000*(REPARTO[nombre]||.15),sl=SLOT[nombre]||['snack'],f=mas(di),sw=(LS.get('swap',{})[`${dia(f)}-${ci}`]||0)+(extra||0);
+ const L=filtroEstilo(Object.entries(REC).filter(([,r])=>r.s.some(x=>sl.includes(x))&&sirve(r))).sort((a,b)=>Math.abs(a[1].kcal-ref)-Math.abs(b[1].kcal-ref)).slice(0,8);
+ if(!L.length)return null;const [id,r]=L[(nDia(f)*3+ci*5+sw)%L.length];
+ return{id,r,fac:porcion(r,obj),obj}}
+function elegir(di,ci,nombre){const o=MIA&&MIA.dias[dia(mas(di))],r=o&&REC[o[nombre]];if(r&&sirve(r)){const obj=kcalComida(nombre);return{id:o[nombre],r,fac:porcion(r,obj),obj,ia:1}}return elegirBase(di,ci,nombre)}
 const cant=(q,u,fac)=>{const v=Math.round(q*fac*(u==='u'?2:1))/(u==='u'?2:1);return u==='u'?(v===.5?'½':String(v).replace('.5',' ½'))+' '+(v>1?'unidades':'unidad'):r0(q*fac)+' '+u};
 
 
@@ -183,8 +192,8 @@ function datosDemo(){const f=n=>{const d=new Date();d.setDate(d.getDate()-n);ret
     {nombre:'Cena',kcal:290,items:[it('Carnes bajas en grasa',1,'pollo o pavo sin piel, pescado blanco, clara de huevo'),it('Verduras de libre consumo',2,'lechuga, apio, pepino, tomate, acelga'),it('Cereales, papas y leguminosas frescas',1,'½ marraqueta, arroz o fideos cocidos, papa')]}]},
   registros:R.concat({id:'dq',f:f(5),tipo:'cuestionario',objetivo:'Bajar de peso'}),
   mensajes:[{id:'dm1',de:'pac',t:'Hola, ¿puedo cambiar el pan de la once por avena?',f:new Date(Date.now()-864e5).toISOString()},{id:'dm2',de:'nutri',t:'¡Sí! 1 porción = ½ taza de avena cocida. Vas muy bien con el agua 💪',f:new Date(Date.now()-8e7).toISOString()}]}}
-function entrarDemo(){ses={demo:true};if(APP){RJ.n=7;RJ.fondo=true;RJ.leido=new Date().toISOString()}D=datosDemo();cola=[];view='hoy';render();scrollTo(0,0)}
-function salirDemo(){ses=null;D=null;cola=[];LS.set('ses',null);LS.set('datos',null);LS.set('cola',[]);msg='';render()}
+function entrarDemo(){ses={demo:true};ia={ok:'',msgs:[],no:[]};MIA=null;if(APP){RJ.n=7;RJ.fondo=true;RJ.leido=new Date().toISOString()}D=datosDemo();cola=[];view='hoy';render();scrollTo(0,0)}
+function salirDemo(){ses=null;ia=Object.assign({ok:'',msgs:[],no:[]},LS.get('ia',{}));MIA=LS.get('menuIA',null);D=null;cola=[];LS.set('ses',null);LS.set('datos',null);LS.set('cola',[]);msg='';render()}
 
 /* ---------- vistas ---------- */
 function render(){
@@ -234,19 +243,94 @@ function vDiario(){
  <form id="fPeso" class="card" style="display:grid;gap:10px"><h3 style="margin:0">Mi peso</h3><label>Peso de hoy (kg)<input name="kg" type="number" step="0.1" min="20" max="300" inputmode="decimal" required></label><button class="btn p">Guardar peso</button><p class="note" style="margin:0">Mejor en ayunas, siempre a la misma hora.</p></form>`}
 function sugerida(){const h=new Date().getHours();return h<11?'Desayuno':h<13?'Colación':h<16?'Almuerzo':h<20?'Once':'Cena'}
 
+/* ---------- Asistente de menú con IA (Gemini, servidor yunque-ia.gs, acción 'menu') ----------
+   La nutri fija calorías y porciones; la IA solo elige recetas y la app ajusta la porción a la pauta.
+   Lo que la persona no come se filtra AQUÍ antes de preguntar, y los mensajes de salud los responde el teléfono sin mandarlos. */
+const NOCOME={lac:['Lácteos',/leche|yogur|queso|quesillo|mantequilla(?! de man)/i,/l[aá]cteo|lactosa|leche|queso|yogur/i],glu:['Gluten',/marraqueta|(^| )pan( |$)|avena|granola|tallarin|cabellos de|tortillas? (de trigo|integral)|salsa de soya|jam[oó]n/i,/gluten|cel[ií]ac|trigo|harina/i],
+ hue:['Huevo',/huevo|claras/i,/huevo/i],man:['Maní',/man[ií]|granola|frutos secos/i,/man[ií]/i],sec:['Frutos secos',/frutos secos|granola|man[ií]/i,/nuez|nueces|almendra|frutos? secos?|avellana/i],pes:['Pescado',/at[uú]n|jurel|merluza|reineta|salm[oó]n/i,/pescad|marisco|at[uú]n|salm[oó]n|jurel|merluza/i],
+ roj:['Carne roja',/carne|posta|bistec/i,/carne|vacuno/i],leg:['Legumbres',/porotos(?! verdes)|garbanzo|lentejas|arvejas|hummus/i,/legumbre|porotos|lentejas|garbanzo/i],soy:['Soya',/soya/i,/soya|soja/i],car:['Toda la carne',null,/vegetarian|vegan/i]};
+let ia=Object.assign({ok:'',msgs:[],no:[]},LS.get('ia',{})),MIA=LS.get('menuIA',null),iaOc=false,iaFa='',iaTx='';
+const guardarIA=()=>{if(ses&&ses.demo)return;LS.set('ia',ia);LS.set('menuIA',MIA)};
+const sirve=r=>ia.no.every(k=>k==='car'?r.v:!NOCOME[k]||!r.ing.some(i=>NOCOME[k][1].test(i[0])));
+const comidasP=()=>D.pauta?D.pauta.comidas.map(c=>c.nombre):['Desayuno','Almuerzo','Once','Cena'];
+const mas=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return d};
+const IA_IDEAS=['Esta semana comer sano y liviano','Menú económico para la semana','Cenas rápidas, de 20 minutos','Más pescado y legumbres'];
+const IA_VIDA=/suicid|matarme|quitarme la vida|no quiero (seguir )?vivi|quiero morir|hacerme da[nñ]o/i;
+const IA_TCA=/vomit|v[oó]mito|purgar|purgas|laxante|diur[eé]tic|atrac[oó]n|anorex|bulimi|dejar de comer|no (quiero )?comer nada|sin comer (nada|en todo)|pasar hambre|odio mi cuerpo|me siento gord|ayunos? (de|por) (\d+|dos|tres|varios) d[ií]as/i;
+const IA_POCO=/(^|\D)([1-9]\d{2}|1[01]\d{2})\s?(kcal|cal\b|calor[ií]as)\s?(al|por|en el) d[ií]a/i;
+const IA_MED=/diabet|insulin|embaraz|lactancia|amamant|ri[nñ][oó]n|renal|hipertens|presi[oó]n alta|colon irritable|gastritis|h[ií]gado|c[aá]ncer|anemia|tiroid|remedio|medicamento|bari[aá]tric|me operaron|operaci[oó]n|colesterol|triglic/i;
+const IA_NEG=/(al[eé]rgic[oa]s?|alergias?|intolerantes?|intolerancias?|cel[ií]ac[oa]s?|(?:no|nunca) (?:como|puedo comer|tolero)|sin|me hacen? mal|me caen? mal)(?=[\s,.;]|$)([^.;]{0,50})/gi;
+const IA_ERR={red:['Sin señal','El asistente necesita internet. Tu mensaje quedó aquí para mandarlo después. Tu minuta de siempre funciona sin conexión.'],limite:['Por hoy se acabaron los mensajes','Mañana puedes seguir conversando. Tu minuta de siempre está en «Minuta semanal».'],accion:['Todavía no está encendido','Falta activar el asistente en el servidor. Mientras, usa la minuta semanal.'],otro:['No pude responder','El servidor está ocupado. Prueba de nuevo en un momento.']};
+const iaCharla=()=>ia.msgs.filter(m=>!m.loc),iaUlt=()=>[...ia.msgs].reverse().find(m=>m.menu)||null;
+function iaMenor(){const c=(D.registros||[]).filter(r=>r.tipo==='cuestionario'&&/^\d{4}-\d\d-\d\d$/.test(r.nac||'')).at(-1);if(!c)return null;const[y,m,d]=c.nac.split('-').map(Number),h=new Date();return h.getFullYear()-y-(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d)?1:0)<18}
+/* solo las recetas que calzan: sin lo que no come y con una porción razonable para alguna comida de su pauta */
+function iaRecetas(){const C=comidasP().map(n=>[SLOT[n]||['snack'],kcalComida(n)]);return Object.entries(REC).filter(([,r])=>sirve(r)).map(([id,r])=>{const s=r.s.filter(x=>C.some(([sl,k])=>sl.includes(x)&&(!k||(k/r.kcal>=.42&&k/r.kcal<=2.4))));
+  return s.length?[id,r.n,s.join(','),r.kcal,r.p,r.min,[r.v?'vegetariana':'',r.eco?'económica':''].filter(Boolean).join(' '),r.ing.map(i=>i[0]).join(', ')].map(x=>String(x).replace(/\|/g,' ')).join('|'):''}).filter(Boolean)}
+/* de la respuesta al menú: revisa receta, comida y filtros; lo que falta lo pone la minuta de siempre */
+function iaMenu(M){const C=comidasP(),dias={};let bien=0;M.dias.slice(0,7).forEach((f,i)=>{const o={},us=new Set();C.forEach((n,ci)=>{const id=f[ci],r=REC[id];if(r&&sirve(r)&&r.s.some(x=>(SLOT[n]||['snack']).includes(x))){o[n]=id;us.add(id);bien++}});
+   C.forEach((n,ci)=>{if(o[n])return;for(let k=0;k<8;k++){const e=elegirBase(i,ci,n,k);if(e&&(!us.has(e.id)||k===7)){o[n]=e.id;us.add(e.id);break}}});dias[dia(mas(i))]=o});
+  return bien?{titulo:String(M.titulo||'Menú de la semana').slice(0,40),dias}:null}
+async function iaPedir(){const C=comidasP(),u=iaUlt(),F=Object.keys(u?u.menu.dias:{}),b={accion:'menu',id:'ynp'+(LS.get('dev','')||(LS.set('dev',uid()),LS.get('dev',''))),msgs:iaCharla().slice(-10).map(m=>({r:m.r,t:m.env||m.t})),
+   ctx:{hoy:new Date().toLocaleDateString('es-CL',{weekday:'long'}),dias:7,comidas:C.map(n=>({n,s:SLOT[n]||['snack']}))},rec:iaRecetas()};
+  if(u)b.actual=F.map(f=>C.map(n=>u.menu.dias[f][n]||''));
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
+  try{const r=await fetch(IA_URL,{method:'POST',body:JSON.stringify(b),signal:ctl.signal});return await r.json()}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}}
+function iaPoner(m){ia.msgs=ia.msgs.concat(m).slice(-20);const L=ia.msgs.filter(x=>x.menu);L.slice(0,-3).forEach(x=>{delete x.menu});guardarIA()}
+async function iaEnviar(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,500);if(iaOc)return;const ul=ia.msgs.at(-1);if(!t&&!(ul&&ul.r==='u'))return;
+  if(t){iaPoner({r:'u',t});iaTx=''}iaFa='';const M=ia.msgs.at(-1),q=M.t,local=(al,x)=>{M.loc=1;iaPoner({r:'c',al,loc:1,t:x});iaVer()};
+  if(IA_VIDA.test(q))return local('vida','Siento mucho que estés pasando por esto. Llama ahora al *4141: es gratis y atienden a toda hora. Si hay peligro en este momento, llama al SAMU, 131. Y si puedes, avísale a alguien de confianza para que te acompañe.');
+  if(IA_TCA.test(q))return local('tca','Gracias por contármelo. Esto no lo voy a resolver con un menú, y no tienes que llevarlo en soledad. Cuéntaselo a tu nutri o a alguien de confianza. Si quieres hablar con alguien ahora, Salud Responde atiende a toda hora en el 600 360 7777.');
+  if(IA_POCO.test(q))return local('nutri','Las calorías las define tu nutri y yo no bajo de tu pauta. Lo que sí puedo hacer es elegir platos más livianos y que llenen más, dentro de esa meta. Si sientes que necesitas comer cada vez menos, cuéntaselo a tu nutri.');
+  if(IA_MED.test(q))return local('nutri','Eso cambia qué te conviene comer, así que el menú lo tiene que ver tu nutri. Escríbele y cuéntale. No mandé este mensaje a la IA.');
+  /* «soy alérgica al maní», «sin lactosa»: se marca el filtro y la alergia no viaja */
+  let hay=false,cono=false;for(const m of q.matchAll(IA_NEG)){const al=/al[eé]rg|intoler|cel[ií]ac/i.test(m[1]),mal=/^me /i.test(m[1]),de=(mal?q.slice(Math.max(0,m.index-30),m.index):'')+(/cel[ií]ac/i.test(m[1])?' gluten ':' ')+m[2].split(/,?\s(?:con|pero|y con|mucho|harto|quiero)\s/i)[0],K=Object.keys(NOCOME).filter(k=>NOCOME[k][2].test(de));
+   K.forEach(k=>{if(!ia.no.includes(k))ia.no.push(k)});if(al){hay=true;cono=cono||!!K.length}}
+  if(NOCOME.car[2].test(q)){if(!ia.no.includes('car'))ia.no.push('car');if(/vegan/i.test(q))['lac','hue'].forEach(k=>{if(!ia.no.includes(k))ia.no.push(k)})}
+  if(hay&&!cono)return local('nutri','No tengo un filtro para ese alimento, así que no puedo asegurarte un menú sin él. Mira los ingredientes de cada receta y cuéntale de esa alergia a tu nutri. No mandé este mensaje a la IA.');
+  if(hay)M.env=q.replace(/(soy |tengo |con )?(una? )?(al[eé]rgic[oa]s?|alergias?|intolerantes?|intolerancias?) (a las |a los |a la |al |a )/gi,'no como ').replace(/(soy |tengo )?cel[ií]ac[oa]s?/gi,'no como gluten').replace(/al[eé]rg\S*|intoler\S*/gi,'').replace(/\s+/g,' ').trim();
+  guardarIA();if(!navigator.onLine){iaFa='red';return iaVer()}
+  iaOc=true;iaVer();const o=await iaPedir().catch(()=>({ok:false,error:'otro'}));iaOc=false;
+  if(!o||!o.ok){iaFa=o&&IA_ERR[o.error]?o.error:'otro';return iaVer()}
+  const menu=o.menu&&Array.isArray(o.menu.dias)?iaMenu(o.menu):null,R={r:'c',t:String(o.texto||'').slice(0,700)+(hay?' Saqué las recetas con '+ia.no.map(k=>NOCOME[k][0].toLowerCase()).join(', ')+'. Revisa igual las etiquetas.':''),al:o.alerta==='salud'?'nutri':'',op:(o.opciones||[]).slice(0,3).map(x=>String(x).slice(0,40))};
+  if(menu)R.menu=menu;iaPoner(R);iaVer()}
+function iaVer(){if(view==='cocina'&&sub==='ia'){render();const f=$('#iaFin');if(f)f.scrollIntoView({block:'end'})}}
+function iaKcal(o){return Object.entries(o).reduce((a,[n,id])=>{const r=REC[id],k=kcalComida(n);return a+(r?r.kcal*porcion(r,k):0)},0)}
+function iaTarjeta(m,i){const F=Object.entries(m.menu.dias),puesto=MIA&&JSON.stringify(MIA.dias)===JSON.stringify(m.menu.dias);
+  return `<section class="card" style="margin:0"><span class="tagia">Sugerido por IA</span><h2 style="margin:8px 0 2px">${esc(m.menu.titulo)}</h2><p class="mut" style="margin:0 0 6px">${F.length} ${F.length>1?'días':'día'}${D.pauta?' · porciones según las calorías de tu pauta':''}</p>
+  ${F.map(([f,o],k)=>`<details class="diaia"${k?'':' open'}><summary><b>${esc(new Date(f+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric'}))}</b>${D.pauta?`<span class="mut">~${r0(iaKcal(o)/10)*10} kcal</span>`:''}</summary>${Object.entries(o).map(([n,id])=>REC[id]?`<button class="lin" data-rec="${esc(id)}" data-fac="${porcion(REC[id],kcalComida(n))}"><span class="mut">${esc(n)}</span><b>${esc(REC[id].n)}</b></button>`:'').join('')}</details>`).join('')}
+  <button class="btn p" data-iause="${i}" style="width:100%;margin-top:12px">${puesto?'✓ Ya está en tu minuta':'Poner en mi minuta'}</button><button class="btn" data-iamanda="${i}" style="width:100%;margin-top:8px">Pedirle a mi nutri que lo revise</button></section>`}
+function vFiltros(){return `<div class="card" style="margin-bottom:12px"><b>¿Qué no comes?</b><div class="row" style="margin-top:8px">${Object.entries(NOCOME).map(([k,x])=>`<button class="chip${ia.no.includes(k)?' on':''}" data-iano="${k}" aria-pressed="${ia.no.includes(k)}">${x[0]}</button>`).join('')}</div><p class="note" style="margin:8px 0 0">La app saca esas recetas de tu minuta. Esto queda en tu teléfono. Mira los ingredientes principales, no las trazas: con una alergia, revisa siempre la etiqueta y cuéntale a tu nutri.</p></div>`}
+function vAsistente(){const men=iaMenor();
+  if(men)return `<div class="card"><p style="margin:0">El asistente con IA es solo para mayores de 18 años. Tu minuta de siempre está en «Minuta semanal».</p></div>`;
+  if(!ia.ok)return `<div class="card"><h2>Pídele el menú de la semana</h2><p>Dile con tus palabras cómo quieres comer. Elige recetas de la app y las deja en tu minuta y en tu lista de compras.</p><h3>Antes de partir</h3><ul class="iaul"><li>Es una inteligencia artificial, no una persona. Se puede equivocar.</li><li>No reemplaza a tu nutri. Ella fija las calorías y las porciones, y el asistente solo elige platos dentro de eso.</li>
+   <li>Lo que escribes viaja a Gemini, la inteligencia artificial de Google, junto con los nombres de tus comidas y las recetas. Google puede guardarlo y revisarlo para mejorar sus productos: no pongas tu nombre, tu RUT ni datos de salud.</li><li>Lo que no comes, tus calorías y tu peso se quedan en el teléfono.</li></ul>
+   ${men===null?'<label class="li" style="font-size:16px;color:var(--ink);font-weight:500;border:0"><input type="checkbox" id="iaMayor"><span>Tengo 18 años o más</span></label>':''}<button class="btn p" data-iaok="1" style="width:100%">Entendido, conversemos</button></div>`;
+  const L=ia.msgs,ul=L.at(-1),F=iaFa&&IA_ERR[iaFa],op=!L.length?IA_IDEAS:!iaOc&&!F&&ul.r==='c'?ul.op||[]:[];
+  return `${vFiltros()}<div class="msgs" role="log" aria-live="polite">${L.length?'':`<div class="bub">Hola. ¿Cómo quieres comer esta semana? Cuéntame qué te gusta, cuánto tiempo tienes para cocinar o si quieres gastar menos.</div>`}
+  ${L.map((m,i)=>`<div class="bub${m.r==='u'?' yo':''}">${esc(m.t)}${m.al?`<div class="row" style="margin-top:10px">${m.al==='vida'?'<a class="btn p" href="tel:*4141">Llamar al *4141</a><a class="btn" href="tel:131">Llamar al 131</a>':`<button class="btn p" data-v="mensajes">Escribirle a mi nutri</button>${m.al==='tca'?'<a class="btn" href="tel:6003607777">Llamar a Salud Responde</a>':''}`}</div>`:''}</div>${m.menu?iaTarjeta(m,i):''}`).join('')}
+  ${iaOc?'<div class="bub">Armando tu menú…</div>':''}${F?`<div class="card" role="alert" style="border-color:var(--acc);margin:0"><b>${F[0]}</b><p style="margin:4px 0 10px">${F[1]}</p><div class="row"><button class="btn p" data-iare="1">Reintentar</button><button class="btn" data-sub="minuta">Ver mi minuta</button></div></div>`:''}</div>
+  ${op.length?`<div class="row" style="margin-top:12px">${op.map(x=>`<button class="chip" data-iaop="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
+  <div id="iaFin" style="scroll-margin-bottom:170px"></div><form id="fIA" class="iain"><textarea id="iaT" name="t" rows="1" maxlength="500" placeholder="Ej: comer sano y liviano" aria-label="Escribe al asistente"${iaOc?' disabled':''}>${esc(iaTx)}</textarea><button class="btn p"${iaOc?' disabled':''}>Enviar</button></form>
+  ${L.length?'<button class="btn" data-ianew="1" style="margin-top:14px">Empezar de nuevo</button>':''}`}
+/* para la nutri: qué platos y cuántos días, en mensajes de hasta 600 letras (el máximo del servidor) */
+function iaResumen(M){const C={};Object.values(M.dias).forEach(o=>Object.entries(o).forEach(([n,id])=>{if(!REC[id])return;C[n]=C[n]||{};C[n][id]=(C[n][id]||0)+1}));const P=['Armé este menú de '+Object.keys(M.dias).length+' días con el asistente de IA. ¿Lo revisas?'];
+ for(const n in C){const x='\n'+n+': '+Object.entries(C[n]).map(([id,k])=>REC[id].n+(k>1?' ('+k+' días)':'')).join(', ')+'.';if((P.at(-1)+x).length>590)P.push(x.trim().slice(0,590));else P[P.length-1]+=x}return P}
+
 /* ---------- cocina: minuta, recetas y compras ---------- */
 function vCocina(){
- const segs=[['minuta','Minuta semanal'],['recetas','Recetas'],['compras','Compras']];
- return `<h1>Cocina</h1><div class="seg">${segs.map(([k,t])=>`<button class="chip${sub===k?' on':''}" data-sub="${k}">${t}</button>`).join('')}</div>`+(sub==='minuta'?vMinuta():sub==='recetas'?vRecetas():vCompras())}
+ const segs=[['ia','Asistente IA'],['minuta','Minuta semanal'],['recetas','Recetas'],['compras','Compras']];
+ return `<h1>Cocina</h1><div class="seg">${segs.map(([k,t])=>`<button class="chip${sub===k?' on':''}" data-sub="${k}">${t}</button>`).join('')}</div>`+(sub==='ia'?vAsistente():sub==='minuta'?vMinuta():sub==='recetas'?vRecetas():vCompras())}
+const hayMIA=()=>!!(MIA&&Object.keys(MIA.dias).some(f=>f>=dia()));
 const ESTILOS=[['eq','Variada'],['eco','Económica'],['rap','Rápida'],['pro','Alta en proteína'],['veg','Vegetariana']];
 function vMinuta(){
- const comidas=D.pauta?D.pauta.comidas.map(c=>c.nombre):['Desayuno','Almuerzo','Once','Cena'];
+ const comidas=comidasP();
  const dias=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
  const d=dias[rd];
  return `<p class="mut">Recetas que calzan con las calorías de cada comida de tu pauta${D.pauta?'':' (referencia, tu nutri aún no envía la pauta)'}. Puedes cambiar cualquier plato.</p>
+ ${hayMIA()?`<div class="card" style="background:var(--pri2);border-color:var(--pri2)"><b>${esc(MIA.titulo)}</b><p class="mut" style="margin:2px 0 10px">Sugerido por el asistente de IA. Lo que indique tu nutri manda.</p><div class="row"><button class="btn" data-sub="ia">Pedir un cambio</button><button class="btn" data-iaquita="1">Volver a la minuta de siempre</button></div></div>`:`<button class="btn" data-sub="ia" style="width:100%;margin-bottom:14px">Pedirle el menú a la IA</button>`}
  <div class="seg">${ESTILOS.map(([k,t])=>`<button class="chip${est===k?' on':''}" data-est="${k}">${t}</button>`).join('')}</div>
  <div class="seg">${dias.map((x,i)=>`<button class="chip${i===rd?' on':''}" data-rd="${i}">${i?x.toLocaleDateString('es-CL',{weekday:'short',day:'numeric'}):'Hoy'}</button>`).join('')}</div>
- ${comidas.map((n,ci)=>{const e=elegir(rd,ci,n);if(!e)return'';const r=e.r;return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(n)}</h3><span class="mut">~${r0(r.kcal*e.fac)} kcal</span></div>
+ ${comidas.map((n,ci)=>{const e=elegir(rd,ci,n);if(!e)return `<div class="card"><h3 style="margin:0">${esc(n)}</h3><p class="mut" style="margin:6px 0 0">No hay recetas que calcen con lo que no comes.</p></div>`;const r=e.r;return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(n)}</h3><span class="mut">~${r0(r.kcal*e.fac)} kcal</span></div>
   <button class="rc" style="display:flex;width:100%;margin-top:8px;border:0;background:none" data-rec="${esc(e.id)}" data-fac="${e.fac}">${VID[e.id]?`<img src="https://i.ytimg.com/vi/${esc(VID[e.id])}/mqdefault.jpg" alt="" loading="lazy" style="width:110px;aspect-ratio:16/10;border-radius:12px;flex:none">`:''}<div><b>${esc(r.n)}</b><span>${e.fac!==1?esc(String(e.fac).replace('.',','))+' porciones · ':''}${r.min} min · P ${r0(r.p*e.fac)} g</span></div></button>
   <div class="row" style="margin-top:6px"><button class="btn" data-swap="${rd}-${ci}">Cambiar</button></div></div>`}).join('')}
  <p class="note">La minuta es una guía hecha con recetas de YUNQUE. Lo que indique tu nutri manda.</p>`}
@@ -265,7 +349,7 @@ function receta(id,fac){const r=REC[id];if(!r)return;fac=+fac||1;const v=VID[id]
  <h3 style="margin-top:14px">Preparación</h3><ol style="padding-left:20px;margin:0">${r.st.map(s=>`<li style="margin:6px 0">${esc(s)}</li>`).join('')}</ol>
  <form id="fRec" class="row" style="margin-top:16px" data-id="${esc(id)}" data-fac="${fac}"><select name="comida" style="flex:1 1 140px">${COMIDAS.map(c=>`<option${(SLOT[c]||[]).some(x=>r.s.includes(x))&&c===sugerida()?' selected':''}>${c}</option>`).join('')}</select><button class="btn p">Me la comí: agregar a mi día</button></form>`)}
 function vCompras(){
- const comidas=D.pauta?D.pauta.comidas.map(c=>c.nombre):['Desayuno','Almuerzo','Once','Cena'],tot={};
+ const comidas=comidasP(),tot={};
  for(let di=0;di<7;di++)comidas.forEach((n,ci)=>{const e=elegir(di,ci,n);if(e)e.r.ing.forEach(([nm,q,u])=>{const k=nm+'|'+u;tot[k]=(tot[k]||0)+q*e.fac})});
  const hecho=LS.get('compras',{}),K=Object.keys(tot).sort();
  return `<p class="mut">Todo lo que necesitas para la minuta de los próximos 7 días.</p>
@@ -431,7 +515,17 @@ document.addEventListener('click',e=>{
  else if(d.sub){sub=d.sub;LS.set('sub',sub);render()}
  else if(d.est){est=d.est;LS.set('estilo',est);render()}
  else if(d.rd!=null){rd=+d.rd;render()}
- else if(d.swap){const s=LS.get('swap',{}),k=SEM+'-'+d.swap;s[k]=(s[k]||0)+1;LS.set('swap',s);render()}
+ else if(d.swap){const[di,ci]=d.swap.split('-').map(Number),n=comidasP()[ci],f=dia(mas(di)),e=elegir(di,ci,n);
+  if(e&&e.ia){for(let k=1;k<9;k++){const x=elegirBase(di,ci,n,k);if(x&&x.id!==e.id&&!Object.values(MIA.dias[f]).includes(x.id)||k===8&&x){MIA.dias[f][n]=x.id;break}}guardarIA()}
+  else{const s=LS.get('swap',{}),k=f+'-'+ci;Object.keys(s).forEach(x=>{if(!/^\d{4}-/.test(x)||x.slice(0,10)<dia())delete s[x]});s[k]=(s[k]||0)+1;LS.set('swap',s)}render()}
+ else if(d.iaok){const c=$('#iaMayor');if(c&&!c.checked)return toast('Confirma que tienes 18 años o más');ia.ok=dia();guardarIA();render();scrollTo(0,0)}
+ else if(d.iano){ia.no=ia.no.includes(d.iano)?ia.no.filter(k=>k!==d.iano):ia.no.concat(d.iano);guardarIA();render()}
+ else if(d.iaop)iaEnviar(d.iaop);
+ else if(d.iare)iaEnviar('');
+ else if(d.ianew){ia.msgs=[];iaFa='';iaTx='';guardarIA();render();scrollTo(0,0)}
+ else if(d.iause){const m=ia.msgs[+d.iause];if(m&&m.menu){MIA=JSON.parse(JSON.stringify(m.menu));guardarIA();sub='minuta';LS.set('sub',sub);rd=0;render();scrollTo(0,0);toast('Menú listo en tu minuta y en Compras')}}
+ else if(d.iamanda){const m=ia.msgs[+d.iamanda];if(m&&m.menu){iaResumen(m.menu).forEach(texto=>{const id=uid();D.mensajes=(D.mensajes||[]).concat({id,de:'pac',t:texto,f:new Date().toISOString()});cola.push({t:'m',id,texto})});guardar();view='mensajes';render();enviar().then(render)}}
+ else if(d.iaquita){MIA=null;guardarIA();render()}
  else if(d.rf!=null){rf=d.rf;render()}
  else if(d.rec)receta(d.rec,d.fac);
  else if(d.play){const v=$('#vid');if(v)v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.play)}?autoplay=1&rel=0&playsinline=1" title="Video de la receta" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`}
@@ -451,6 +545,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{const t=e.target;
  if(t.id==='scQ'){SC.q=t.value;dibEsc()}
+ else if(t.id==='iaT'){iaTx=t.value;t.style.height='auto';t.style.height=Math.min(140,t.scrollHeight)+'px'}
  else if(t.id==='rq'){rq=t.value;const pos=t.selectionStart;render();const n=$('#rq');n.focus();n.setSelectionRange(pos,pos)}
 });
 document.addEventListener('change',async e=>{const t=e.target;
@@ -469,6 +564,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  else if(f.id==='fCheck'){const o={tipo:'checkin',nota:f.nota.value.trim()};PREG.forEach(([k])=>{const v=f.querySelector(`[name=${k}]:checked`);if(v)o[k]=+v.value});if(Object.keys(o).length<3&&!o.nota){toast('Responde al menos una pregunta');return}registrar(o);toast('¡Gracias! Tu nutri lo verá')}
 
  else if(f.id==='fRec'){const r=REC[f.dataset.id],k=+f.dataset.fac||1;registrar({tipo:'comida',comida:f.comida.value,texto:r.n,kcal:r0(r.kcal*k),p:r0(r.p*k),c:r0(r.c*k),gr:r0(r.f*k),src:'receta'});cerrar();toast(r0(r.kcal*k)+' kcal agregadas')}
+ else if(f.id==='fIA'){if(f.t.value.trim())iaEnviar(f.t.value)}
  else if(f.id==='fMsg'){const t=f.t.value.trim();if(!t)return;const id=uid();D.mensajes=(D.mensajes||[]).concat({id,de:'pac',t,f:new Date().toISOString()});cola.push({t:'m',id,texto:t});guardar();render();enviar().then(render)}
 });
 
