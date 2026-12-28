@@ -94,6 +94,21 @@ nav i{position:absolute;top:6px;right:18%;width:9px;height:9px;border-radius:50%
 .iain small{flex:1 0 100%;font-size:13px;line-height:1.3;color:var(--mut);padding:0 6px 2px}.iah{display:flex;align-items:center;gap:12px;margin-bottom:10px}.iah h2{margin:0}.iaav{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pri);color:var(--bg)}.iaav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.iano{border-left:3px solid var(--acc);padding-left:12px}
 .iain{flex-wrap:wrap;position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px;margin-top:14px;box-shadow:0 6px 22px rgba(0,0,0,.14);z-index:4}
 .iain textarea{flex:1;border:0;background:none;resize:none;min-height:46px;max-height:140px;outline:0}.iain:focus-within{border-color:var(--pri)}
+/* ===== BURBUJA DE LA IA ===== */
+#bur{position:fixed;z-index:var(--bur-z);width:60px;height:60px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--bur-c);color:var(--bur-t);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+#bur svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#bur i{position:absolute;top:-6px;right:-6px;font-style:normal;font-weight:800;font-size:12px;line-height:1;background:#fff;color:#14161b;border-radius:99px;padding:4px 6px;pointer-events:none}
+#bur.nuevo i{background:#ffd34d}#bur.tec{visibility:hidden}#bur[hidden],#burT[hidden],#burH[hidden]{display:none}
+#bur:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
+#burT{position:fixed;z-index:var(--bur-z);max-width:min(270px,calc(100vw - 104px));background:#fff;color:#14161b;border-radius:16px;padding:12px 44px 12px 14px;box-shadow:0 8px 26px rgba(0,0,0,.35);font-size:15px;line-height:1.35;cursor:pointer}
+#burT b{display:block;font-size:16px}#burT button{position:absolute;top:2px;right:2px;width:42px;height:42px;border:0;background:none;color:#4a5160;font-size:16px;cursor:pointer}
+#burH{position:fixed;inset:0;z-index:calc(var(--bur-z) + var(--bur-s));background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.burP{width:100%;max-width:640px;height:92vh;height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);padding:0 14px 12px;outline:0;box-sizing:border-box}
+.burC{position:sticky;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 -14px 8px;padding:8px 8px 8px 16px;background:var(--bg);border-bottom:1px solid var(--bur-l)}
+.burC span{font-size:14px;font-weight:700;color:var(--mut)}.burC button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--bur-l);background:none;color:var(--ink);font-size:17px;cursor:pointer}
+html.burOn{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){.burP{animation:burS .22s ease-out}@keyframes burS{from{transform:translateY(40px);opacity:.4}}}
+#bur,#burT,#burH{--bur-z:6;--bur-s:1;--bur-c:var(--pri);--bur-t:var(--onpri);--bur-l:var(--line)}.burP .iain{bottom:6px}html.burSi body{padding-bottom:56px}
 @media(max-width:380px){.hero{grid-template-columns:96px minmax(0,1fr)}.hero svg{width:96px;height:96px}}
 </style>
 <main id="main"><p class="mut">Cargando…</p></main>
@@ -198,7 +213,7 @@ function salirDemo(){ses=null;ia=Object.assign({ok:'',msgs:[],no:[]},LS.get('ia'
 
 /* ---------- vistas ---------- */
 function render(){
- const m=$('#main');$('#nav').hidden=!ses;
+ const m=$('#main');$('#nav').hidden=!ses;BUR.mostrar(!!(ses&&D)&&!enChat()&&!iaMenor());
  if(!ses){m.innerHTML=vEntrar();return}
  if(!D){m.innerHTML='<p class="mut">Cargando tu pauta…</p>';return}
  LS.set('vista',view);
@@ -243,6 +258,45 @@ function vDiario(){
  <form id="fLibre" class="card" style="display:grid;gap:10px"><h3 style="margin:0">Anotar sin calorías</h3><label>Comida<select name="comida">${COMIDAS.concat('Otra').map(c=>`<option${c===sugerida()?' selected':''}>${c}</option>`).join('')}</select></label><label>Qué comiste<input name="texto" placeholder="Ej: once en la casa de mi mamá"></label><button class="btn">Guardar</button></form>
  <form id="fPeso" class="card" style="display:grid;gap:10px"><h3 style="margin:0">Mi peso</h3><label>Peso de hoy (kg)<input name="kg" type="number" step="0.1" min="20" max="300" inputmode="decimal" required></label><button class="btn p">Guardar peso</button><p class="note" style="margin:0">Mejor en ayunas, siempre a la misma hora.</p></form>`}
 function sugerida(){const h=new Date().getHours();return h<11?'Desayuno':h<13?'Colación':h<16?'Almuerzo':h<20?'Once':'Cena'}
+
+/* ===== BURBUJA DE LA IA (CLAUDE 2; el mismo código en YUNQUE, NUTRI y KINE) =====
+   Flota en toda la app, se arrastra a cualquier lado y recuerda dónde quedó. Al tocarla abre el chat ENCIMA de la pantalla;
+   se cierra con ✕, tocando afuera, con Escape o con Atrás. La primera vez se presenta y aclara que no reemplaza a una persona. */
+function burbuja(o){
+ const B=document.createElement('button'),T=document.createElement('div'),H=document.createElement('div');
+ B.type='button';B.id='bur';B.hidden=true;B.setAttribute('aria-label','Abrir '+o.nombre);B.innerHTML=o.svg+'<i>IA</i>';
+ T.id='burT';T.hidden=true;T.setAttribute('role','status');T.innerHTML='<b>'+o.nombre+'</b><span>'+o.hola+'</span><button type="button" aria-label="Cerrar aviso">✕</button>';
+ H.id='burH';H.hidden=true;H.setAttribute('role','dialog');H.setAttribute('aria-modal','true');H.setAttribute('aria-label',o.nombre);
+ H.innerHTML='<div class="burP" tabindex="-1"><div class="burC"><span>'+o.no+'</span><button type="button" aria-label="Cerrar">✕</button></div><div class="burV"></div></div>';
+ document.body.append(B,T,H);
+ const P=H.firstChild,V=H.querySelector('.burV');let p={},d=null,visible=false,saluda=false,hist=false,quieto=0,reloj=0;
+ try{p=JSON.parse(localStorage.getItem(o.clave))||{}}catch(e){}
+ const guarda=()=>{try{localStorage.setItem(o.clave,JSON.stringify(p))}catch(e){}};
+ const pone=()=>{const y=Math.max(o.abajo,Math.min(innerHeight-150,p.y||0));[[B,12,0],[T,82,4]].forEach(([e,x,m])=>{e.style.bottom='calc('+(y+m)+'px + env(safe-area-inset-bottom))';e.style.left=p.l?x+'px':'auto';e.style.right=p.l?'auto':x+'px'})};
+ const sinAviso=()=>{clearTimeout(reloj);T.hidden=true;saluda=false},I=B.querySelector('i');
+ /* la presentación sale una sola vez, y espera si hay otro aviso en pantalla */
+ const saludo=()=>{if(o.ocupado()||B.classList.contains('tec'))return reloj=setTimeout(saludo,700);p.v=1;guarda();T.hidden=false;reloj=setTimeout(sinAviso,11000)};
+ pone();addEventListener('resize',pone);
+ B.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,m:0};try{B.setPointerCapture(e.pointerId)}catch(x){}});
+ B.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.hypot(dx,dy)<8)return;if(!d.m)sinAviso();d.m=1;B.style.transform='translate('+dx+'px,'+dy+'px)'});
+ const suelta=()=>{if(!d)return;if(d.m){const r=B.getBoundingClientRect();p.l=r.left+r.width/2<innerWidth/2?1:0;p.y=Math.round(innerHeight-r.bottom);guarda();quieto=Date.now()}B.style.transform='';d=null;pone()};
+ B.addEventListener('pointerup',suelta);B.addEventListener('pointercancel',suelta);
+ B.addEventListener('click',()=>{if(Date.now()-quieto<350)return;api.abre()});
+ T.addEventListener('click',e=>{const c=e.target.closest('button');sinAviso();if(!c)api.abre()});
+ H.addEventListener('click',e=>{if(e.target===H||e.target.closest('.burC button'))api.cierra()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!H.hidden)api.cierra()});
+ addEventListener('popstate',()=>{if(!H.hidden){hist=false;api.cierra()}});
+ const escribe=e=>/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&!/^(checkbox|radio|range|button|submit|file)$/.test(e.target.type);
+ document.addEventListener('focusin',e=>{if(escribe(e))B.classList.add('tec')});document.addEventListener('focusout',()=>B.classList.remove('tec'));
+ const api={
+  mostrar(v){visible=!!v;B.hidden=!visible||!H.hidden;document.documentElement.classList.toggle('burSi',visible);if(B.hidden)return sinAviso();if(!p.v&&!saluda){saluda=true;reloj=setTimeout(saludo,1500)}},
+  abierta:()=>!H.hidden,
+  pinta(h,donde){V.innerHTML=h;if(donde==='arriba')P.scrollTop=0;else if(donde==='abajo')P.scrollTop=P.scrollHeight},
+  abre(){sinAviso();p.v=1;guarda();B.classList.remove('nuevo');I.textContent='IA';B.setAttribute('aria-label','Abrir '+o.nombre);H.hidden=false;B.hidden=true;document.documentElement.classList.add('burOn');try{history.pushState({bur:1},'');hist=true}catch(e){}o.pinta(o.vacio()?'arriba':'abajo');P.focus({preventScroll:true})},
+  /* seVa: la app ya está cambiando de pantalla, no hay que volver atrás ni redibujar */
+  cierra(seVa){if(H.hidden)return;H.hidden=true;V.innerHTML='';document.documentElement.classList.remove('burOn');B.hidden=!visible;if(seVa){hist=false;return}if(hist){hist=false;history.back()}if(o.alCerrar)o.alCerrar()},
+  aviso(){if(!H.hidden)return;B.classList.add('nuevo');I.textContent='1';B.setAttribute('aria-label',o.nombre+' te respondió. Abrir')}};
+ return api}
 
 /* ---------- Asistente de menú con IA (Gemini, servidor yunque-ia.gs, acción 'menu') ----------
    La nutri fija calorías y porciones; la IA solo elige recetas y la app ajusta la porción a la pauta.
@@ -294,7 +348,11 @@ async function iaEnviar(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,50
   if(!o||!o.ok){iaFa=o&&IA_ERR[o.error]?o.error:'otro';return iaVer()}
   const menu=o.menu&&Array.isArray(o.menu.dias)?iaMenu(o.menu):null,R={r:'c',t:String(o.texto||'').slice(0,700)+(hay?' Saqué las recetas con '+ia.no.map(k=>NOCOME[k][0].toLowerCase()).join(', ')+'. Revisa igual las etiquetas.':''),al:o.alerta==='salud'?'nutri':'',op:(o.opciones||[]).slice(0,3).map(x=>String(x).slice(0,40))};
   if(menu)R.menu=menu;iaPoner(R);iaVer()}
-function iaVer(){if(view==='cocina'&&sub==='ia'){render();const f=$('#iaFin');if(f)f.scrollIntoView({block:'end'})}}
+const BUR=burbuja({nombre:'Nutri IA',svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2-2-7-1.500-7 4 0 4 3 8 5 8 1 0 1-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8 0-5.500-5-6-7-4zM12 8c0-2 1-4 3-5"/></svg>',clave:'ynp-burbuja',abajo:84,hola:'Pídeme el menú de la semana. Te ayudo, pero no reemplazo a tu nutri.',no:'Es una IA: no reemplaza a tu nutri',pinta:d=>BUR.pinta(vAsistente(),d),alCerrar:()=>render(),vacio:()=>!(ia.ok&&(ia.msgs||[]).length),ocupado:()=>$('#toast').classList.contains('on')});
+const enChat=()=>view==='cocina'&&sub==='ia';
+/* dibuja el chat donde esté abierto: en la burbuja o en Cocina */
+function iaPinta(d){if(BUR.abierta())return BUR.pinta(vAsistente(),d);if(!enChat())return BUR.aviso();render();if(d==='arriba')scrollTo(0,0)}
+function iaVer(){iaPinta('abajo');const f=!BUR.abierta()&&enChat()&&$('#iaFin');if(f)f.scrollIntoView({block:'end'})}
 function iaKcal(o){return Object.entries(o).reduce((a,[n,id])=>{const r=REC[id],k=kcalComida(n);return a+(r?r.kcal*porcion(r,k):0)},0)}
 function iaTarjeta(m,i){const F=Object.entries(m.menu.dias),puesto=MIA&&JSON.stringify(MIA.dias)===JSON.stringify(m.menu.dias);
   return `<section class="card" style="margin:0"><span class="tagia">Sugerido por IA · no reemplaza a tu nutri</span><h2 style="margin:8px 0 2px">${esc(m.menu.titulo)}</h2><p class="mut" style="margin:0 0 6px">${F.length} ${F.length>1?'días':'día'}${D.pauta?' · porciones según las calorías de tu pauta':''}</p>
@@ -504,7 +562,7 @@ function vMensajes(){const M=D.mensajes||[];
 document.addEventListener('click',e=>{
  if(e.target.id==='md'){cerrar();return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.v){view=d.v;render();scrollTo(0,0)}
+ if(d.v){BUR.cierra(1);view=d.v;render();scrollTo(0,0)}
  else if(d.cerrar)cerrar();
  else if(d.demo)entrarDemo();
  else if(d.demosal)salirDemo();
@@ -513,19 +571,19 @@ document.addEventListener('click',e=>{
  else if(d.abrir)abrirEsc(d.abrir);
  else if(d.reg)abrirEsc('buscar',d.reg);
  else if(d.idea){view='cocina';sub='minuta';LS.set('sub',sub);rd=0;render();scrollTo(0,0)}
- else if(d.sub){sub=d.sub;LS.set('sub',sub);render()}
+ else if(d.sub){BUR.cierra(1);view='cocina';sub=d.sub;LS.set('sub',sub);render()}
  else if(d.est){est=d.est;LS.set('estilo',est);render()}
  else if(d.rd!=null){rd=+d.rd;render()}
  else if(d.swap){const[di,ci]=d.swap.split('-').map(Number),n=comidasP()[ci],f=dia(mas(di)),e=elegir(di,ci,n);
   if(e&&e.ia){for(let k=1;k<9;k++){const x=elegirBase(di,ci,n,k);if(x&&x.id!==e.id&&!Object.values(MIA.dias[f]).includes(x.id)||k===8&&x){MIA.dias[f][n]=x.id;break}}guardarIA()}
   else{const s=LS.get('swap',{}),k=f+'-'+ci;Object.keys(s).forEach(x=>{if(!/^\d{4}-/.test(x)||x.slice(0,10)<dia())delete s[x]});s[k]=(s[k]||0)+1;LS.set('swap',s)}render()}
- else if(d.iaok){const c=$('#iaMayor');if(c&&!c.checked)return toast('Confirma que tienes 18 años o más');ia.ok=dia();guardarIA();render();scrollTo(0,0)}
- else if(d.iano){ia.no=ia.no.includes(d.iano)?ia.no.filter(k=>k!==d.iano):ia.no.concat(d.iano);guardarIA();render()}
+ else if(d.iaok){const c=$('#iaMayor');if(c&&!c.checked)return toast('Confirma que tienes 18 años o más');ia.ok=dia();guardarIA();iaPinta('arriba')}
+ else if(d.iano){ia.no=ia.no.includes(d.iano)?ia.no.filter(k=>k!==d.iano):ia.no.concat(d.iano);guardarIA();iaPinta()}
  else if(d.iaop)iaEnviar(d.iaop);
  else if(d.iare)iaEnviar('');
- else if(d.ianew){ia.msgs=[];iaFa='';iaTx='';guardarIA();render();scrollTo(0,0)}
- else if(d.iause){const m=ia.msgs[+d.iause];if(m&&m.menu){MIA=JSON.parse(JSON.stringify(m.menu));guardarIA();sub='minuta';LS.set('sub',sub);rd=0;render();scrollTo(0,0);toast('Menú listo en tu minuta y en Compras')}}
- else if(d.iamanda){const m=ia.msgs[+d.iamanda];if(m&&m.menu){iaResumen(m.menu).forEach(texto=>{const id=uid();D.mensajes=(D.mensajes||[]).concat({id,de:'pac',t:texto,f:new Date().toISOString()});cola.push({t:'m',id,texto})});guardar();view='mensajes';render();enviar().then(render)}}
+ else if(d.ianew){ia.msgs=[];iaFa='';iaTx='';guardarIA();iaPinta('arriba')}
+ else if(d.iause){const m=ia.msgs[+d.iause];if(m&&m.menu){MIA=JSON.parse(JSON.stringify(m.menu));guardarIA();BUR.cierra(1);view='cocina';sub='minuta';LS.set('sub',sub);rd=0;render();scrollTo(0,0);toast('Menú listo en tu minuta y en Compras')}}
+ else if(d.iamanda){const m=ia.msgs[+d.iamanda];if(m&&m.menu){iaResumen(m.menu).forEach(texto=>{const id=uid();D.mensajes=(D.mensajes||[]).concat({id,de:'pac',t:texto,f:new Date().toISOString()});cola.push({t:'m',id,texto})});guardar();BUR.cierra(1);view='mensajes';render();enviar().then(render)}}
  else if(d.iaquita){MIA=null;guardarIA();render()}
  else if(d.rf!=null){rf=d.rf;render()}
  else if(d.rec)receta(d.rec,d.fac);
