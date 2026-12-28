@@ -696,7 +696,7 @@ button.rdyc{font:inherit;cursor:pointer}
 .mtag.tcf{background:color-mix(in srgb,#f97316 18%,transparent);color:#f97316;border-color:#f97316;font-weight:700}
 .mtag.tcali{background:color-mix(in srgb,#a855f7 18%,transparent);color:#a855f7;border-color:#a855f7;font-weight:700}
 /* ===== COACH IA ===== */
-.cta-cr.ia{border:0;background:var(--acc);color:var(--on-acc,#fff)}.cta-cr.ia span{color:inherit;opacity:.92}
+.ia-bar{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;margin:0 0 14px;padding:10px 12px;text-align:left;border-radius:18px;border:1.5px solid var(--acc);background:var(--card);color:var(--ink);cursor:pointer}.ia-bt{flex:1;min-width:0;display:grid;gap:2px}.ia-bt b{font-size:18px;line-height:1.15}.ia-bt small{font-size:13.5px;line-height:1.3;color:var(--mut)}.ia-fl{flex:none;width:22px;height:22px;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .ia-h{display:flex;align-items:center;flex-wrap:wrap;gap:10px 12px}.ia-h .hi{flex:1;margin:0;font-size:clamp(28px,8vw,40px)}.ia-av{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc,#fff)}.ia-av svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 .ia-no{border-left:3px solid var(--warm);padding:2px 0 2px 12px;margin:0 0 14px}
 .ia-p ul{margin:10px 0 16px;padding-left:20px;display:grid;gap:9px}.ia-p .tog{margin-bottom:14px}
@@ -13877,7 +13877,7 @@ function vHoy(){
   const extra=`<h2 class="h">Tu día</h2><div class="g2">`+`<div class="box tile"><div class="rk-h"><b>Kine</b><button class="ghost" data-view="kine">Abrir</button></div><p class="meta">${kin.length?kin.map(([k,v])=>`${esc(JOINTS[k].n)} ${v}/10`).join(' · ')+' — tu rutina ya está adaptada':'Sin molestias reportadas. Si algo duele, márcalo y la rutina se adapta sola.'}</p></div>`
    +(p.sportOn?`<div class="box tile"><div class="rk-h"><b>${esc(SPORTS[p.sport].n)}</b><button class="ghost" data-view="set">Cambiar</button></div><p class="meta">${nextSp?'Próxima práctica: '+fmt(nextSp.d,{weekday:'long',day:'numeric'}):'Marca tus días de deporte en Ajustes.'} El día anterior no hay pierna pesada ni saltos.</p><label class="tog"><input type="checkbox" id="hard"${st.hard[TODAY]?' checked':''}> Hoy tuve una sesión dura</label></div>`:'')
    +`</div>`+(p.mode==='cali'?`<div class="box"><div class="rk-h"><b>Árbol de habilidades</b><button class="ghost" data-view="skills">Ver todo</button></div><div class="macros">${Object.entries(SKILLS).map(([k,S])=>`<div><span>${esc(S.n)}</span><b>${Math.min(st.skills[k]||0,S.lv.length-1)+1}/${S.lv.length}</b></div>`).join('')}</div></div>`:'')+(p.mode==='cf'&&next?`<div class="box"><div class="rk-h"><b>Próximo WOD</b><button class="ghost" data-act="wodfree">Reloj libre</button></div><p class="meta">${esc(plan[next.s].wod?plan[next.s].wod.label:'')}</p></div>`:'')+nutriCard();
-  return `<h1 class="hi">Hola${p.name?', '+esc(p.name):''}</h1>${p.sportOn?`<p class="lead">Gimnasio + <b class="accb">${esc(SPORTS[p.sport].n)}</b></p>`:''}${hero}${guideCard()}${iaCta()}${creatorCta()}${gymHoy()}${window.gymOfertas?gymOfertas():''}${typeof descCard==='function'?descCard():''}${faenaCard()}${plan90()}${rehabCard()}${readyCard()}${waterCard()}${maqCta()}${tecCta()}${alerts(A)}${rd}${gtgBox(p,today)}${extra}
+  return `<h1 class="hi">Hola${p.name?', '+esc(p.name):''}</h1>${p.sportOn?`<p class="lead">Gimnasio + <b class="accb">${esc(SPORTS[p.sport].n)}</b></p>`:''}${iaCta()}${hero}${guideCard()}${creatorCta()}${gymHoy()}${window.gymOfertas?gymOfertas():''}${typeof descCard==='function'?descCard():''}${faenaCard()}${plan90()}${rehabCard()}${readyCard()}${waterCard()}${maqCta()}${tecCta()}${alerts(A)}${rd}${gtgBox(p,today)}${extra}
   <h2 class="h">Próximos 7 días</h2><div class="strip">${cal.slice(0,7).map(c=>dayCell(c,plan)).join('')}</div>
   <div class="stats"><div><b>${st.log.length}</b>entrenamientos</div><div><b>${(A.vol/1000).toFixed(1)} t</b>tonelaje total</div><div><b>${A.sets}</b>series efectivas</div></div>
   <div class="box rank"><div class="rk-h"><span class="rk-t">${rk.t}</span><span class="meta">${rk.s} · ${Math.round(A.vol).toLocaleString('es-CL')} / ${rk.next.toLocaleString('es-CL')} kg</span></div><div class="prog-bar"><i style="width:${rk.pct}%"></i></div></div>`;
@@ -13887,7 +13887,7 @@ function dayCell(c,plan){const day=c.s>=0?plan[c.s]:null,t=iso(c.d)===TODAY;
 
 function vPlan(){
   const plan=buildPlan(st.p),day=dayBy(plan,sel);sel=day.di;const mods={light:selLight,deload:deloadActive(),pre:selPre};
-  return `<div class="chips">${plan.map(d=>`<button class="chip${d.di===sel?' on':''}" style="--c:${d.col}" data-sel="${d.di}">${d.name}<small>${esc(d.title)}</small></button>`).join('')}</div>
+  return `${iaCta()}<div class="chips">${plan.map(d=>`<button class="chip${d.di===sel?' on':''}" style="--c:${d.col}" data-sel="${d.di}">${d.name}<small>${esc(d.title)}</small></button>`).join('')}</div>
   <div class="dayhead" style="--c:${day.col}"><div><h2>${day.name}: ${esc(day.title)}</h2><p class="meta">${mods.deload?'Semana de descarga · ':''}Toca ✓ al terminar cada serie: el descanso parte solo</p></div>
   <div class="dh-b"><label class="tog"><input type="checkbox" id="light"${selLight?' checked':''}> Versión suave</label>${st.p.sportOn?`<label class="tog"><input type="checkbox" id="pre"${selPre?' checked':''}> Mañana tengo ${esc(SPORTS[st.p.sport].n.split(' /')[0].toLowerCase())}</label>`:''}${day.items.length?'<button class="ghost big" data-act="run">▶ Empezar</button>':''}</div></div>
   ${planHeader(day,mods)}${planList(day,mods)}${day.notes.map(n=>`<div class="alert red">${esc(n)}. Consulta con un profesional antes de volver a cargarlo.</div>`).join('')}
@@ -15512,7 +15512,6 @@ function vKine(){
   const tel=String((st.coach&&st.coach.contact)||'').replace(/\D/g,'');
   return `<h1 class="hi">Kinesiología y prevención</h1><p class="lead">Marca de 0 a 10 cuánta molestia sientes en cada zona. YUNQUE adapta tu rutina, te da un plan por fases y guarda tu evolución para tu kine.</p>
   <button class="box m3d-cta" data-view="cuerpo"><b>Cuerpo humano 3D</b><span>Mira el músculo, tendón, hueso o nervio que te molesta y entiende qué le pasa</span></button>
-  ${appBanner('kine')}
   <div class="kine-grid">${Object.entries(JOINTS).map(([k,x])=>{const s=st.joints[k]||0,c=s===0?0:s<4?1:s<7?2:3;return `<button class="joint${k===j?' on':''}" data-joint="${k}"><span class="sev s${c}">${s}/10</span><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></button>`}).join('')}</div>
   <div class="box"><div class="eva-h"><h3>${esc(J.n)}: <span class="sv s${lvl}">${v}/10</span></h3><p class="meta">${lbl}</p></div>
   <input type="range" min="0" max="10" value="${v}" id="eva" class="eva" aria-label="Nivel de molestia"><div class="eva-s"><i>0 nada</i><i>4 moderado</i><i>7 agudo</i><i>10</i></div>
@@ -15534,7 +15533,7 @@ function vKine(){
   <h2 class="h">Envía tu evolución a tu kine</h2><div class="box"><p class="meta">Manda el registro de dolor de los últimos 14 días por WhatsApp${st.coach&&st.coach.name?' a '+esc(st.coach.name):''}.</p><a class="go sm" href="https://wa.me/${tel.length>=8?tel:''}?text=${encodeURIComponent(kReport())}" target="_blank" rel="noopener">Enviar por WhatsApp</a></div>
   ${kineTools()}
   <h2 class="h">Ejercicios que se evitan con dolor de 4 o más</h2><p class="lead">${J.avoid.filter(a=>EX[a]).map(a=>esc(EX[a].n)).join(' · ')}</p>
-  <p class="small">Esta guía es preventiva y no reemplaza la evaluación de un profesional de la salud. Si el dolor aumenta, aparece hormigueo o adormecimiento, deja de entrenar y consulta.</p>`;
+  <p class="small">Esta guía es preventiva y no reemplaza la evaluación de un profesional de la salud. Si el dolor aumenta, aparece hormigueo o adormecimiento, deja de entrenar y consulta.</p>${appBanner('kine')}`;
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='eva'&&st.selJoint){(st.kLog[TODAY]=st.kLog[TODAY]||{})[st.selJoint]=+t.value;const ks=Object.keys(st.kLog).sort();while(ks.length>120)delete st.kLog[ks.shift()];save();return}
   if(t.dataset&&t.dataset.kflag){st.kFlags[t.dataset.kflag]=t.checked;save();render(1)}});
@@ -19275,8 +19274,8 @@ function vNutri(){const p=st.p,T=kcalTarget(),tab=st.nTab,tabs=[['hoy','Hoy'],['
   else{const agg={};for(let i=0;i<7;i++)menuDay(i).meals.forEach(m=>m.r.ing.forEach(([n,q,u])=>{const k=n+'|'+u;agg[k]=(agg[k]||0)+q*m.fac}));const keys=Object.keys(agg).sort();
     body=`<div class="box"><div class="rk-h"><b>Lista de compras de 7 días</b><button class="ghost" data-shopreset>Desmarcar todo</button></div><a class="go sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(brandTxt('Lista de compras de la semana (YUNQUE)')+'\n'+keys.filter(k=>!st.shop[k.split('|')[0]]).map(k=>{const [n,u]=k.split('|');return '- '+n+': '+fmtQ(agg[k],u)}).join('\n'))}">Enviar por WhatsApp</a><p class="meta">Sale de tu menú semanal. Si cambias un plato, la lista se actualiza.</p><ul class="shop">${keys.map(k=>{const [n,u]=k.split('|');return `<li><label class="tog"><input type="checkbox" data-shop="${esc(n)}"${st.shop[n]?' checked':''}> <span>${esc(n)}</span><b>${fmtQ(agg[k],u)}</b></label></li>`}).join('')}</ul></div>`}
   return `<h1 class="hi">Nutrición</h1><p class="lead">Unida a tu entrenamiento: menú de 7 días que cambia según entrenes, tengas turno o descanses, con recetas paso a paso y video, lista de compras y registro de lo que comes.</p>
-  <div class="ntabs">${tabs.map(([k,t])=>`<button class="${k===tab?'on':''}" data-ntab="${k}">${t}</button>`).join('')}</div>${appBanner('nutri')}${body}
-  <p class="small">Es una guía general para personas sanas; las calorías por foto son una estimación. Para un plan personal, o si tienes alguna condición de salud, consulta con un nutricionista.</p>`}
+  <div class="ntabs">${tabs.map(([k,t])=>`<button class="${k===tab?'on':''}" data-ntab="${k}">${t}</button>`).join('')}</div>${body}
+  <p class="small">Es una guía general para personas sanas; las calorías por foto son una estimación. Para un plan personal, o si tienes alguna condición de salud, consulta con un nutricionista.</p>${appBanner('nutri')}`}
 function nutForm(){const n=st.nut,p=st.p,o=(v,c)=>v===c?' selected':'';
   return `<details class="box nset"${kcalTarget()?'':' open'}><summary><b>Tus datos para calcular calorías</b></summary><form id="nutF" class="form"><div class="g2"><label class="fl1">Peso (kg)<input name="bw" inputmode="decimal" value="${esc(p.bw)}"></label><label class="fl1">Estatura (cm)<input name="h" inputmode="numeric" value="${esc(n.h)}" placeholder="Ej: 172"></label><label class="fl1">Edad<input name="age" inputmode="numeric" value="${esc(n.age)}" placeholder="Ej: 34"></label>
   <label class="fl1">Tu trabajo<select name="act"><option value="sentado"${o(n.act,'sentado')}>Sentado la mayor parte</option><option value="mod"${o(n.act,'mod')}>Moderado, de pie</option><option value="fisico"${o(n.act,'fisico')}>Físico pesado (minería, construcción)</option></select></label>
@@ -19568,8 +19567,8 @@ function vGuia(){return `<h1 class="hi">Cómo funciona YUNQUE</h1><p class="lead
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gjump]');if(!a)return;e.preventDefault();const t=document.getElementById('g-'+a.dataset.gjump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* ===== ACTUALIZACIÓN AUTOMÁTICA Y IA GRATUITA PARA LA FOTO DEL PLATO ===== */
 const SITE='https://yunquefit.github.io/';
-const WEBV=202612282; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
-if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.24: llegó tu Personal Trainer IA. Escríbele qué quieres entrenar hoy y te arma la rutina. Ayuda a tu profesor, no lo reemplaza'),1200);st.webV=WEBV;
+const WEBV=202612283; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
+if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.25: tu Personal Trainer IA está arriba en Inicio y en Entrenar. Ayuda a tu profesor, no lo reemplaza'),1200);st.webV=WEBV;
 const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; /* URL del servidor de Google Apps Script con Gemini (ver yunque-ia.gs). Vacío = foto con IA desactivada fuera de Claude */
 const apkCode=()=>{const m=navigator.userAgent.match(/YunqueApp\/(\d+)/);return m?+m[1]:0};
 async function checkUpdate(){const cur=apkCode();if(!cur||!navigator.onLine)return;
@@ -19588,7 +19587,7 @@ async function iaPlato(img){if(sampleFn)return sampleFn.json(FOOD_PROMPT,{images
     if(!j.ok)throw{code:j.error==='limite'?'rate_limited':'ia'};return j}finally{clearTimeout(t)}}
 const FOOD_PROMPT='Eres nutricionista deportivo en Chile. Mira la foto de comida y estima cada alimento visible con su porción. Responde solo JSON con esta forma: {"items":[{"n":"nombre del alimento en español","g":gramos estimados,"kcal":calorías,"p":proteína en g,"c":carbohidratos en g,"f":grasa en g}],"nota":"una frase corta sobre qué tan segura es la estimación"}. Si en la foto no hay comida, responde {"items":[],"nota":"No se ve comida en la foto"}.';
 /* ===== MENÚS LATERALES: logo = entrenar (izquierda) · Más = cuenta y ajustes (derecha) ===== */
-const APPV='1.24';
+const APPV='1.25';
 const ICO={
  crear:'M12 5v14M5 12h14',coachia:'M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5',maq:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z',wod:'M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
  tec:'M4 20l6-6M14 4l6 6-8 8-6-6zM14 4l2-2 6 6-2 2',anat:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 9h12M12 9v6M9 21l3-6 3 6',cuerpo:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 7v8M8 10h8M9 21l3-6 3 6M12 9l-2 2M12 9l2 2',skills:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
@@ -19615,8 +19614,8 @@ function drawRight(){const st0=proLine();
   ${enGym()?'':`<button class="dpro2${st.pro?' on':''}" data-menu="pro"><i>${ico('pro')}</i><span><b>${esc(st0)}</b><small>${st.pro?'Gracias por apoyar YUNQUE':'Suscripción PRO '+esc(PAGO.precio)+' al mes'}</small></span><u aria-hidden="true">›</u></button>`}
   ${dGroup('Tu cuenta',dItem('set','Ajustes y compartir rutina','Objetivo, turno, equipo y código','--acc')+dItem('coach','Mi coach o kine','Enlázalo y comparte tu avance','--kine')+dItem('unit','Unidad de peso','Los registros se convierten solos','--warm',st.unit==='lb'?'lb':'kg')+dItem('theme','Tema','Claro u oscuro','--warm',st.theme==='light'?'Claro':'Oscuro'))}
   ${window.YunqueConexion?dGroup('Tu gimnasio',dItem('gdesc','Descubrimientos','Un ejercicio con historia cada día','--warm')+dItem('gcom','Sugerencias y comentarios','Escríbele a tu gimnasio','--ok')+dItem('gres','Reservar clase','Cupos de la semana y lista de espera','--acc')+dItem('gplan','Mi plan','Vencimiento y pagos','--warm')+dItem('gsen','Compartir mis señales','Opcional: ayuda de kine, nutri y coach','--kine')+dItem('gsal','Cuestionario de salud','7 preguntas para cuidarte','--kine')+(typeof gymComps==='function'&&gymComps().length?dItem('gcomp','Mi composición','Grasa, músculo y tipo de cuerpo','--kine'):'')+dItem('gnov','Novedades del gimnasio','Avisos, horarios y recetas','--ok')+dItem('gpros','Mis profesionales','Coach, kine y nutri de tu gimnasio','--kine')+dItem('grank','Ranking y desafíos','Opcional, solo con apodo','--acc')+dItem('gpriv','Datos que compartes','Ver, retirar o borrar','--ok')):''}
-  ${dGroup('Más apps de YUNQUE',appBanner('nutri')+appBanner('kine'))}
   ${dGroup('Ayuda',dItem('guia','Cómo funciona','Guía de la app paso a paso','--ok')+dItem('upd','Buscar actualización','Revisa si hay una versión nueva','--ok')+dItem('legal','Privacidad y seguridad','Tus datos y la ley chilena','--ok'))}
+  ${dGroup('Más apps de YUNQUE',appBanner('nutri')+appBanner('kine'))}
   <p class="dfoot">YUNQUE ${APPV} · Hecho en Chile</p>`}
 const drawerEl=(id,side)=>{let m=document.getElementById(id);if(!m){m=document.createElement('div');m.className='modal-bg sdraw '+side;m.id=id;m.hidden=true;m.innerHTML='<aside class="dpanel" role="dialog" aria-modal="true"></aside>';document.body.appendChild(m);
   m.addEventListener('click',e=>{if(e.target===m)closeModals()})}return m};
@@ -20720,7 +20719,9 @@ const IA_DOL=/me (duele|molesta|lastim|lesion|doli)|dolor|lesi[oó]n|lesionad|es
 const IA_ERR={red:['Sin señal','Personal Trainer IA necesita internet. Tu mensaje quedó aquí para mandarlo después. Mientras, puedes crear una rutina sin conexión.',1],limite:['Por hoy se acabaron los mensajes','Mañana puedes seguir conversando. «Crear rutina para mí» funciona sin límite.',1],accion:['Todavía no está encendido','Falta activar Personal Trainer IA en el servidor. Mientras, usa «Crear rutina para mí».',1],otro:['No pude responder','El servidor está ocupado. Prueba de nuevo en un momento.',0]};
 let iaOcup=false,iaFalla='',iaTexto='';
 const iaEdad=()=>+((st.reg||{}).age||(st.nut||{}).age||0);
-function iaCta(){return `<button class="cta-cr ia" data-view="coachia"><b>Personal Trainer IA</b><span>Dile qué quieres entrenar hoy y te arma la rutina. Complementa a tu profesor, no lo reemplaza</span></button>`}
+/* barra de entrada: arriba en Inicio y en Entrenar, para que se vea sin bajar */
+const IA_PESA='<span class="ia-av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg></span>';
+function iaCta(){return `<button class="ia-bar" data-view="coachia">${IA_PESA}<span class="ia-bt"><b>Personal Trainer IA</b><small>Dile qué quieres entrenar hoy. No reemplaza a tu profesor</small></span><svg class="ia-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`}
 
 /* ---------- ejercicios que esta persona puede hacer hoy ---------- */
 function iaUnidad(id){const k=EX[id].k;return k==='iso'||k==='mov'?'s':'r'}
@@ -20786,7 +20787,7 @@ function iaPermiso(){const e=iaEdad();
   <li>Lo que escribes viaja a Gemini, la inteligencia artificial de Google. Google puede guardarlo y revisarlo para mejorar sus productos: no pongas tu nombre, tu RUT ni datos médicos. Si escribes que algo te duele, la app te responde sin mandarlo.</li>
   <li>Las molestias que marcaste en Kine y lo que te prohibió tu profesional se quedan en el teléfono. La app saca esos ejercicios antes de preguntar.</li></ul>
   ${e?'':'<label class="tog"><input type="checkbox" id="iaMayor"> <span>Tengo 18 años o más</span></label>'}<button class="go big" data-iaok>Entendido, conversemos</button></div>`}
-function vCoachIA(){const L=st.ia.msgs,e=iaEdad(),cab=`<div class="ia-h"><span class="ia-av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg></span><h1 class="hi">Personal Trainer IA</h1>${st.ia.ok&&L.length?'<button class="ghost" data-ianew>Empezar de nuevo</button>':''}</div>`;
+function vCoachIA(){const L=st.ia.msgs,e=iaEdad(),cab=`<div class="ia-h">${IA_PESA}<h1 class="hi">Personal Trainer IA</h1>${st.ia.ok&&L.length?'<button class="ghost" data-ianew>Empezar de nuevo</button>':''}</div>`;
   if(e&&e<18)return `${cab}<div class="box"><p>Personal Trainer IA es solo para mayores de 18 años. Para ti está «Crear rutina para mí», que arma la sesión con tu tiempo y tu equipo.</p><button class="go big" data-view="crear">Crear rutina para mí</button></div>`;
   if(!st.ia.ok)return cab+`<p class="lead">Dile con tus palabras qué quieres entrenar hoy. Te arma la rutina con los ejercicios de la app y la deja lista en Entrenar.</p><p class="ia-no"><b>No reemplaza a una persona.</b> Es una ayuda para cuando tu profesor o personal trainer no está.</p>`+iaPermiso();
   const ult=L.length-1,F=iaFalla&&IA_ERR[iaFalla],op=!iaOcup&&!F&&L[ult]&&L[ult].r==='c'?L[ult].op||[]:[];
