@@ -51,6 +51,7 @@ label{display:block;font-size:14px;color:var(--mut);font-weight:700}label>input,
 .pick{display:flex;align-items:center;gap:11px;min-height:46px;color:var(--ink);font-size:16px;font-weight:500;cursor:pointer}.pick input[type=checkbox]{width:24px;min-height:24px;margin:0;flex:none}
 .mut{color:var(--mut);font-size:15px}.note{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
 .nube:empty{display:none}
+.lk{border:0;background:none;padding:10px 0;color:var(--pri);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .aviso{background:var(--yema);color:#2a1c00;border-radius:16px;padding:12px 12px 12px 16px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;font-size:15px}.aviso span{flex:1 1 260px}.aviso .btn{background:#fff;color:#2a1c00;border:0}
 /* el puesto: mantel, plato y etiqueta */
 .hero{background:var(--mantel);border:1px solid var(--line);border-radius:22px;padding:14px 13px;margin-bottom:16px;display:grid;grid-template-columns:14px minmax(98px,136px) 11px minmax(0,1fr);gap:8px;align-items:center}
@@ -257,7 +258,7 @@ function vHoy(){const prox=S.citas.filter(c=>c.f>=hoy()).sort((a,b)=>(a.f+a.h)<(
 function vLista(){
  if(NB.on()&&!RS.cargando&&Date.now()-RS.t>20000)cargarResumen();
  return `<h1>Pacientes</h1>${nubeAviso()}<div class="dos"><div class="lat">${vHoy()}<div id="rev">${vRevisar()}</div></div>
- <div class="card"><div class="row busca"><input id="q" type="search" aria-label="Buscar paciente" placeholder="Buscar por nombre o RUT" value="${esc(q)}"><button class="btn p" data-a="nuevo">Nuevo paciente</button></div><div id="lis">${filas()}</div></div></div>`;
+ <div class="card"><div class="row busca"><input id="q" type="search" aria-label="Buscar paciente" placeholder="Buscar por nombre o RUT" value="${esc(q)}"><button class="btn p" data-a="nuevo">Nuevo paciente</button></div>${sinTope()?'':`<p class="note" style="margin:0 0 6px">Plan gratis: ${Math.min(nPac(),LIBRES)} de ${LIBRES} pacientes. <button class="lk" data-v2="ajustes">Ver el plan sin límite</button></p>`}<div id="lis">${filas()}</div></div></div>`;
 }
 
 function formPaciente(p){p=p||{};return `<h2>${p.id?'Editar paciente':'Nuevo paciente'}</h2><form id="fp" class="grid">
@@ -368,7 +369,7 @@ function vPlantillas(){return `<h1>Plantillas de pauta</h1><p class="mut" style=
  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 16px">${S.plantillas.map(t=>{const x=totales(t.dist),mk=x.P*4+x.G*9+x.C*4||1;return`<div class="card"><h2 style="margin-bottom:4px">${esc(t.nombre)}</h2><p style="margin:0 0 10px"><b>${nf(x.k)} kcal</b></p>${[['Proteínas',x.P,4,'var(--acc)'],['Lípidos',x.G,9,'var(--yema)'],['Carbohidratos',x.C,4,'var(--agua)']].map(([n,g,f,c])=>`<div style="margin-top:7px"><div class="row sep mut"><span>${n}</span><span>${nf(g)} g, ${Math.round(g*f/mk*100)}%</span></div><span class="bm" style="--t:${c};margin-top:3px"><i style="width:${Math.round(g*f/mk*100)}%"></i></span></div>`).join('')}<div class="row" style="margin-top:14px"><button class="btn d" data-delt="${esc(t.id)}">Eliminar</button></div></div>`}).join('')||'<div class="card mut">No hay plantillas.</div>'}</div>`}
 
 /* ---------- Ajustes ---------- */
-function vAjustes(){const c=S.cfg;return `<h1>Ajustes</h1>${vNube()}
+function vAjustes(){const c=S.cfg;return `<h1>Ajustes</h1>${vNube()}${vPlan()}
  <form id="fcfg" class="card"><h2>Mi consulta</h2><div class="grid"><label>Nombre de la consulta<input name="consulta" value="${esc(c.consulta)}"></label><label>Nutricionista<input name="nutri" value="${esc(c.nutri)}"></label><label>Contacto (sale en el PDF)<input name="contacto" value="${esc(c.contacto)}"></label>
  <label>Logo<input type="file" id="logo" accept="image/png,image/jpeg,image/webp"></label></div>${c.logo?`<img src="${esc(c.logo)}" alt="Logo" style="max-height:60px;margin-top:10px">`:''}
  <div class="row" style="margin-top:12px"><button class="btn p">Guardar</button></div></form>
@@ -405,7 +406,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.delc){doble('c'+b.dataset.delc,()=>{const c=S.citas.find(c=>c.id==b.dataset.delc);S.citas=S.citas.filter(c=>c.id!=b.dataset.delc);save();render();if(c)citasApp(c.pid)},b);return}
  if(b.dataset.delt){doble('t'+b.dataset.delt,()=>{S.plantillas=S.plantillas.filter(t=>t.id!=b.dataset.delt);save();render()},b);return}
  const a=b.dataset.a;if(!a)return;
- if(a=='nuevo'){editando=false;modal(formPaciente())}
+ if(a=='nuevo'){editando=false;if(!sinTope()&&nPac()>=LIBRES)return vePlan();modal(formPaciente())}
  else if(a=='editar'){editando=true;modal(formPaciente(P()))}
  else if(a=='cerrar')cerrar();
  else if(a=='volver'){pid=null;render()}
@@ -452,6 +453,78 @@ document.addEventListener('change',e=>{const t=e.target;
 
 /* ===== Mi gimnasio: conexión con el panel YUNQUE (mismo servidor y misma cuenta de nutri que en el panel) ===== */
 const SERVIDOR='https://script.google.com/macros/s/AKfycbwjfKZwHc1UYogMj3PMXvNcNf7LBbFqmwABpzxOP-Jen1FPNuPbLL6MEaqA7rhC-Loh/exec';
+/*SUS-INI*/
+/* ===== SUSCRIPCIÓN: el precio lo pone el servidor (yunque-gimnasio.gs, sus_*) y el pago se confirma preguntándole a Mercado Pago =====
+   C = {srv, clave, cl:{p,s,i}, v:{l,m,a,c}, cambio(activo), toast(t), pagado(plan)}. Se dibuja con S.html(['plan',…]) y se actualiza sola. */
+function suscripcion(C){
+  const T='suscripcion-2026-12-29',PL={
+    pro_anual:{t:'Anual',n:'YUNQUE PRO anual',o:33990,p:39990,u:1,s:'Un solo pago por 12 meses: sale a $2.833 al mes. No se renueva solo. Después del primer año vale $39.990.'},
+    pro_mes:{t:'Mensual',n:'YUNQUE PRO mensual',o:4990,p:4990,s:'Se renueva cada mes y cancelas cuando quieras.'},
+    nutri_mes:{t:'Mensual',n:'YUNQUE Nutri para profesionales',o:12740,p:14990,s:'Se renueva cada mes y cancelas cuando quieras.'},
+    kine_mes:{t:'Mensual',n:'YUNQUE Kine para profesionales',o:12740,p:14990,s:'Se renueva cada mes y cancelas cuando quieras.'}};
+  const ERR={correo:'Revisa el correo.',correo_mas:'Mercado Pago no acepta correos con el signo «+» en los planes mensuales. Usa otro.',terminos:'Falta aceptar el cobro.',limite:'Demasiados intentos. Espera unos minutos.',ya_activa:'Ese correo ya tiene este plan activo. Entra con tu código, o pide que te lo mandemos.',mercadopago:'Mercado Pago no respondió. Intenta de nuevo en un momento.',codigo:'Ese código no existe. Son 12 letras y números y parte con S.',red:'Sin conexión. Intenta de nuevo cuando tengas señal.',otro:'Ese código es de otro plan.'};
+  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),$$=n=>'$'+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'),dv=d=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(d||'');return m?m[3]+'-'+m[2]+'-'+m[1]:''};
+  const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  const mas=(f,n)=>{const d=new Date(f+'T12:00');d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+  let D=null,sel='',msg='',ocu=false,cod=false,correo='',mal='';
+  try{D=JSON.parse(localStorage.getItem(C.clave)||'null')}catch(x){}
+  const guarda=()=>{try{D?localStorage.setItem(C.clave,JSON.stringify(D)):localStorage.removeItem(C.clave)}catch(x){}};
+  /* una mensual vigente dura 7 días más si el teléfono no tiene señal para confirmar el cobro nuevo (turnos en la mina) */
+  const hastaReal=()=>D&&D.hasta?(D.estado==='activa'&&!D.unico?mas(D.hasta,7):D.hasta):'';
+  const activo=()=>!!(D&&D.id&&(D.estado==='activa'||D.estado==='cancelada')&&hastaReal()>=hoy());
+  const texto=k=>{const x=PL[k];return x.u?`${$$(x.o)} por 12 meses, en un solo pago`:x.o<x.p?`${$$(x.o)} al mes los 3 primeros meses y después ${$$(x.p)} al mes, hasta que cancele`:`${$$(x.o)} al mes, hasta que cancele`};
+  async function api(accion,x){const c=new AbortController(),t=setTimeout(()=>c.abort(),30000);try{const r=await fetch(C.srv,{method:'POST',body:JSON.stringify(Object.assign({accion},x)),signal:c.signal});return await r.json()}catch(q){return{ok:false,error:'red'}}finally{clearTimeout(t)}}
+  function recibe(r,url){const antes=activo();D={id:r.id,plan:r.plan,estado:r.estado,hasta:r.hasta,cobros:r.cobros,monto:r.monto,normal:r.normal,unico:r.unico,enOferta:r.enOferta,cuotas:r.cuotasOferta,url:url||(D&&D.id===r.id?D.url:''),desde:D&&D.id===r.id?D.desde:Date.now(),rev:Date.now()};guarda();const a=activo();if(a!==antes||a)C.cambio(a);if(a&&!antes)C.toast('Listo: '+PL[D.plan].n+' está activo')}
+  async function revisa(voz){if(!D||!D.id||ocu)return;ocu=true;if(voz){msg='Revisando tu pago…';pinta()}const r=await api('sus_estado',{id:D.id,revisar:!!voz});ocu=false;
+    if(r.ok){recibe(r);msg=activo()?'':voz?(D.estado==='pendiente'?'Todavía no aparece el pago. A veces demora un par de minutos.':'Este plan ya no está activo.'):msg}else if(voz)msg=ERR[r.error]||'No se pudo revisar.';
+    if(!activo()&&D&&D.estado==='pendiente'&&Date.now()-(D.desde||0)>7*864e5){D=null;guarda()}pinta()}
+  const cl=C.cl,V=C.v,cur=pl=>pl.includes(sel)?sel:pl[0];
+  function dentro(pl){
+    const M=msg?`<p class="sus-m" role="status">${e(msg)}</p>`:'';
+    if(activo()&&pl.includes(D.plan)){const x=PL[D.plan],q=Math.max(0,(D.cuotas||3)-D.cobros);
+      return `<p class="sus-ok"><b>${e(x.n)}</b>${D.unico?`Activo hasta el ${dv(D.hasta)}. No se renueva solo.`:D.estado==='cancelada'?`Cancelado: no hay más cobros. Sigue activo hasta el ${dv(D.hasta)}.`:`${$$(D.monto)} al mes.${D.enOferta?` ${q?`Te queda${q>1?'n':''} ${q} cobro${q>1?'s':''} con descuento y después son`:'Desde el próximo cobro son'} ${$$(D.normal)}.`:''}`}</p>
+      <p class="sus-c">Tu código: <b>${e(D.id)}</b><br>Guárdalo: sirve para activar el plan en otro teléfono o computador.</p>${M}
+      <div class="sus-f"><button type="button" class="${cl.s}" data-sus="copia">Copiar mi código</button>${!D.unico&&D.estado==='activa'?`<button type="button" class="${cl.s}" data-sus="cancela">${mal==='c'?'¿Seguro? Toca otra vez':'Cancelar el plan'}</button>`:''}</div>`}
+    if(D&&D.estado==='pendiente'&&D.url&&pl.includes(D.plan))return `<p class="sus-ok"><b>Falta el pago: ${$$(D.monto)}</b>Se abre Mercado Pago. Cuando termines vuelve aquí: el plan se activa solo.</p>
+      <a class="${cl.p}" href="${e(D.url)}" target="_blank" rel="noopener">Pagar en Mercado Pago</a>${M}<div class="sus-f"><button type="button" class="${cl.s}" data-sus="revisa"${ocu?' disabled':''}>Ya pagué</button><button type="button" class="${cl.s}" data-sus="otra">Empezar de nuevo</button></div>`;
+    if(cod)return `<form data-susf="codigo"><label>Tu código<input class="${cl.i}" name="c" autocapitalize="characters" autocomplete="off" maxlength="14" placeholder="S…" required></label><button class="${cl.p}"${ocu?' disabled':''}>Activar</button></form>
+      <form data-susf="recupera"><label>¿No lo encuentras? Escribe el correo con que pagaste<input class="${cl.i}" name="m" type="email" autocomplete="email" required></label><button class="${cl.s}"${ocu?' disabled':''}>Mandarme el código</button></form>${M}<button type="button" class="sus-l" data-sus="planes">Volver a los planes</button>`;
+    const k=cur(pl),x=PL[k];
+    return `<form data-susf="crea"><div class="sus-p" role="radiogroup" aria-label="Plan">${pl.map(i=>{const y=PL[i],z=pl.length>1;return `<label class="sus-o${z?'':' solo'}${i===k?' on':''}">${z?`<input type="radio" name="plan" value="${i}"${i===k?' checked':''}>`:`<input type="hidden" name="plan" value="${i}">`}<span>${z?`<em>${y.t}</em>`:''}<b>${$$(y.o)}<i>${y.u?'el primer año':'al mes'}</i></b>${y.o<y.p?`<u>15% menos${y.u?' que el precio normal, '+$$(y.p):' los 3 primeros meses. Después '+$$(y.p)+' al mes'}</u>`:''}<small>${y.s}</small></span></label>`}).join('')}</div>
+      <label>Tu correo<input class="${cl.i}" name="m" type="email" autocomplete="email" value="${e(correo)}" required></label><p class="sus-n">${x.u?'Ahí te mandamos tu código.':'Si tienes cuenta en Mercado Pago, tiene que ser el mismo correo; con otro, rechaza el pago. Ahí te mandamos tu código.'}</p>
+      <label class="sus-a"><input type="checkbox" name="ok" required><span>Acepto pagar ${texto(k)}.</span></label>${M}
+      <button class="${cl.p}"${ocu?' disabled':''}>${ocu?'Preparando el pago…':'Continuar'}</button></form><button type="button" class="sus-l" data-sus="tengo">Ya tengo un código</button>`}
+  function pinta(ver){document.querySelectorAll('[data-suscaja="'+C.clave+'"]').forEach(c=>{const f=c.contains(document.activeElement)&&document.activeElement.name,ok=(c.querySelector('[name=ok]')||{}).checked;c.innerHTML=dentro(c.dataset.pl.split(','));if(ok){const o=c.querySelector('[name=ok]');if(o)o.checked=true}if(f){const q=c.querySelector('[name="'+f+'"]'+(f==='plan'?':checked':''));if(q)q.focus({preventScroll:true})}if(ver&&c.getBoundingClientRect().top<120)c.scrollIntoView({block:'start'})})}
+  const st=document.createElement('style');st.textContent=`.sus{display:block;scroll-margin-top:136px}.sus form{display:grid;gap:12px;margin:0 0 12px}.sus label{display:block;font-size:14px;font-weight:700;color:var(${V.m})}.sus label input:not([type=radio]):not([type=checkbox]){display:block;width:100%;min-height:48px;margin-top:5px;font-size:16px}
+.sus-p{display:grid;gap:9px}.sus .sus-o{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;border:1.5px solid var(${V.l});border-radius:14px;padding:14px;cursor:pointer;color:var(${V.t});font-weight:500}.sus .sus-o.solo{grid-template-columns:1fr;cursor:default}.sus .sus-o.on{border-color:var(${V.a})}.sus-o.solo input{display:none!important}
+.sus-o input[type=radio]{width:22px;height:22px;min-height:0;margin:3px 0 0;accent-color:var(${V.a})}.sus-o em{display:block;font-style:normal;font-weight:700;font-size:15px}.sus-o b{display:block;font-size:29px;line-height:1.15;font-weight:800}.sus-o b i{font-style:normal;font-size:16px;font-weight:600;margin-left:6px}.sus-o u{display:block;text-decoration:none;font-weight:700;font-size:15px;line-height:1.35;margin:3px 0}.sus-o small{display:block;font-size:14px;line-height:1.4;color:var(${V.m})}
+.sus .sus-a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:start;font-size:15px;font-weight:500;line-height:1.4;color:var(${V.t});cursor:pointer}.sus-a input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(${V.a})}.sus-n{margin:-6px 0 0;font-size:14px;line-height:1.4;color:var(${V.m})}
+.sus-m{margin:0 0 4px;padding-left:11px;border-left:3px solid var(${V.a});font-weight:600;font-size:15px;line-height:1.4}.sus-ok{margin:0 0 12px;line-height:1.45}.sus-ok b{display:block;font-size:20px;line-height:1.2;margin-bottom:3px}.sus-c{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(${V.m})}.sus-c b{color:var(${V.t});letter-spacing:.04em;overflow-wrap:anywhere}
+.sus .sus-f{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px}.sus-f>*{flex:1 1 140px;min-height:46px}.sus-l{border:0;background:none;color:inherit;font:inherit;font-weight:700;font-size:15px;text-decoration:underline;text-underline-offset:3px;min-height:46px;padding:6px 0;cursor:pointer}.sus>a,.sus form>button{width:100%;text-align:center;text-decoration:none;margin-top:0!important}.sus button:disabled{opacity:.55}`;document.head.appendChild(st);
+  document.addEventListener('change',q=>{const c=q.target.closest&&q.target.closest('[data-suscaja="'+C.clave+'"]');if(c&&q.target.name==='plan'){sel=q.target.value;const m=c.querySelector('[name=m]');correo=m?m.value:correo;const ok=c.querySelector('[name=ok]');if(ok)ok.checked=false;pinta()}});
+  document.addEventListener('submit',async q=>{const c=q.target.closest&&q.target.closest('[data-suscaja="'+C.clave+'"]');if(!c)return;q.preventDefault();q.stopPropagation();if(ocu)return;const f=q.target,w=f.dataset.susf,pl=c.dataset.pl.split(',');
+    if(w==='crea'){const k=cur(pl);correo=f.m.value.trim();ocu=true;msg='';pinta();const r=await api('sus_crear',{plan:k,correo,acepto:true,terminos:T});ocu=false;
+      if(r.ok&&/^https:\/\/([a-z0-9-]+\.)*mercadopago\.(cl|com)\//.test(r.url)){recibe({id:r.id,plan:k,estado:'pendiente',hasta:'',cobros:0,monto:r.monto,normal:r.normal,unico:!!PL[k].u,enOferta:r.monto<r.normal&&!PL[k].u,cuotasOferta:3},r.url);msg=r.monto>PL[k].o?'Ya usaste el descuento antes, así que esta vez va al precio normal.':''}
+      else{if(r.error==='ya_activa')cod=true;msg=ERR[r.error]||'No se pudo preparar el pago. Intenta de nuevo.'}}
+    else if(w==='codigo'){const i=f.c.value.toUpperCase().replace(/[^A-Z0-9]/g,'');ocu=true;msg='Revisando el código…';pinta();const r=await api('sus_estado',{id:i,revisar:true});ocu=false;
+      if(!r.ok)msg=ERR[r.error]||'No se pudo revisar.';else if(!pl.includes(r.plan))msg=ERR.otro;else if(!r.activo)msg=r.estado==='pendiente'?'Ese código existe, pero el pago todavía no llega.':'Ese plan ya terminó.';else{msg='';cod=false;recibe(r)}}
+    else if(w==='recupera'){ocu=true;msg='Enviando…';const m=f.m.value.trim();pinta();const r=await api('sus_recuperar',{correo:m});ocu=false;msg=r.ok?'Si ese correo tiene un plan activo, el código llega en unos minutos. Revisa también el correo no deseado.':ERR[r.error]||'No se pudo enviar.'}
+    pinta(1)},true);
+  document.addEventListener('click',async q=>{const b=q.target.closest&&q.target.closest('[data-sus]');if(!b||!b.closest('[data-suscaja="'+C.clave+'"]'))return;const a=b.dataset.sus;
+    if(a==='revisa')return revisa(1);
+    if(a==='copia'){try{await navigator.clipboard.writeText(D.id);C.toast('Código copiado')}catch(x){C.toast(D.id)}return}
+    if(a==='cancela'){if(mal!=='c'){mal='c';pinta();setTimeout(()=>{if(mal==='c'){mal='';pinta()}},4000);return}mal='';ocu=true;msg='Cancelando…';pinta();const r=await api('sus_cancelar',{id:D.id});ocu=false;if(r.ok){recibe(r);msg=''}else msg=(ERR[r.error]||'No se pudo cancelar.')+' También puedes hacerlo en Mercado Pago, en Suscripciones.';return pinta()}
+    msg='';if(a==='otra'){D=null;guarda()}cod=a==='tengo';pinta(1)});
+  /* al volver de Mercado Pago, y una vez al día mientras está activo */
+  const toca=()=>{if(!D||!D.id||document.visibilityState==='hidden')return;const p=D.estado==='pendiente';if(p||Date.now()-(D.rev||0)>20*3600e3)revisa()};
+  document.addEventListener('visibilitychange',toca);addEventListener('online',toca);setTimeout(toca,2500);setInterval(()=>{if(D&&D.estado==='pendiente'&&document.querySelector('[data-suscaja="'+C.clave+'"]'))toca()},20000);
+  return {html:pl=>`<div class="sus" data-suscaja="${C.clave}" data-pl="${pl.join(',')}">${dentro(pl)}</div>`,activo,hasta:hastaReal,dato:()=>D,revisa,codigo:async i=>{const r=await api('sus_estado',{id:i,revisar:true});if(r.ok)recibe(r);return r}}}
+/*SUS-FIN*/
+/* Plan de la nutricionista: gratis hasta 3 pacientes propios; después, suscripción. Nunca se bloquea a los que ya están. Las cuentas creadas con código de activación no tienen límite. */
+const LIBRES=3,SUSN=suscripcion({srv:SERVIDOR,clave:'yn-sus',cl:{p:'btn p',s:'btn',i:''},v:{l:'--line',m:'--mut',a:'--pri',t:'--ink'},toast,cambio:a=>{if(a){NB.enlazaPlan();if($('#modal').classList.contains('on')&&$('#mbody .sus'))cerrar()}if(!$('#modal').classList.contains('on')&&(view=='ajustes'||(view=='pacientes'&&!pid)))render()}});
+const nPac=()=>S.pacientes.filter(p=>!p.ejemplo&&!p.gym).length,sinTope=()=>SUSN.activo()||!!(NB.ses&&NB.ses.plan!=='gratis');
+const vPlan=()=>`<div class="card"><div class="row sep"><h2 style="margin:0">Mi plan</h2><span class="tag">${sinTope()?'Sin límite de pacientes':`Gratis, ${Math.min(nPac(),LIBRES)} de ${LIBRES} pacientes`}</span></div>${NB.ses&&NB.ses.plan!=='gratis'&&!SUSN.activo()?'<p class="mut" style="margin-bottom:0">Tu cuenta se creó con un código de activación: tiene todo incluido.</p>':`${SUSN.activo()?'':'<p class="mut">Hasta 3 pacientes no pagas nada. Con el plan profesional no hay límite.</p>'}<div style="max-width:470px;margin-top:12px">${SUSN.html(['nutri_mes'])}</div>`}</div>`;
+const vePlan=()=>modal(`<h2>Ya tienes ${LIBRES} pacientes</h2><p class="mut">El plan gratis llega hasta ${LIBRES}. Con el plan profesional no hay límite. Los que ya tienes siguen contigo.</p>${SUSN.html(['nutri_mes'])}<div class="row"><button class="btn" data-a="cerrar">Ahora no</button></div>`);
 const LSg={get(k){try{return JSON.parse(localStorage.getItem('yn-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('yn-'+k,JSON.stringify(v))}catch(e){}}};
 const ERRG={clave:'Usuario o clave incorrectos.',bloqueada:'Cuenta bloqueada por 15 minutos.',limite:'Demasiados intentos. Espera unos minutos.',red:'Sin conexión con el gimnasio.',sesion:'Tu sesión venció. Entra de nuevo.',permiso:'Tu cuenta no tiene permiso para esto.',sin_enlace:'Este socio no está enlazado contigo.',datos:'Faltan datos o hay uno inválido (las calorías deben estar entre 800 y 6.000).'};
 const GY={ses:LSg.get('ses'),msg:'',cache:{},socio:null,
@@ -543,7 +616,7 @@ document.addEventListener('submit',e=>{const f=e.target;if(f.id==='fEntrar')GY.e
 
 /* ===== Cuenta en la nube: los datos se guardan en el servidor de YUNQUE Nutri (nutri/servidor/nutri.gs) ===== */
 const NUBE_API='https://script.google.com/macros/s/AKfycbxO8Bi5FvIMO-ie3H3CX-aAiIU1NrVYs--kKqM3jgxy4_1dW_XmAuyeMG9QEPck-o7Y/exec'; // URL del servidor de YUNQUE Nutri (termina en /exec)
-const ERRN={clave:'Usuario o clave incorrectos.',bloqueada:'Demasiados intentos. Espera 15 minutos.',codigo:'Ese código de activación no existe.',codigo_usado:'Ese código ya se usó.',existe:'Ese usuario ya existe. Elige otro.',clave_corta:'La clave debe tener al menos 8 caracteres.',datos:'Revisa los datos: usuario de 3 a 30 letras o números, sin espacios.',limite:'Demasiados intentos. Espera unos minutos.',red:'Sin conexión.',servidor:'El servidor tuvo un problema. Intenta de nuevo.',grande:'Tus datos pesan demasiado (revisa el tamaño del logo).',sesion:'Tu sesión venció. Entra de nuevo.'};
+const ERRN={clave:'Usuario o clave incorrectos.',bloqueada:'Demasiados intentos. Espera 15 minutos.',codigo:'Ese código de activación no existe.',codigo_usado:'Ese código ya se usó.',existe:'Ese usuario ya existe. Elige otro.',clave_corta:'La clave debe tener al menos 8 caracteres.',datos:'Revisa los datos: usuario de 3 a 30 letras o números, sin espacios.',limite:'Demasiados intentos. Espera unos minutos.',plan:'El plan gratis llega hasta 3 pacientes con la app. Mira «Mi plan» en Ajustes.',red:'Sin conexión.',servidor:'El servidor tuvo un problema. Intenta de nuevo.',grande:'Tus datos pesan demasiado (revisa el tamaño del logo).',sesion:'Tu sesión venció. Entra de nuevo.'};
 const NB={ses:LSg.get('nube'),ver:LSg.get('ver'),sucio:!!LSg.get('sucio'),estado:'',ocupado:false,otra:false,t:null,rem:null,msg:'',
  on(){return !!(NUBE_API&&this.ses)},
  async api(accion,extra){
@@ -564,6 +637,7 @@ const NB={ses:LSg.get('nube'),ver:LSg.get('ver'),sucio:!!LSg.get('sucio'),estado
  async sync(){
   if(!this.on()||this.ocupado)return;this.marcar('Sincronizando…');
   const r=await this.api('bajar');
+  if(r.ok&&r.plan&&this.ses&&r.plan!==this.ses.plan){this.ses.plan=r.plan;LSg.set('nube',this.ses)}if(r.ok&&r.sus&&!SUSN.activo())SUSN.codigo(r.sus);
   if(!r.ok){if(r.error==='red')this.marcar(this.sucio?'Sin conexión: se guardará en la nube cuando vuelva internet.':'Sin conexión. Trabajas con los datos de este equipo.');return}
   if(!r.datos||!Array.isArray(r.datos.pacientes))return this.subir(r.version);   /* cuenta nueva: sube lo de este equipo */
   if(r.version===this.ver){if(this.sucio)return this.subir();this.marcar('Guardado en la nube ✓');return}
@@ -587,10 +661,12 @@ const NB={ses:LSg.get('nube'),ver:LSg.get('ver'),sucio:!!LSg.get('sucio'),estado
   const b={usuario:f.usuario.value.trim(),clave:f.clave.value};if(crear){b.codigo=f.codigo.value.trim();b.nombre=f.nombre.value.trim()}
   const j=await this.api(crear?'crear':'entrar',b);
   if(!j.ok){this.msg=ERRN[j.error]||'No se pudo.';render();return}
-  this.ses={token:j.token,usuario:j.usuario,nombre:j.nombre};LSg.set('nube',this.ses);this.msg='';
+  this.ses={token:j.token,usuario:j.usuario,nombre:j.nombre,plan:j.plan||'codigo'};LSg.set('nube',this.ses);this.msg='';if(j.sus&&!SUSN.activo())SUSN.codigo(j.sus);else this.enlazaPlan();
   if(crear&&!S.cfg.nutri)S.cfg.nutri=j.nombre;
   render();this.sync();
  },
+ /* deja la suscripción anotada en la cuenta, para que valga en todos sus equipos */
+ async enlazaPlan(){if(!this.on()||!SUSN.activo())return;const d=SUSN.dato();if(this.ses.sus===d.id)return;const r=await this.api('plan_sus',{sus:d.id});if(r.ok&&this.ses){this.ses.sus=d.id;this.ses.plan=r.plan;LSg.set('nube',this.ses)}},
  async salir(){await this.api('salir');this.ses=null;this.ver=null;this.sucio=false;['nube','ver','sucio'].forEach(k=>LSg.set(k,null));this.marcar('');render()}
 };
 onSave=()=>NB.cambio();
@@ -602,9 +678,9 @@ function vNube(){
   <div class="row"><button class="btn" data-nbs="1">Sincronizar ahora</button><button class="btn d" data-nbo="1">Salir de la cuenta</button></div><p class="note">Al salir, los datos quedan también en este equipo.</p></div>`;
  return `<div class="card"><h2>Cuenta en la nube</h2><p class="mut">Guarda tus datos en la nube para no perderlos y usar la app en varios equipos.</p>
   <form id="fNube" style="display:grid;gap:10px;max-width:440px"><label>Usuario<input name="usuario" autocapitalize="none" required></label><label>Clave<input name="clave" type="password" required></label><button class="btn p">Entrar</button></form>
-  <details style="margin-top:12px"><summary>Crear cuenta con código de activación</summary>
-  <form id="fNubeC" style="display:grid;gap:10px;max-width:440px;margin-top:10px"><label>Código de activación<input name="codigo" autocapitalize="characters" required></label><label>Tu nombre<input name="nombre" required></label>
-  <label>Usuario (sin espacios)<input name="usuario" autocapitalize="none" required></label><label>Clave (mínimo 8)<input name="clave" type="password" minlength="8" required></label><button class="btn p">Crear cuenta</button></form></details>
+  <details style="margin-top:12px"><summary>Crear mi cuenta gratis</summary>
+  <form id="fNubeC" style="display:grid;gap:10px;max-width:440px;margin-top:10px"><label>Tu nombre<input name="nombre" required></label>
+  <label>Usuario (sin espacios)<input name="usuario" autocapitalize="none" required></label><label>Clave (mínimo 8)<input name="clave" type="password" minlength="8" required></label><label>Código de activación, si te dieron uno<input name="codigo" autocapitalize="characters"></label><button class="btn p">Crear cuenta</button></form></details>
   ${NB.msg?`<p class="note" style="color:var(--acc)">${esc(NB.msg)}</p>`:''}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -631,7 +707,7 @@ const AP={datos:{},cargando:{},msg:'',
   return{kcal:t.k,prot:Math.round(t.P),gras:Math.round(t.G),carb:Math.round(t.C),notas:p.pauta.notas||'',fecha:hoy(),
    metas:(p.metas||[]),comidas:COMIDAS.map((n,i)=>({nombre:n,kcal:Math.round(G().reduce((a,g)=>a+(+((d[g.id]||[])[i])||0)*g.kcal,0)),items:G().filter(g=>+((d[g.id]||[])[i])).map(g=>({g:g.nombre,n:+d[g.id][i],ej:g.ej}))})).filter(c=>c.items.length)}},
  async invitar(p){this.msg='Creando acceso…';render();const j=await NB.api('pac_invitar',{pid:p.id,nombre:p.nombre});
-  if(!j.ok){this.msg=ERRN[j.error]||'No se pudo.';render();return}p.app={codigo:j.codigo,visto:''};save();this.msg='';
+  if(!j.ok){this.msg=ERRN[j.error]||'No se pudo.';render();if(j.error==='plan')vePlan();return}p.app={codigo:j.codigo,visto:''};save();this.msg='';
   if(p.pauta&&totales(p.pauta.dist).k)await this.publicar(p,true);render()},
  async publicar(p,silencio){const j=await NB.api('pac_publicar',{codigo:p.app.codigo,nombre:p.nombre,nutri:S.cfg.nutri,consulta:S.cfg.consulta,contacto:S.cfg.contacto,pauta:this.pauta(p)});
   if(j.ok){p.app.publicada=new Date().toISOString();save();if(!silencio)toast('Pauta actualizada en su app')}else toast(ERRN[j.error]||'No se pudo publicar');render()},

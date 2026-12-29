@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tu pago · YUNQUE</title><meta name="robots" content="noindex"><meta name="theme-color" content="#0b0d10">
+<link rel="icon" href="app/icons/icon-192.png">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;align-content:center;justify-items:center;background:#0b0d10;color:#f4f6fa;font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:28px 20px}
+main{width:100%;max-width:430px}h1{font-size:30px;line-height:1.12;margin:0 0 10px;text-wrap:balance}p{margin:0 0 14px;color:#c3cad6}
+.cod{border:1px solid #2a303c;border-radius:14px;padding:14px 16px;margin:18px 0;background:#14181f}.cod b{display:block;font-size:21px;letter-spacing:.05em;color:#fff;overflow-wrap:anywhere}
+a.b,button{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border-radius:13px;border:1px solid #2a303c;background:#1c212a;color:#fff;font-family:inherit;font-weight:700;font-size:17px;line-height:1.2;text-decoration:none;cursor:pointer;margin-top:10px}a.b{background:#ff7a1f;border-color:#ff7a1f;color:#160b02}
+:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}.g{display:flex;gap:7px;margin:0 0 20px}.g i{height:7px;flex:1;border-radius:4px;background:#2a303c}.g.ok i:nth-child(1){background:#ff7a1f}.g.ok i:nth-child(2){background:#a3d47a}.g.ok i:nth-child(3){background:#2fd8c0}
+</style></head><body><main aria-live="polite"><div class="g" id="g" aria-hidden="true"><i></i><i></i><i></i></div><h1 id="t">Revisando tu pago…</h1><p id="x">Toma unos segundos.</p><div id="z"></div></main>
+<script>
+(function(){
+var SRV='https://script.google.com/macros/s/AKfycbwjfKZwHc1UYogMj3PMXvNcNf7LBbFqmwABpzxOP-Jen1FPNuPbLL6MEaqA7rhC-Loh/exec',m=/sus=(S[A-Z2-9]{11})/.exec(location.hash+' '+location.search),id=m&&m[1],$=function(i){return document.getElementById(i)},n=0;
+var IR={pro:['app/','Abrir YUNQUE'],nutri:['nutri/','Abrir mi panel de Nutri'],kine:['kine/','Abrir YUNQUE Kine']};
+function ver(d){return d?d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4):''}
+function pon(t,x){$('t').textContent=t;$('x').textContent=x}
+function boton(plan){var k=IR[String(plan||'pro').split('_')[0]]||IR.pro,a=document.createElement('a');a.className='b';a.href=k[0];a.textContent=k[1];return a}
+function otra(){var b=document.createElement('button');b.textContent='Revisar de nuevo';b.onclick=function(){n=0;pon('Revisando tu pago…','Toma unos segundos.');$('z').textContent='';mira()};return b}
+function mira(){n++;fetch(SRV,{method:'POST',body:JSON.stringify({accion:'sus_estado',id:id,revisar:true})}).then(function(r){return r.json()}).then(function(r){
+  if(r.ok&&r.activo){$('g').className='g ok';pon('Listo, tu plan está activo',r.nombre+(r.unico?', hasta el '+ver(r.hasta)+'.':'.')+' Vuelve a la app: se activa sola al abrirla.');
+    var z=$('z');z.textContent='';var c=document.createElement('div');c.className='cod';c.appendChild(document.createTextNode('Tu código'));var b=document.createElement('b');b.textContent=r.id;c.appendChild(b);c.appendChild(document.createTextNode('Guárdalo. Sirve para activar el plan en otro teléfono, y también te lo mandamos por correo.'));z.appendChild(c);z.appendChild(boton(r.plan));return}
+  if(!r.ok&&r.error==='codigo'){pon('No encontramos este pago','Vuelve a la app y empieza de nuevo desde la pantalla de tu plan.');$('z').textContent='';$('z').appendChild(boton());return}
+  if(n<12)return setTimeout(mira,n<4?4000:9000);
+  pon('El pago todavía no aparece','Si lo hiciste en efectivo o por transferencia, puede demorar. No pagues otra vez: el plan se activa solo cuando llegue. Si algo no calza, escríbenos al WhatsApp +56 9 8799 7283.');$('z').textContent='';$('z').appendChild(otra());$('z').appendChild(boton(r.plan))
+}).catch(function(){if(n<5)return setTimeout(mira,5000);pon('Sin conexión','Cuando tengas señal, revisa de nuevo o abre la app.');$('z').textContent='';$('z').appendChild(otra())})}
+if(!id){pon('Aquí se confirma tu pago','Abre la app para ver los planes o el estado del tuyo.');$('z').appendChild(boton())}else mira();
+})();
+</script></body></html>
