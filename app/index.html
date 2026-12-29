@@ -19606,7 +19606,7 @@ function vGuia(){return `<h1 class="hi">Cómo funciona YUNQUE</h1><p class="lead
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gjump]');if(!a)return;e.preventDefault();const t=document.getElementById('g-'+a.dataset.gjump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* ===== ACTUALIZACIÓN AUTOMÁTICA Y IA GRATUITA PARA LA FOTO DEL PLATO ===== */
 const SITE='https://yunquefit.github.io/';
-const WEBV=202612288; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
+const WEBV=202612289; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
 if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.29: mándale a tu Personal Trainer IA la foto de una máquina y te dice qué hacer'),1200);st.webV=WEBV;
 const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; /* URL del servidor de Google Apps Script con Gemini (ver yunque-ia.gs). Vacío = foto con IA desactivada fuera de Claude */
 const apkCode=()=>{const m=navigator.userAgent.match(/YunqueApp\/(\d+)/);return m?+m[1]:0};
@@ -20822,12 +20822,14 @@ const iaUltima=()=>{for(let i=st.ia.msgs.length-1;i>=0;i--)if(st.ia.msgs[i].rut)
 /* ---------- de la respuesta a una rutina de la app ---------- */
 /* al fallo solo donde es razonable sin alguien que te cuide: nada de barra libre, saltos ni movimientos en secuencia */
 const iaFallo=e=>!e.bar&&!e.plyo&&e.k!=='seq'&&!/^Barra(?! de dominadas)/.test(e.eq||'');
-function iaRutina(R,gym){const p=st.p||DEFP,used=new Set(),notes=[],items=[],ok=new Set(iaPool(gym));let nF=0;
+/* «al fallo» solo si la persona lo pidió, aunque la IA lo proponga */
+const iaPideFallo=()=>iaCharla().some(m=>m.r==='u'&&/fall(o|ar)|al m[aá]ximo|hasta no poder/i.test(m.t));
+function iaRutina(R,gym){const pf=iaPideFallo(),p=st.p||DEFP,used=new Set(),notes=[],items=[],ok=new Set(iaPool(gym));let nF=0;
   for(const x of (R.ejercicios||[]).slice(0,10)){if(!EX[x.id]||!ok.has(x.id))continue;const kf=kineFilter(x.id,used,p);if(kf.blocked){notes.push(kf.blocked);continue}if(used.has(kf.ex))continue;
     const e=EX[kf.ex],seg=iaUnidad(kf.ex)==='s',mismo=iaUnidad(x.id)===iaUnidad(kf.ex),n=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,Math.round(+v))):d;
     const D={s:n(x.series,1,6,3),lo:mismo?n(x.min,seg?10:1,seg?180:50,10):seg?30:10,hi:mismo?n(x.max,seg?10:1,seg?300:60,12):seg?45:12,rest:n(x.descanso,15,300,90),unit:seg?'seg':'reps'};if(D.hi<D.lo)D.hi=D.lo;
     let nota=String(x.nota||'').slice(0,140).trim().replace(/\.$/,'');
-    if(x.fallo&&!seg){if(iaFallo(e)&&(p.lvl==='int'||nF<2)){D.f=1;nF++;nota=(nota?nota+'. ':'')+'Última serie al fallo: para cuando no salga otra repetición limpia'}
+    if(x.fallo&&pf&&!seg){if(iaFallo(e)&&(p.lvl==='int'||nF<2)){D.f=1;nF++;nota=(nota?nota+'. ':'')+'Última serie al fallo: para cuando no salga otra repetición limpia'}
       else nota=(nota?nota+'. ':'')+(iaFallo(e)?'Deja 1 repetición guardada: con dos ejercicios al fallo te basta por hoy':'Deja 1 o 2 repeticiones guardadas: este no se lleva al fallo sin alguien que te cuide')}
     D.note=nota;used.add(kf.ex);items.push({ex:kf.ex,D,from:kf.from})}
   if(!items.length)return null;
