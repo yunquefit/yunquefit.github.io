@@ -36,6 +36,7 @@ input::placeholder,textarea::placeholder{color:var(--mut);opacity:1}input[type=c
 </head>
 <body>
 <style>
+html.emb main{padding-top:14px}
 main{max-width:620px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 116px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin-bottom:14px}
 .mut{color:var(--mut);font-size:15px}.note{font-size:14px;color:var(--mut)}
@@ -173,28 +174,30 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 function modal(h){$('#md').classList.toggle('quieto',$('#md').classList.contains('on'));$('#mdb').innerHTML=h;$('#md').classList.add('on');$('#mdb').scrollTop=0}
 const cerrar=()=>{$('#md').classList.remove('on');$('#mdb').innerHTML=''};
 
+/* ---------- dentro de YUNQUE (window.YQH = lo que presta la app grande): sin código se usa sola, con las calorías que calcula YUNQUE ---------- */
+const EMB=(window.YQH&&YQH.nutri)||null,SOLO=()=>!!(ses&&ses.solo),NU=(a,b)=>SOLO()?b:a; // NU(con nutri, sin nutri)
 let ses=LS.get('ses',null),D=LS.get('datos',null),cola=LS.get('cola',[]),view=LS.get('vista','hoy'),sub=LS.get('sub','minuta'),msg='',enviando=false;
 let rq='',rf='',rd=0,est=LS.get('estilo','eq'),SC={};
 const ERR={codigo:'Ese código no existe. Revísalo con tu nutricionista.',limite:'Demasiados intentos. Espera un rato.',red:'Sin conexión.',sesion:'Tu acceso ya no está activo. Pídele un código nuevo a tu nutri.',datos:'Revisa los datos.'};
 
 async function api(accion,extra){
- if(!API||(ses&&ses.demo))return{ok:false,error:'red'};
+ if(!API||(ses&&(ses.demo||ses.solo&&accion!=='pac_entrar')))return{ok:false,error:'red'};
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),30000);
  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({accion},ses?{token:ses.token}:{},extra||{})),signal:ctl.signal});const j=await r.json();
-  if(j.error==='sesion'){ses=null;LS.set('ses',null);msg=ERR.sesion;render()}return j}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}
+  if(j.error==='sesion'){ses=null;LS.set('ses',null);msg=ERR.sesion;soloVa();render()}return j}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}
 }
 
 /* registros: se guardan al tiro en el teléfono y se envían en orden; sin internet quedan en cola */
-function registrar(r,callado){r.id=r.id||uid();r.f=r.f||dia();r.h=r.h||hora();D.registros=(D.registros||[]).filter(x=>x.id!==r.id).concat(r);cola=cola.filter(x=>!(x.t==='r'&&x.r.id===r.id));cola.push({t:'r',r});guardar();if(!callado){render();enviar()}}
-function guardar(){if(ses&&ses.demo)return;LS.set('datos',D);LS.set('cola',cola)}
+function registrar(r,callado){r.id=r.id||uid();r.f=r.f||dia();r.h=r.h||hora();D.registros=(D.registros||[]).filter(x=>x.id!==r.id).concat(r);if(!SOLO()){cola=cola.filter(x=>!(x.t==='r'&&x.r.id===r.id));cola.push({t:'r',r})}guardar();if(EMB&&!(ses&&ses.demo))EMB.registro(r);if(!callado){render();enviar()}}
+function guardar(){if(ses&&ses.demo)return;if(SOLO())return LS.set('solo',soloLimpio());LS.set('datos',D);LS.set('cola',cola)}
 async function enviar(){
- if(enviando||!cola.length||!ses||ses.demo)return;enviando=true;
+ if(enviando||!cola.length||!ses||ses.demo||ses.solo)return;enviando=true;
  while(cola.length){const x=cola[0];const j=x.t==='r'?await api('pac_registrar',{registro:x.r}):await api('pac_mensaje',{texto:x.texto,id:x.id});
   if(!j.ok&&(j.error==='red'||j.error==='limite'||j.error==='servidor'))break;cola.shift();LS.set('cola',cola)}
  enviando=false;
 }
 async function sync(){
- if(!ses||ses.demo)return;revisarHuawei();if(APP&&API){AndroidApp.guardarSesion(API,ses.token);if(RJ.n>0)leerReloj()}await enviar();const j=await api('pac_bajar');if(!j.ok)return;
+ if(!ses||ses.demo)return;if(ses.solo)return;revisarHuawei();if(APP&&API){AndroidApp.guardarSesion(API,ses.token);if(RJ.n>0)leerReloj()}await enviar();const j=await api('pac_bajar');if(!j.ok)return;
  const pend=new Set(cola.map(x=>x.t==='r'?x.r.id:x.id));
  const loc=(D&&D.registros||[]).filter(r=>pend.has(r.id)),locM=(D&&D.mensajes||[]).filter(m=>pend.has(m.id));
  const antes=D?(D.mensajes||[]).length:0;
@@ -202,6 +205,19 @@ async function sync(){
  if(D.mensajes.length>antes&&view!=='mensajes'&&D.mensajes.at(-1).de==='nutri')toast('Tienes un mensaje nuevo de tu nutri');
  if(!$('#md').classList.contains('on'))render();
 }
+
+/* ---------- sin nutricionista: la pauta sale de las calorías que calcula YUNQUE con peso, estatura, edad y entrenamiento ---------- */
+const soloCom={3:['Desayuno','Almuerzo','Cena'],4:['Desayuno','Almuerzo','Once','Cena'],5:COMIDAS};
+function soloPauta(){const P=EMB.perfil();if(!P.kcal)return null;
+ if(P.plan&&P.plan.comidas.length)return{solo:1,por:P.plan.por,kcal:P.kcal,prot:P.p,carb:P.c,gras:P.f,notas:P.plan.nota,metas:[],comidas:P.plan.comidas.map(c=>({nombre:c.nombre,kcal:c.kcal,detalle:c.detalle,items:[]}))};const L=soloCom[P.comidas]||soloCom[4],t=L.reduce((a,n)=>a+REPARTO[n],0);
+ return{solo:1,kcal:P.kcal,prot:P.p,carb:P.c,gras:P.f,notas:'',metas:[{id:'agua',tipo:'agua',texto:'Días con 8 vasos de agua',obj:5},{id:'registro',tipo:'registro',texto:'Días registrando lo que comes',obj:5}],comidas:L.map(n=>({nombre:n,kcal:Math.round(P.kcal*REPARTO[n]/t),items:[]}))}}
+/* el espacio del teléfono es compartido con YUNQUE: se guardan 120 días y solo las fotos de la última semana */
+function soloLimpio(){const hace=n=>{const d=new Date();d.setDate(d.getDate()-n);return dia(d)},a=hace(120),b=hace(7);D.registros=(D.registros||[]).filter(r=>r.f>=a);D.registros.forEach(r=>{if(r.foto&&r.f<b)delete r.foto});return D}
+function soloVa(){if(!EMB||ses)return;const P=EMB.perfil(),g=LS.get('solo',null);ses={solo:true};D=g||{registros:EMB.historia(),mensajes:[],citas:[]};cola=[];D.perfil={nombre:P.nombre||''};D.pauta=soloPauta();
+ if(!g){if(P.veg)ia.no=['car'];if(P.sinLactosa)ia.no=ia.no.concat('lac');guardarIA()}guardar()}
+/* YUNQUE avisa cuando cambian el peso, el agua, el tema o los datos */
+function soloRefresca(){if(!EMB)return;const T=EMB.tema();if(T)document.documentElement.dataset.theme=T;if(SOLO()){const P=EMB.perfil();D.perfil={nombre:P.nombre||''};D.pauta=soloPauta();const v=EMB.vasos(),u=(ultimo(hoyR(),r=>r.tipo==='agua')||{}).vasos||0;if(v!=null&&v!==u)D.registros=(D.registros||[]).concat({id:uid(),f:dia(),h:hora(),tipo:'agua',vasos:v});guardar()}
+ if(!$('#md').classList.contains('on')&&!(BUR.abierta&&BUR.abierta()))render()}
 
 /* ---------- cálculos ---------- */
 const hoyR=()=>(D.registros||[]).filter(r=>r.f===dia());
@@ -241,7 +257,7 @@ function datosDemo(){const f=n=>{const d=new Date();d.setDate(d.getDate()-n);ret
   registros:R.concat({id:'dq',f:f(5),tipo:'cuestionario',objetivo:'Bajar de peso'}),
   mensajes:[{id:'dm1',de:'pac',t:'Hola, ¿puedo cambiar el pan de la once por avena?',f:new Date(Date.now()-864e5).toISOString()},{id:'dm2',de:'nutri',t:'¡Sí! 1 porción = ½ taza de avena cocida. Vas muy bien con el agua 💪',f:new Date(Date.now()-8e7).toISOString()}]}}
 function entrarDemo(){ses={demo:true};ia={ok:'',msgs:[],no:[]};MIA=null;if(APP){RJ.n=7;RJ.fondo=true;RJ.leido=new Date().toISOString()}D=datosDemo();cola=[];view='hoy';render();scrollTo(0,0)}
-function salirDemo(){ses=null;ia=Object.assign({ok:'',msgs:[],no:[]},LS.get('ia',{}));MIA=LS.get('menuIA',null);D=null;cola=[];LS.set('ses',null);LS.set('datos',null);LS.set('cola',[]);msg='';render()}
+function salirDemo(){ses=null;/* dentro de YUNQUE vuelve a la app sola */ia=Object.assign({ok:'',msgs:[],no:[]},LS.get('ia',{}));MIA=LS.get('menuIA',null);D=null;cola=[];LS.set('ses',null);LS.set('datos',null);LS.set('cola',[]);msg='';soloVa();render()}
 
 /* ---------- vistas ---------- */
 let vAntes='',recien='',platoAntes=0,aguaAntes=0; // lo último dibujado, para animar solo lo que cambió
@@ -252,6 +268,7 @@ function render(){
  LS.set('vista',view);
  const cambio=view!==vAntes;vAntes=view;document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.v===view;b.classList.toggle('llega',on&&cambio);b.classList.toggle('on',on)});m.classList.toggle('crece',cambio&&view==='progreso');
  const noLeidos=(D.mensajes||[]).filter(x=>x.de==='nutri'&&x.f>LS.get('visto','')).length;
+ if(EMB)$('#nav [data-v=mensajes]').childNodes[1].textContent=NU('Mensajes','Mi nutri');
  $('#nav [data-v=mensajes] i').hidden=!(noLeidos&&view!=='mensajes');
  m.innerHTML=(ses.demo?`<div class="demo"><b>Modo demo: datos de ejemplo</b><button class="btn" data-demosal="1">Salir</button></div>`:'')+{hoy:vHoy,diario:vDiario,cocina:vCocina,progreso:vProgreso,mensajes:vMensajes}[view]();recien='';
  document.querySelectorAll('#main .seg .on').forEach(b=>{const p=b.parentElement;p.scrollLeft=b.offsetLeft-(p.clientWidth-b.offsetWidth)/2});
@@ -277,18 +294,21 @@ function vHoy(){
  const p=D.pauta,R=hoyR(),agua=(ultimo(R,r=>r.tipo==='agua')||{}).vasos||0,c=consumo(dia()),mk=meta(),mm=metaM();
  const hecha=x=>{const y=ultimo(R,r=>r.tipo==='cumple'&&r.comida===x);return y?y.ok:false};
  const nombre=(D.perfil.nombre||'').split(' ')[0];
- const cab=`<div class="top"><div><p class="mut" style="margin:0">${esc(D.perfil.consulta||'YUNQUE Nutri')}</p><h1 style="margin:0">Hola${nombre?' '+esc(nombre):''}</h1></div><span class="mut">${new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}</span></div>`;
+ const cab=`<div class="top"><div><p class="mut" style="margin:0">${esc(D.perfil.consulta||(SOLO()?(D.pauta&&D.pauta.por?'Plan de '+D.pauta.por:EMB.perfil().entrena?'Hoy entrenas':'Hoy descansas'):'YUNQUE Nutri'))}</p><h1 style="margin:0">Hola${nombre?' '+esc(nombre):''}</h1></div><span class="mut">${new Date().toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})}</span></div>`;
  const mb=(t,v,mx,c)=>`<div><span>${t}</span><b>${r0(v)}</b>${mx?' de '+mx:''} g<div class="bm"><i style="width:${mx?Math.min(100,v/mx*100):0}%;--t:var(--${c})"></i></div></div>`;
  const heroe=`<div class="hero">${TENEDOR}${plato(c.k,mk)}${CUCHILLO}<div class="serv"><b>${mk?(mk-c.k>=0?r0(mk-c.k)+' kcal':'+'+r0(c.k-mk)+' kcal'):r0(c.k)+' kcal'}</b>${mk?(mk-c.k>=0?'te quedan hoy de '+mk:'sobre tu meta de '+mk):'registradas hoy'}</div>
   <div class="macros">${mb('Proteínas',c.p,mm.p,'acc')}${mb('Carbos',c.c,mm.c,'yema')}${mb('Grasas',c.f,mm.f,'pri')}</div></div>`;
  const accion=`<div class="big3" style="margin-bottom:14px"><label>${ico('foto')}Foto del plato<input type="file" accept="image/*" capture="environment" id="iaFoto" hidden></label><button data-abrir="buscar">${ico('buscar')}Buscar alimento</button><button data-abrir="barras">${ico('barras')}Código de barras</button></div>`;
- if(!p)return cab+vCuestionario()+vCita()+heroe+accion+`<div class="card"><p style="margin:0">Tu nutricionista todavía no te envía la pauta. Cuando lo haga, aparece aquí.</p></div>`+vAgua(agua)+vReloj();
- return cab+vCuestionario()+vCita()+heroe+vCheckin()+accion+vMetas()+vAgua(agua)+vReloj()+
+ if(!p)return SOLO()?cab+heroe+`<div class="card"><h2>Calculemos tus calorías</h2><p class="mut">Con tu peso, estatura y edad, la app fija tu meta del día y la ajusta cuando entrenas.</p><button class="btn p" data-datos="1" style="width:100%">Completar mis datos</button></div>`+accion+vAgua(agua)
+  :cab+vCuestionario()+vCita()+heroe+accion+`<div class="card"><p style="margin:0">Tu nutricionista todavía no te envía la pauta. Cuando lo haga, aparece aquí.</p></div>`+vAgua(agua)+vReloj();
+ return cab+(SOLO()?'':vCuestionario()+vCita())+heroe+(SOLO()?'':vCheckin())+accion+vMetas()+vAgua(agua)+(SOLO()||EMB?'':vReloj())+
  p.comidas.map(x=>{const ok=hecha(x.nombre),reg=R.filter(r=>r.tipo==='comida'&&r.comida===x.nombre),kc=reg.reduce((a,r)=>a+(r.kcal||0),0);return `<div class="card comida${ok?' ok':''}${recien===x.nombre&&ok?' recien':''}"><div class="cabc">${icom(x.nombre)}<div><h2>${esc(x.nombre)}</h2><span class="mut">${x.kcal?'Meta ~'+esc(x.kcal)+' kcal':''}${kc?' · registraste '+kc+' kcal':''}</span></div></div><button class="chk${ok?' on':''}" data-cumple="${esc(x.nombre)}" aria-pressed="${ok}">${ok?'✓ Cumplida':'Marcar cumplida'}</button>
   <div style="margin-top:8px">${x.items.map(i=>`<div class="it"><span class="n">${esc(porc(i.n))}</span><div><b>${esc(i.g)}</b><div class="mut">${esc(i.ej)}</div></div></div>`).join('')}</div>
-  <div class="row" style="margin-top:8px"><button class="btn" data-idea="${esc(x.nombre)}">Ideas de recetas</button><button class="btn" data-reg="${esc(x.nombre)}">Registrar lo que comí</button></div></div>`}).join('')+
+  ${x.detalle?`<p style="margin:10px 0 0">${esc(x.detalle)}</p>`:SOLO()?soloPlato(p.comidas.indexOf(x),x.nombre):''}<div class="row" style="margin-top:8px"><button class="btn" data-idea="${esc(x.nombre)}">Ideas de recetas</button><button class="btn" data-reg="${esc(x.nombre)}">Registrar lo que comí</button></div></div>`}).join('')+
  (p.notas?`<div class="card"><h3>Indicaciones de tu nutri</h3><p style="white-space:pre-wrap;margin:0">${esc(p.notas)}</p></div>`:'')+
- `<p class="note">El número de cada alimento es la cantidad de porciones. ¿Dudas? Pregúntale a tu nutri en Mensajes.</p>`}
+ (SOLO()?`<div class="row"><button class="btn" data-datos="1">Mis datos y calorías</button><button class="btn" data-v="mensajes">Tengo nutricionista</button></div><p class="note">Es una guía general para personas sanas. Si tienes una condición de salud, estás embarazada o tomas remedios, pídele tu pauta a un nutricionista.</p>`:`<p class="note">El número de cada alimento es la cantidad de porciones. ¿Dudas? Pregúntale a tu nutri en Mensajes.</p>`)}
+/* sin pauta de porciones: el plato que propone la minuta para esa comida */
+function soloPlato(ci,n){const e=elegir(0,ci,n);if(!e)return'';const r=e.r;return `<button class="rc" style="display:flex;width:100%;margin-top:10px;border:0;background:none;border-radius:0;align-items:center;padding:0" data-rec="${esc(e.id)}" data-fac="${e.fac}">${VID[e.id]?`<img src="https://i.ytimg.com/vi/${esc(VID[e.id])}/mqdefault.jpg" alt="" loading="lazy" style="width:104px;aspect-ratio:16/10;border-radius:12px;flex:none">`:''}<div><b>${esc(r.n)}</b><span>~${r0(r.kcal*e.fac)} kcal · ${r.min} min · P ${r0(r.p*e.fac)} g</span></div></button>`}
 function vAgua(v){const an=aguaAntes;aguaAntes=v;return `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Agua de hoy</h3><b style="color:var(--agua)">${v} de 8 vasos</b></div>
  <div class="vasos">${Array.from({length:8},(_,i)=>`<button class="vaso${i<v?' on':''}${i<v&&i>=an?' sube':''}" style="--i:${i-an}" data-vasos="${i+1===v?i:i+1}" aria-label="${i+1} vasos"><svg viewBox="0 0 30 42" aria-hidden="true"><path class="w" d="M5.200 14q4.900-3 9.800 0t9.800 0L23 36.500a2 2 0 0 1-2 1.500H9a2 2 0 0 1-2-1.500z"/><path class="g" d="M3 3h24l-3 34a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z"/></svg></button>`).join('')}</div></div>`}
 
@@ -298,6 +318,7 @@ function vDiario(){
  return `<h1>Diario de hoy</h1><p class="mut">${r0(c.k)}${mk?' de '+mk:''} kcal · P ${r0(c.p)} g · C ${r0(c.c)} g · G ${r0(c.f)} g</p>
  <div class="big3" style="margin-bottom:14px"><label>${ico('foto')}Foto del plato<input type="file" accept="image/*" capture="environment" id="iaFoto" hidden></label><button data-abrir="buscar">${ico('buscar')}Buscar alimento</button><button data-abrir="barras">${ico('barras')}Código de barras</button></div>
  <div class="card">${por.length?por.map(([n,L])=>`<h3 style="margin:8px 0 4px">${esc(n)} <span class="mut">${L.reduce((a,r)=>a+(r.kcal||0),0)} kcal</span></h3>${L.map(r=>`<div class="li">${r.foto?`<img class="thumb" src="${esc(r.foto)}" alt="">`:''}<div style="flex:1"><b>${esc(r.texto||'Comida')}</b><div class="mut">${esc(r.h||'')}${r.kcal!=null?' · '+esc(r.kcal)+' kcal · P '+esc(r.p)+' · C '+esc(r.c)+' · G '+esc(r.gr):''}</div></div></div>`).join('')}`).join(''):'<p class="mut" style="margin:0">Todavía no registras comidas hoy. Usa la foto, el buscador o el código de barras.</p>'}</div>
+ ${(()=>{const a=dia(mas(-1)),L=(D.registros||[]).filter(r=>r.f===a&&r.tipo==='comida'&&r.kcal!=null);return L.length&&!R.length?`<button class="btn" data-ayer="1" style="width:100%;margin-bottom:14px">Repetir lo de ayer: ${L.length} ${L.length>1?'comidas':'comida'}, ${r0(consumo(a).k)} kcal</button>`:''})()}
  <form id="fLibre" class="card" style="display:grid;gap:10px"><h3 style="margin:0">Anotar sin calorías</h3><label>Comida<select name="comida">${COMIDAS.concat('Otra').map(c=>`<option${c===sugerida()?' selected':''}>${c}</option>`).join('')}</select></label><label>Qué comiste<input name="texto" placeholder="Ej: once en la casa de mi mamá"></label><button class="btn">Guardar</button></form>
  <form id="fPeso" class="card" style="display:grid;gap:10px"><h3 style="margin:0">Mi peso</h3><label>Peso de hoy (kg)<input name="kg" type="number" step="0.1" min="20" max="300" inputmode="decimal" required></label><button class="btn p">Guardar peso</button><p class="note" style="margin:0">Mejor en ayunas, siempre a la misma hora.</p></form>`}
 function sugerida(){const h=new Date().getHours();return h<11?'Desayuno':h<13?'Colación':h<16?'Almuerzo':h<20?'Once':'Cena'}
@@ -364,7 +385,7 @@ const IA_MED=/diabet|insulin|embaraz|lactancia|amamant|ri[nñ][oó]n|renal|hiper
 const IA_NEG=/(al[eé]rgic[oa]s?|alergias?|intolerantes?|intolerancias?|cel[ií]ac[oa]s?|(?:no|nunca) (?:como|puedo comer|tolero)|sin|me hacen? mal|me caen? mal)(?=[\s,.;]|$)([^.;]{0,50})/gi;
 const IA_ERR={red:['Sin señal','Nutri IA necesita internet. Tu mensaje quedó aquí para mandarlo después. Tu minuta de siempre funciona sin conexión.'],limite:['Por hoy se acabaron los mensajes','Mañana puedes seguir conversando. Tu minuta de siempre está en «Minuta semanal».'],accion:['Todavía no está encendido','Falta activar Nutri IA en el servidor. Mientras, usa la minuta semanal.'],otro:['No pude responder','El servidor está ocupado. Prueba de nuevo en un momento.']};
 const iaCharla=()=>ia.msgs.filter(m=>!m.loc),iaUlt=()=>[...ia.msgs].reverse().find(m=>m.menu)||null;
-function iaMenor(){const c=(D.registros||[]).filter(r=>r.tipo==='cuestionario'&&/^\d{4}-\d\d-\d\d$/.test(r.nac||'')).at(-1);if(!c)return null;const[y,m,d]=c.nac.split('-').map(Number),h=new Date();return h.getFullYear()-y-(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d)?1:0)<18}
+function iaMenor(){if(SOLO()){const e=+EMB.perfil().edad;return e?e<18:null}const c=(D.registros||[]).filter(r=>r.tipo==='cuestionario'&&/^\d{4}-\d\d-\d\d$/.test(r.nac||'')).at(-1);if(!c)return null;const[y,m,d]=c.nac.split('-').map(Number),h=new Date();return h.getFullYear()-y-(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d)?1:0)<18}
 /* solo las recetas que calzan: sin lo que no come y con una porción razonable para alguna comida de su pauta */
 function iaRecetas(){const C=comidasP().map(n=>[SLOT[n]||['snack'],kcalComida(n)]);return Object.entries(REC).filter(([,r])=>sirve(r)).map(([id,r])=>{const s=r.s.filter(x=>C.some(([sl,k])=>sl.includes(x)&&(!k||(k/r.kcal>=.42&&k/r.kcal<=2.4))));
   return s.length?[id,r.n,s.join(','),r.kcal,r.p,r.min,[r.v?'vegetariana':'',r.eco?'económica':''].filter(Boolean).join(' '),r.ing.map(i=>i[0]).join(', ')].map(x=>String(x).replace(/\|/g,' ')).join('|'):''}).filter(Boolean)}
@@ -384,39 +405,39 @@ function iaPoner(m){ia.msgs=ia.msgs.concat(m).slice(-20);const L=ia.msgs.filter(
 async function iaEnviar(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,500);if(iaOc)return;const ul=ia.msgs.at(-1);if(!t&&!(ul&&ul.r==='u'))return;
   if(t){iaPoner({r:'u',t});iaTx=''}iaFa='';const M=ia.msgs.at(-1),q=M.t,local=(al,x)=>{M.loc=1;iaPoner({r:'c',al,loc:1,t:x});iaVer()};
   if(IA_VIDA.test(q))return local('vida','Siento mucho que estés pasando por esto. Llama ahora al *4141: es gratis y atienden a toda hora. Si hay peligro en este momento, llama al SAMU, 131. Y si puedes, avísale a alguien de confianza para que te acompañe.');
-  if(IA_TCA.test(q))return local('tca','Gracias por contármelo. Esto no lo voy a resolver con un menú, y no tienes que llevarlo en soledad. Cuéntaselo a tu nutri o a alguien de confianza. Si quieres hablar con alguien ahora, Salud Responde atiende a toda hora en el 600 360 7777.');
-  if(IA_POCO.test(q))return local('nutri','Las calorías las define tu nutri y yo no bajo de tu pauta. Lo que sí puedo hacer es elegir platos más livianos y que llenen más, dentro de esa meta. Si sientes que necesitas comer cada vez menos, cuéntaselo a tu nutri.');
-  if(IA_MED.test(q))return local('nutri','Eso cambia qué te conviene comer, así que el menú lo tiene que ver tu nutri. Escríbele y cuéntale. No mandé este mensaje a la IA.');
+  if(IA_TCA.test(q))return local('tca','Gracias por contármelo. Esto no lo voy a resolver con un menú, y no tienes que llevarlo en soledad. '+NU('Cuéntaselo a tu nutri o a alguien de confianza.','Cuéntaselo a un profesional de salud o a alguien de confianza.')+' Si quieres hablar con alguien ahora, Salud Responde atiende a toda hora en el 600 360 7777.');
+  if(IA_POCO.test(q))return local('nutri',NU('Las calorías las define tu nutri y yo no bajo de tu pauta. Lo que sí puedo hacer es elegir platos más livianos y que llenen más, dentro de esa meta. Si sientes que necesitas comer cada vez menos, cuéntaselo a tu nutri.','No armo menús con tan pocas calorías: comer muy poco puede hacerte mal. Lo que sí puedo hacer es elegir platos más livianos y que llenen más, dentro de tu meta. Si sientes que necesitas comer cada vez menos, habla con un nutricionista o un médico.'));
+  if(IA_MED.test(q))return local('nutri',NU('Eso cambia qué te conviene comer, así que el menú lo tiene que ver tu nutri. Escríbele y cuéntale. No mandé este mensaje a la IA.','Eso cambia qué te conviene comer, así que tu menú lo tiene que ver un nutricionista o tu médico. Yo no puedo hacerlo. No mandé este mensaje a la IA.'));
   /* «soy alérgica al maní», «sin lactosa»: se marca el filtro y la alergia no viaja */
   let hay=false,cono=false;for(const m of q.matchAll(IA_NEG)){const al=/al[eé]rg|intoler|cel[ií]ac/i.test(m[1]),mal=/^me /i.test(m[1]),de=(mal?q.slice(Math.max(0,m.index-30),m.index):'')+(/cel[ií]ac/i.test(m[1])?' gluten ':' ')+m[2].split(/,?\s(?:con|pero|y con|mucho|harto|quiero)\s/i)[0],K=Object.keys(NOCOME).filter(k=>NOCOME[k][2].test(de));
    K.forEach(k=>{if(!ia.no.includes(k))ia.no.push(k)});if(al){hay=true;cono=cono||!!K.length}}
   if(NOCOME.car[2].test(q)){if(!ia.no.includes('car'))ia.no.push('car');if(/vegan/i.test(q))['lac','hue'].forEach(k=>{if(!ia.no.includes(k))ia.no.push(k)})}
-  if(hay&&!cono)return local('nutri','No tengo un filtro para ese alimento, así que no puedo asegurarte un menú sin él. Mira los ingredientes de cada receta y cuéntale de esa alergia a tu nutri. No mandé este mensaje a la IA.');
+  if(hay&&!cono)return local('nutri','No tengo un filtro para ese alimento, así que no puedo asegurarte un menú sin él. '+NU('Mira los ingredientes de cada receta y cuéntale de esa alergia a tu nutri.','Mira siempre los ingredientes de cada receta y, si tienes dudas, consulta a un nutricionista.')+' No mandé este mensaje a la IA.');
   if(hay)M.env=q.replace(/(soy |tengo |con )?(una? )?(al[eé]rgic[oa]s?|alergias?|intolerantes?|intolerancias?) (a las |a los |a la |al |a )/gi,'no como ').replace(/(soy |tengo )?cel[ií]ac[oa]s?/gi,'no como gluten').replace(/al[eé]rg\S*|intoler\S*/gi,'').replace(/\s+/g,' ').trim();
   guardarIA();if(!navigator.onLine){iaFa='red';return iaVer()}
   iaOc=true;iaVer();const o=await iaPedir().catch(()=>({ok:false,error:'otro'}));iaOc=false;
   if(!o||!o.ok){iaFa=o&&IA_ERR[o.error]?o.error:'otro';return iaVer()}
   const menu=o.menu&&Array.isArray(o.menu.dias)?iaMenu(o.menu):null,R={r:'c',t:String(o.texto||'').slice(0,700)+(hay?' Saqué las recetas con '+ia.no.map(k=>NOCOME[k][0].toLowerCase()).join(', ')+'. Revisa igual las etiquetas.':''),al:o.alerta==='salud'?'nutri':'',op:(o.opciones||[]).slice(0,3).map(x=>String(x).slice(0,40))};
   if(menu)R.menu=menu;iaPoner(R);iaVer()}
-const BUR=burbuja({nombre:'Nutri IA',svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2-2-7-1.500-7 4 0 4 3 8 5 8 1 0 1-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8 0-5.500-5-6-7-4zM12 8c0-2 1-4 3-5"/></svg>',clave:'ynp-burbuja',abajo:84,hola:'Te ayudo, pero no reemplazo a tu nutri.',no:'Es una IA: no reemplaza a tu nutri',pinta:d=>BUR.pinta(vAsistente(),d),alCerrar:()=>render(),vacio:()=>!(ia.ok&&(ia.msgs||[]).length),ocupado:()=>$('#toast').classList.contains('on')});
+const BUR=burbuja({nombre:'Nutri IA',svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2-2-7-1.500-7 4 0 4 3 8 5 8 1 0 1-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8 0-5.500-5-6-7-4zM12 8c0-2 1-4 3-5"/></svg>',clave:'ynp-burbuja',abajo:84,hola:EMB?'Te armo el menú, pero no reemplazo a un nutricionista.':'Te ayudo, pero no reemplazo a tu nutri.',no:EMB?'Es una IA: no reemplaza a un nutricionista':'Es una IA: no reemplaza a tu nutri',pinta:d=>BUR.pinta(vAsistente(),d),alCerrar:()=>render(),vacio:()=>!(ia.ok&&(ia.msgs||[]).length),ocupado:()=>$('#toast').classList.contains('on')||!!(EMB&&EMB.ocupado())});
 const enChat=()=>view==='cocina'&&sub==='ia';
 /* dibuja el chat donde esté abierto: en la burbuja o en Cocina */
 function iaPinta(d){if(BUR.abierta())return BUR.pinta(vAsistente(),d);if(!enChat())return BUR.aviso();render();if(d==='arriba')scrollTo(0,0)}
 function iaVer(){iaPinta('abajo');const f=!BUR.abierta()&&enChat()&&$('#iaFin');if(f)f.scrollIntoView({block:'end'})}
 function iaKcal(o){return Object.entries(o).reduce((a,[n,id])=>{const r=REC[id],k=kcalComida(n);return a+(r?r.kcal*porcion(r,k):0)},0)}
 function iaTarjeta(m,i){const F=Object.entries(m.menu.dias),puesto=MIA&&JSON.stringify(MIA.dias)===JSON.stringify(m.menu.dias);
-  return `<section class="card" style="margin:0"><span class="tagia">Sugerido por IA · no reemplaza a tu nutri</span><h2 style="margin:8px 0 2px">${esc(m.menu.titulo)}</h2><p class="mut" style="margin:0 0 6px">${F.length} ${F.length>1?'días':'día'}${D.pauta?' · porciones según las calorías de tu pauta':''}</p>
+  return `<section class="card" style="margin:0"><span class="tagia">Sugerido por IA · no reemplaza a ${NU('tu nutri','un nutricionista')}</span><h2 style="margin:8px 0 2px">${esc(m.menu.titulo)}</h2><p class="mut" style="margin:0 0 6px">${F.length} ${F.length>1?'días':'día'}${D.pauta?' · porciones según '+NU('las calorías de tu pauta','tu meta de calorías'):''}</p>
   ${F.map(([f,o],k)=>`<details class="diaia"${k?'':' open'}><summary><b>${esc(new Date(f+'T12:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric'}))}</b>${D.pauta?`<span class="mut">~${r0(iaKcal(o)/10)*10} kcal</span>`:''}</summary>${Object.entries(o).map(([n,id])=>REC[id]?`<button class="lin" data-rec="${esc(id)}" data-fac="${porcion(REC[id],kcalComida(n))}"><span class="mut">${esc(n)}</span><b>${esc(REC[id].n)}</b></button>`:'').join('')}</details>`).join('')}
-  <button class="btn p" data-iause="${i}" style="width:100%;margin-top:12px">${puesto?'✓ Ya está en tu minuta':'Poner en mi minuta'}</button><button class="btn" data-iamanda="${i}" style="width:100%;margin-top:8px">Pedirle a mi nutri que lo revise</button></section>`}
-function vFiltros(){return `<div class="card" style="margin-bottom:12px"><b>¿Qué no comes?</b><div class="row" style="margin-top:8px">${Object.entries(NOCOME).map(([k,x])=>`<button class="chip${ia.no.includes(k)?' on':''}" data-iano="${k}" aria-pressed="${ia.no.includes(k)}">${x[0]}</button>`).join('')}</div><p class="note" style="margin:8px 0 0">La app saca esas recetas de tu minuta. Esto queda en tu teléfono. Mira los ingredientes principales, no las trazas: con una alergia, revisa siempre la etiqueta y cuéntale a tu nutri.</p></div>`}
+  <button class="btn p" data-iause="${i}" style="width:100%;margin-top:12px">${puesto?'✓ Ya está en tu minuta':'Poner en mi minuta'}</button>${SOLO()?'':`<button class="btn" data-iamanda="${i}" style="width:100%;margin-top:8px">Pedirle a mi nutri que lo revise</button>`}</section>`}
+function vFiltros(){return `<div class="card" style="margin-bottom:12px"><b>¿Qué no comes?</b><div class="row" style="margin-top:8px">${Object.entries(NOCOME).map(([k,x])=>`<button class="chip${ia.no.includes(k)?' on':''}" data-iano="${k}" aria-pressed="${ia.no.includes(k)}">${x[0]}</button>`).join('')}</div><p class="note" style="margin:8px 0 0">La app saca esas recetas de tu minuta. Esto queda en tu teléfono. Mira los ingredientes principales, no las trazas: con una alergia, revisa siempre la etiqueta${NU(' y cuéntale a tu nutri','')}.</p></div>`}
 function vAsistente(){const men=iaMenor();
   if(men)return `<div class="card"><p style="margin:0">Nutri IA es solo para mayores de 18 años. Tu minuta de siempre está en «Minuta semanal».</p></div>`;
-  if(!ia.ok)return `<div class="card"><div class="iah"><span class="iaav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2-2-7-1.500-7 4 0 4 3 8 5 8 1 0 1-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8 0-5.500-5-6-7-4zM12 8c0-2 1-4 3-5"/></svg></span><h2>Nutri IA</h2></div><p class="iano"><b>No reemplaza a una persona.</b> Es una ayuda entre una consulta y otra con tu nutri.</p><p>Dile con tus palabras cómo quieres comer. Elige recetas de la app y las deja en tu minuta y en tu lista de compras.</p><h3>Antes de partir</h3><ul class="iaul"><li>Es una inteligencia artificial, no una persona. Se puede equivocar.</li><li>No reemplaza a tu nutri. Tu nutri fija las calorías y las porciones, y Nutri IA solo elige platos dentro de eso.</li>
+  if(!ia.ok)return `<div class="card"><div class="iah"><span class="iaav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2-2-7-1.500-7 4 0 4 3 8 5 8 1 0 1-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8 0-5.500-5-6-7-4zM12 8c0-2 1-4 3-5"/></svg></span><h2>Nutri IA</h2></div><p class="iano"><b>No reemplaza a una persona.</b> ${NU('Es una ayuda entre una consulta y otra con tu nutri.','Es una ayuda para ordenar tus comidas, no una consulta.')}</p><p>Dile con tus palabras cómo quieres comer. Elige recetas de la app y las deja en tu minuta y en tu lista de compras.</p><h3>Antes de partir</h3><ul class="iaul"><li>Es una inteligencia artificial, no una persona. Se puede equivocar.</li><li>${NU('No reemplaza a tu nutri. Tu nutri fija las calorías y las porciones, y Nutri IA solo elige platos dentro de eso.','No reemplaza a un nutricionista. Las calorías las calcula la app con tus datos, y Nutri IA solo elige platos dentro de eso.')}</li>
    <li>Lo que escribes viaja a Gemini, la inteligencia artificial de Google, junto con los nombres de tus comidas y las recetas. Google puede guardarlo y revisarlo para mejorar sus productos: no pongas tu nombre, tu RUT ni datos de salud.</li><li>Lo que no comes, tus calorías y tu peso se quedan en el teléfono.</li></ul>
    ${men===null?'<label class="li" style="font-size:16px;color:var(--ink);font-weight:500;border:0"><input type="checkbox" id="iaMayor"><span>Tengo 18 años o más</span></label>':''}<button class="btn p" data-iaok="1" style="width:100%">Entendido, conversemos</button></div>`;
   const L=ia.msgs,ul=L.at(-1),F=iaFa&&IA_ERR[iaFa],op=!L.length?IA_IDEAS:!iaOc&&!F&&ul.r==='c'?ul.op||[]:[];
-  return `${vFiltros()}<div class="msgs" role="log" aria-live="polite">${L.length?'':`<div class="bub">Hola, soy Nutri IA. Soy un programa: te ayudo con el menú, pero no reemplazo a tu nutri.<br><br>¿Cómo quieres comer esta semana? Cuéntame qué te gusta, cuánto tiempo tienes para cocinar o si quieres gastar menos.</div>`}
-  ${L.map((m,i)=>`<div class="bub${m.r==='u'?' yo':''}">${esc(m.t)}${m.al?`<div class="row" style="margin-top:10px">${m.al==='vida'?'<a class="btn p" href="tel:*4141">Llamar al *4141</a><a class="btn" href="tel:131">Llamar al 131</a>':`<button class="btn p" data-v="mensajes">Escribirle a mi nutri</button>${m.al==='tca'?'<a class="btn" href="tel:6003607777">Llamar a Salud Responde</a>':''}`}</div>`:''}</div>${m.menu?iaTarjeta(m,i):''}`).join('')}
+  return `${vFiltros()}<div class="msgs" role="log" aria-live="polite">${L.length?'':`<div class="bub">Hola, soy Nutri IA. Soy un programa: te ayudo con el menú, pero no reemplazo a ${NU('tu nutri','un nutricionista')}.<br><br>¿Cómo quieres comer esta semana? Cuéntame qué te gusta, cuánto tiempo tienes para cocinar o si quieres gastar menos.</div>`}
+  ${L.map((m,i)=>`<div class="bub${m.r==='u'?' yo':''}">${esc(m.t)}${m.al?`<div class="row" style="margin-top:10px">${m.al==='vida'?'<a class="btn p" href="tel:*4141">Llamar al *4141</a><a class="btn" href="tel:131">Llamar al 131</a>':`${SOLO()?'':'<button class="btn p" data-v="mensajes">Escribirle a mi nutri</button>'}${m.al==='tca'?'<a class="btn" href="tel:6003607777">Llamar a Salud Responde</a>':''}`}</div>`:''}</div>${m.menu?iaTarjeta(m,i):''}`).join('')}
   ${iaOc?'<div class="bub">Armando tu menú…</div>':''}${F?`<div class="card" role="alert" style="border-color:var(--acc);margin:0"><b>${F[0]}</b><p style="margin:4px 0 10px">${F[1]}</p><div class="row"><button class="btn p" data-iare="1">Reintentar</button><button class="btn" data-sub="minuta">Ver mi minuta</button></div></div>`:''}</div>
   ${op.length?`<div class="row" style="margin-top:12px">${op.map(x=>`<button class="chip" data-iaop="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
   <div id="iaFin" style="scroll-margin-bottom:170px"></div><form id="fIA" class="iain"><textarea id="iaT" name="t" rows="1" maxlength="500" placeholder="Ej: comer sano y liviano" aria-label="Escribe a Nutri IA"${iaOc?' disabled':''}>${esc(iaTx)}</textarea><button class="btn p"${iaOc?' disabled':''}>Enviar</button><small>Es una IA y puede equivocarse. No reemplaza a una persona.</small></form>
@@ -435,14 +456,14 @@ function vMinuta(){
  const comidas=comidasP();
  const dias=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()+i);return d});
  const d=dias[rd];
- return `<p class="mut">Recetas que calzan con las calorías de cada comida de tu pauta${D.pauta?'':' (referencia, tu nutri aún no envía la pauta)'}. Puedes cambiar cualquier plato.</p>
- ${hayMIA()?`<div class="card" style="background:var(--pri2);border-color:var(--pri2)"><b>${esc(MIA.titulo)}</b><p class="mut" style="margin:2px 0 10px">Sugerido por Nutri IA, que no reemplaza a tu nutri: lo que ella indique manda.</p><div class="row"><button class="btn" data-sub="ia">Pedir un cambio</button><button class="btn" data-iaquita="1">Volver a la minuta de siempre</button></div></div>`:`<button class="btn" data-sub="ia" style="width:100%;margin-bottom:14px">Pedirle el menú a Nutri IA</button>`}
+ return `<p class="mut">Recetas que calzan con las calorías de cada comida${NU(' de tu pauta','')}${D.pauta?'':NU(' (referencia, tu nutri aún no envía la pauta)',' (referencia de 2.000 kcal: completa tus datos para usar las tuyas)')}. Puedes cambiar cualquier plato.</p>
+ ${hayMIA()?`<div class="card" style="background:var(--pri2);border-color:var(--pri2)"><b>${esc(MIA.titulo)}</b><p class="mut" style="margin:2px 0 10px">${NU('Sugerido por Nutri IA, que no reemplaza a tu nutri: lo que ella indique manda.','Sugerido por Nutri IA, que no reemplaza a un nutricionista.')}</p><div class="row"><button class="btn" data-sub="ia">Pedir un cambio</button><button class="btn" data-iaquita="1">Volver a la minuta de siempre</button></div></div>`:`<button class="btn" data-sub="ia" style="width:100%;margin-bottom:14px">Pedirle el menú a Nutri IA</button>`}
  <div class="seg">${ESTILOS.map(([k,t])=>`<button class="chip${est===k?' on':''}" data-est="${k}">${t}</button>`).join('')}</div>
  <div class="seg">${dias.map((x,i)=>`<button class="chip${i===rd?' on':''}" data-rd="${i}">${i?x.toLocaleDateString('es-CL',{weekday:'short',day:'numeric'}):'Hoy'}</button>`).join('')}</div>
  ${comidas.map((n,ci)=>{const e=elegir(rd,ci,n);if(!e)return `<div class="card"><h3 style="margin:0">${esc(n)}</h3><p class="mut" style="margin:6px 0 0">No hay recetas que calcen con lo que no comes.</p></div>`;const r=e.r;return `<div class="card"><div class="cabc">${icom(n)}<div class="row" style="justify-content:space-between"><h3>${esc(n)}</h3><span class="mut">~${r0(r.kcal*e.fac)} kcal</span></div></div>
   <button class="rc" style="display:flex;width:100%;margin-top:12px;border:0;background:none;border-radius:0;align-items:center" data-rec="${esc(e.id)}" data-fac="${e.fac}">${VID[e.id]?`<img src="https://i.ytimg.com/vi/${esc(VID[e.id])}/mqdefault.jpg" alt="" loading="lazy" style="width:116px;aspect-ratio:16/10;border-radius:12px;flex:none">`:''}<div><b>${esc(r.n)}</b><span>${e.fac!==1?esc(String(e.fac).replace('.',','))+' porciones · ':''}${r.min} min · P ${r0(r.p*e.fac)} g</span></div></button>
   <div class="row" style="margin-top:6px"><button class="btn" data-swap="${rd}-${ci}">Cambiar</button></div></div>`}).join('')}
- <p class="note">La minuta es una guía hecha con recetas de YUNQUE. Lo que indique tu nutri manda.</p>`}
+ <p class="note">La minuta es una guía hecha con recetas de YUNQUE.${NU(' Lo que indique tu nutri manda.','')}</p>`}
 function vRecetas(){
  const q=norm(rq),L=Object.entries(REC).filter(([,r])=>(!rf||(rf==='veg'?r.v:rf==='rap'?r.min<=20:rf==='eco'?r.eco:r.s.includes(rf)))&&(!q||norm(r.n).includes(q)||r.ing.some(i=>norm(i[0]).includes(q))));
  const F=[['','Todas'],['des','Desayuno'],['alm','Almuerzo'],['cena','Cena'],['snack','Colación y once'],['rap','Rápidas'],['eco','Económicas'],['veg','Vegetarianas']];
@@ -463,7 +484,7 @@ function vCompras(){
  const hecho=LS.get('compras',{}),K=Object.keys(tot).sort();
  return `<p class="mut">Todo lo que necesitas para la minuta de los próximos 7 días.</p>
  <div class="card">${K.map(k=>{const[nm,u]=k.split('|');return `<label class="li${hecho[k]?' hecho':''}" style="font-size:16px;color:var(--ink);font-weight:500"><input type="checkbox" data-compra="${esc(k)}" ${hecho[k]?'checked':''}><span>${esc(nm)}</span><b style="margin-left:auto;white-space:nowrap">${esc(u==='u'?Math.ceil(tot[k])+' u':u==='g'&&tot[k]>=1000?(Math.round(tot[k]/100)/10)+' kg':Math.ceil(tot[k]/10)*10+' '+u)}</b></label>`}).join('')}</div>
- <div class="row"><button class="btn" data-limpiar="1">Empezar lista nueva</button><button class="btn" data-copiar="1">Copiar lista</button></div>`}
+ <div class="row"><button class="btn" data-limpiar="1">Empezar lista nueva</button><button class="btn" data-copiar="1">Copiar lista</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Lista de compras de la semana\n'+K.filter(k=>!hecho[k]).map(k=>{const[nm,u]=k.split('|');return '• '+nm+': '+(u==='u'?Math.ceil(tot[k])+' u':u==='g'&&tot[k]>=1000?(Math.round(tot[k]/100)/10)+' kg':Math.ceil(tot[k]/10)*10+' '+u)}).join('\n'))}">Enviar por WhatsApp</a></div>`}
 
 /* ---------- escáner: foto con IA, buscador y código de barras ---------- */
 function abrirEsc(tipo,comida){SC={tipo,comida:comida||sugerida(),res:null,msg:'',q:''};dibEsc()}
@@ -524,7 +545,7 @@ window.__reloj=txt=>{let j;try{j=JSON.parse(txt)}catch(e){return}if(!j||j.error|
  RJ.leido=j.leido||new Date().toISOString();LS.set('relojLeido',RJ.leido);if(n)enviar();if(!$('#md').classList.contains('on'))render()};
 const FUENTES='Mi Fitness (Xiaomi y Redmi), Zepp (Amazfit), Samsung Health, Garmin Connect, Fitbit, Polar o Google Fit';
 const HW={disponible:false,conectado:false,ultima:''};
-async function revisarHuawei(){if(!ses||!API||ses.demo)return;const j=await api('pac_huawei');if(j.ok){Object.assign(HW,j);if(view==='hoy')render()}}
+async function revisarHuawei(){if(!ses||!API||ses.demo||ses.solo)return;const j=await api('pac_huawei');if(j.ok){Object.assign(HW,j);if(view==='hoy')render()}}
 const urlHuawei=()=>API+'?hw=inicio&t='+encodeURIComponent(ses.token);
 function vHuawei(){if(!HW.disponible&&!HW.conectado)return'';
  return HW.conectado?`<div class="row" style="margin-top:10px;justify-content:space-between"><span class="mut">✓ Huawei Health conectado${HW.ultima?' · '+new Date(HW.ultima).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}</span><button class="btn" data-hwq="1">Desconectar</button></div>`
@@ -555,7 +576,7 @@ function avance(m){const S=semana(),R=D.registros||[],en=f=>R.filter(r=>r.f===f)
   case 'peso':return S.reduce((a,f)=>a+en(f).filter(r=>r.tipo==='peso').length,0);
   default:return S.filter(f=>{const x=ult(f,r=>r.tipo==='meta'&&r.meta===m.id);return x&&x.ok}).length}}
 function vMetas(){const M=(D.pauta&&D.pauta.metas)||[];if(!M.length)return'';
- return `<div class="card"><h3>Metas de la semana</h3><p class="mut" style="margin-top:-4px">Las puso tu nutri. Se reinician cada lunes.</p>${M.map(m=>{const v=avance(m),ok=v>=m.obj,hoyOk=(()=>{const x=hoyR().filter(r=>r.tipo==='meta'&&r.meta===m.id).at(-1);return x&&x.ok})();
+ return `<div class="card"><h3>Metas de la semana</h3><p class="mut" style="margin-top:-4px">${NU('Las puso tu nutri. Se','Se')} reinician cada lunes.</p>${M.map(m=>{const v=avance(m),ok=v>=m.obj,hoyOk=(()=>{const x=hoyR().filter(r=>r.tipo==='meta'&&r.meta===m.id).at(-1);return x&&x.ok})();
   return `<div style="padding:10px 0;border-top:1px solid var(--line)"><div class="row" style="justify-content:space-between"><b>${esc(m.texto)}</b><span class="mut">${v} de ${m.obj}${ok?' ✓':''}</span></div>
   <div class="bar" style="grid-template-columns:minmax(0,1fr);margin:6px 0 0"><div><i style="width:${Math.min(100,v/m.obj*100)}%;${ok?'':'opacity:.85'}"></i></div></div>
   ${m.tipo==='texto'?`<button class="chk${hoyOk?' on':''}" style="margin-top:8px" data-meta="${esc(m.id)}">${hoyOk?'✓ Hoy cumplí':'Hoy cumplí'}</button>`:''}</div>`}).join('')}</div>`}
@@ -603,10 +624,14 @@ function curva(){const s=$('#svg');if(!s)return;
   g+=`<path d="M${x(0)} ${H-B}L${P.map((p,i)=>x(i)+' '+y(p.kg)).join('L')}L${x(P.length-1)} ${H-B}Z" fill="var(--pri)" opacity=".13"/><polyline points="${P.map((p,i)=>x(i)+','+y(p.kg)).join(' ')}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round"/>`+P.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.kg)}" r="4.5" fill="var(--card)" stroke="var(--pri)" stroke-width="3"/>${i===0||i===P.length-1?`<text x="${x(i)}" y="${H-8}" text-anchor="${i?'end':'start'}" font-size="12" fill="currentColor" opacity=".6">${fmtF(p.f)}</text>`:''}`).join('');
   s.innerHTML=g};
  draw();if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s)}
-function vMensajes(){const M=D.mensajes||[];
+function vMiNutri(){return `<h1>Mi nutri</h1><div class="card"><h2>¿Tienes nutricionista?</h2><p class="mut">Con su código ves su pauta aquí, le mandas mensajes y puede seguir lo que registras. Es gratis para ti.</p>
+ <form id="fEntrar" style="display:grid;gap:12px"><label>Código que te dio<input name="codigo" placeholder="ABCDE-12345" autocapitalize="characters" autocomplete="off" required value="${esc(LS.get('codigo',''))}"></label>
+ ${(D.registros||[]).length?'<label class="li" style="font-size:16px;color:var(--ink);font-weight:500;border:0"><input type="checkbox" name="llevar"><span>Compartirle también lo que ya registré</span></label>':''}<button class="btn p">Entrar con mi código</button></form>${msg?`<p style="color:var(--acc);margin:12px 0 0">${esc(msg)}</p>`:''}</div>
+ <div class="card"><h2>¿Eres nutricionista?</h2><p class="mut">Tienes un panel web para tus pacientes: fichas, pautas, agenda y mensajes.</p><a class="btn" href="https://yunquefit.github.io/nutri/" target="_blank" rel="noopener">Abrir el panel</a></div>`}
+function vMensajes(){if(SOLO())return vMiNutri();const M=D.mensajes||[];
  return `<h1>Mensajes</h1><p class="mut">Con ${esc(D.perfil.nutri||'tu nutricionista')}. No es para urgencias.</p>
  <div class="msgs card" style="min-height:200px">${M.length?M.map(x=>`<div class="bub${x.de==='pac'?' yo':''}">${esc(x.t)}<small>${esc(new Date(x.f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${cola.some(c=>c.id===x.id)?' · enviando…':''}</small></div>`).join(''):'<p class="mut">Escríbele a tu nutri si tienes dudas con tu pauta.</p>'}</div>
- <form id="fMsg" class="row"><input name="t" placeholder="Escribe un mensaje" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form>`}
+ <form id="fMsg" class="row"><input name="t" placeholder="Escribe un mensaje" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form>${EMB?'<p style="margin-top:18px"><button class="btn" data-desenlaza="1">Dejar de usar este código</button></p>':''}`}
 
 /* ---------- eventos ---------- */
 /* sin señal, la foto que no carga deja ver la textura en vez del ícono de imagen rota */
@@ -618,6 +643,9 @@ document.addEventListener('click',e=>{
  else if(d.cerrar)cerrar();
  else if(d.demo)entrarDemo();
  else if(d.demosal)salirDemo();
+ else if(d.datos&&EMB)EMB.datos();
+ else if(d.ayer){const a=dia(mas(-1));(D.registros||[]).filter(r=>r.f===a&&r.tipo==='comida'&&r.kcal!=null).forEach(r=>{const{id,f,foto,...x}=r;registrar({...x},true)});render();enviar();toast('Listo: quedó igual que ayer')}
+ else if(d.desenlaza){if(b.dataset.ya){ses=null;LS.set('ses',null);LS.set('datos',null);cola=[];LS.set('cola',[]);D=null;msg='';view='hoy';soloVa();render();scrollTo(0,0);toast('Volviste a tus propias metas')}else{b.dataset.ya=1;b.textContent='¿Seguro? Toca otra vez'}}
  else if(d.cumple){recien=d.cumple;const x=ultimo(hoyR(),r=>r.tipo==='cumple'&&r.comida===d.cumple);registrar({tipo:'cumple',comida:d.cumple,ok:!(x&&x.ok)})}
  else if(d.vasos!=null)registrar({tipo:'agua',vasos:+d.vasos});
  else if(d.abrir)abrirEsc(d.abrir);
@@ -639,7 +667,7 @@ document.addEventListener('click',e=>{
  else if(d.iaquita){MIA=null;guardarIA();render()}
  else if(d.rf!=null){rf=d.rf;render()}
  else if(d.rec)receta(d.rec,d.fac);
- else if(d.play){const v=$('#vid');if(v)v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.play)}?autoplay=1&rel=0&playsinline=1" title="Video de la receta" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`}
+ else if(d.play){const v=$('#vid');if(v)v.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(d.play)}?autoplay=1&rel=0&playsinline=1" title="Video de la receta" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`}
  else if(d.food!=null){const f=FOODS[+d.food];SC.res={items:[{n:f[0]+' ('+f[6]+')',g:f[5],kcal:f[1]*f[5]/100,p:f[2]*f[5]/100,c:f[3]*f[5]/100,f:f[4]*f[5]/100}],fac:1,src:'buscar'};dibEsc()}
  else if(d.scfac){SC.comida=($('#scCom')||{}).value||SC.comida;SC.res.fac=+d.fac;dibEsc()}
  else if(d.scok)agregarSC();
@@ -665,9 +693,9 @@ document.addEventListener('change',async e=>{const t=e.target;
  else if(t.dataset.compra!=null){const h=LS.get('compras',{});h[t.dataset.compra]=t.checked;LS.set('compras',h);render()}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
- if(f.id==='fEntrar'){msg='Entrando…';render();const c=f.codigo.value;LS.set('codigo',c);const j=await api('pac_entrar',{codigo:c});
+ if(f.id==='fEntrar'){const lleva=SOLO()&&f.llevar&&f.llevar.checked?(D.registros||[]).slice(-200):[];msg='Entrando…';const c=f.codigo.value;LS.set('codigo',c);render();const j=await api('pac_entrar',{codigo:c});
   if(!j.ok){msg=ERR[j.error]||'No se pudo entrar.';render();return}
-  ses={token:j.token};LS.set('ses',ses);msg='';D={perfil:{nombre:j.nombre},pauta:null,registros:[],mensajes:[]};history.replaceState(null,'',location.pathname);render();sync()}
+  ses={token:j.token};LS.set('ses',ses);msg='';D={perfil:{nombre:j.nombre},pauta:null,registros:[],mensajes:[]};if(!EMB)history.replaceState(null,'',location.pathname);lleva.forEach(x=>cola.push({t:'r',r:x}));LS.set('cola',cola);if(EMB){view='hoy';EMB.enlace()}render();sync()}
  else if(f.id==='fLibre'){const tx=f.texto.value.trim();if(!tx)return;registrar({tipo:'comida',comida:f.comida.value,texto:tx,src:'libre'});toast('Guardado')}
  else if(f.id==='fPeso'){registrar({tipo:'peso',kg:+f.kg.value});toast('Peso guardado')}
  else if(f.id==='fBar')codigo(f.cod.value);
@@ -684,6 +712,8 @@ const hc=location.hash.match(/^#c=([A-Za-z0-9-]{10,12})$/);if(hc&&!ses)LS.set('c
 addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});setInterval(sync,90000);
 if(APP&&!(ses&&ses.demo))AndroidApp.relojRevisar();
 window.YNP={get D(){return D},sync};   /* para las pruebas automáticas */
+/* pestaña «Mensajes»: sin nutricionista es «Mi nutri» */
+if(EMB){document.documentElement.classList.add('emb');window.YNA={refresca:soloRefresca,ver:v=>{view=v;render();scrollTo(0,0)},conCodigo:()=>!!(ses&&ses.token)};if(ses&&ses.demo)ses=null;soloVa();const T=EMB.tema();if(T)document.documentElement.dataset.theme=T}
 render();sync();
 }
 </script>
