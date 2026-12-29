@@ -606,6 +606,8 @@ function vMensajes(){const M=D.mensajes||[];
  <form id="fMsg" class="row"><input name="t" placeholder="Escribe un mensaje" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form>`}
 
 /* ---------- eventos ---------- */
+/* sin señal, la foto que no carga deja ver la textura en vez del ícono de imagen rota */
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.sf){t.dataset.sf=1;t.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}},true);
 document.addEventListener('click',e=>{
  if(e.target.id==='md'){cerrar();return}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;

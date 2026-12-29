@@ -722,6 +722,10 @@ button.rdyc{font:inherit;cursor:pointer}
 .ia-in textarea{flex:1;min-width:0;width:auto;height:46px;min-height:46px;margin:0;box-sizing:border-box;resize:none;border:0;background:none;box-shadow:none;color:var(--ink);font-size:16px;line-height:1.4;font-family:inherit;padding:12px 8px;max-height:140px;outline:0}
 .ia-in:focus-within{border-color:var(--acc)}
 .ia-in .go{flex:none;margin:0;width:46px;height:46px;min-height:0;padding:0;display:grid;place-items:center;border-radius:13px}.ia-in .go svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ia-cam{flex:none;width:46px;height:46px;border-radius:13px;display:grid;place-items:center;color:var(--ink);background:var(--card2)}.ia-cam svg,.ia-fx svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ia-ft{background:var(--card);border:1px solid var(--acc);border-radius:var(--r);padding:16px;margin:0 0 12px;scroll-margin-bottom:150px}.ia-ft h3{font-size:22px;margin:0 0 8px}.ia-ft p{margin:0 0 8px}.ia-ft img{display:block;width:100%;max-height:250px;object-fit:contain;border-radius:12px;background:#000;margin:0 0 10px}.ia-ft label{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin:0;cursor:pointer}.ia-ft label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.ia-ft label:focus-within{outline:3px solid var(--warm);outline-offset:2px}
+.ia-fo{display:block;width:100%;max-width:240px;max-height:240px;object-fit:cover;border-radius:12px;margin:0 0 8px}.ia-fx{display:flex;align-items:center;gap:8px;color:var(--mut);font-weight:700;font-size:14px;margin-bottom:4px}
+.ia-3d{display:block;margin-top:9px;min-height:44px}.ia-mq{margin:0 0 12px}
 @media(prefers-reduced-motion:reduce){.ia-m.pen i{animation:none}}
 /* ===== BANNERS DE LAS OTRAS APPS ===== */
 .ban-app{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:12px;margin:14px 0;padding:12px;border-radius:18px;text-decoration:none;color:#fff;border:1px solid transparent}
@@ -19602,8 +19606,8 @@ function vGuia(){return `<h1 class="hi">Cómo funciona YUNQUE</h1><p class="lead
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gjump]');if(!a)return;e.preventDefault();const t=document.getElementById('g-'+a.dataset.gjump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* ===== ACTUALIZACIÓN AUTOMÁTICA Y IA GRATUITA PARA LA FOTO DEL PLATO ===== */
 const SITE='https://yunquefit.github.io/';
-const WEBV=202612286; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
-if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.28: entrada nueva, y abre más rápido aunque haya mala señal'),1200);st.webV=WEBV;
+const WEBV=202612287; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
+if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.29: mándale a tu Personal Trainer IA la foto de una máquina y te dice qué hacer'),1200);st.webV=WEBV;
 const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; /* URL del servidor de Google Apps Script con Gemini (ver yunque-ia.gs). Vacío = foto con IA desactivada fuera de Claude */
 const apkCode=()=>{const m=navigator.userAgent.match(/YunqueApp\/(\d+)/);return m?+m[1]:0};
 async function checkUpdate(){const cur=apkCode();if(!cur||!navigator.onLine)return;
@@ -19622,7 +19626,7 @@ async function iaPlato(img){if(sampleFn)return sampleFn.json(FOOD_PROMPT,{images
     if(!j.ok)throw{code:j.error==='limite'?'rate_limited':'ia'};return j}finally{clearTimeout(t)}}
 const FOOD_PROMPT='Eres nutricionista deportivo en Chile. Mira la foto de comida y estima cada alimento visible con su porción. Responde solo JSON con esta forma: {"items":[{"n":"nombre del alimento en español","g":gramos estimados,"kcal":calorías,"p":proteína en g,"c":carbohidratos en g,"f":grasa en g}],"nota":"una frase corta sobre qué tan segura es la estimación"}. Si en la foto no hay comida, responde {"items":[],"nota":"No se ve comida en la foto"}.';
 /* ===== MENÚS LATERALES: logo = entrenar (izquierda) · Más = cuenta y ajustes (derecha) ===== */
-const APPV='1.28';
+const APPV='1.29';
 const ICO={
  crear:'M12 5v14M5 12h14',coachia:'M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5',maq:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z',wod:'M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
  tec:'M4 20l6-6M14 4l6 6-8 8-6-6zM14 4l2-2 6 6-2 2',anat:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 9h12M12 9v6M9 21l3-6 3 6',cuerpo:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 7v8M8 10h8M9 21l3-6 3 6M12 9l-2 2M12 9l2 2',skills:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
@@ -20782,6 +20786,7 @@ function burbuja(o){
      Las molestias no salen del teléfono. Tampoco el nombre, el RUT ni el peso.
    - Lo que vuelve se revisa otra vez aquí: ejercicio conocido, escudo del kine, series y descansos en rango y fallo solo donde es razonable.
    - Dolor, lesiones, embarazo y urgencias: responde el teléfono y ese mensaje no se manda (a Gemini gratis no hay que darle datos de salud).
+   - Foto de una máquina: se achica en el teléfono (eso borra la ubicación), la persona la revisa antes de mandarla y no queda guardada en la app.
    Servidor: accion 'coach' en servidor/yunque-ia.gs (IA_URL). */
 st.ia=st.ia&&Array.isArray(st.ia.msgs)?st.ia:{ok:'',msgs:[]};
 const IA_META={musculo:'ganar músculo',fuerza:'ganar fuerza',grasa:'bajar grasa',salud:'salud y energía'},IA_LUGAR={gym:'gimnasio',db:'casa con mancuernas',casa:'sin equipo'};
@@ -20794,7 +20799,8 @@ const IA_VIDA=/suicid|matarme|quitarme la vida|no quiero (seguir )?vivi|quiero m
 const IA_MED=/embaraz|me operaron|operad[oa]|operaci[oó]n|problemas? (al|del|de) coraz|card[ií]ac|marcapaso|hipertens|presi[oó]n alta/i;
 const IA_DOL=/me (duele|molesta|lastim|lesion|doli)|dolor|lesi[oó]n|lesionad|esguince|hernia|tendinit|tendinop|desgarr|ci[aá]tica|lumbago/i;
 const IA_ERR={red:['Sin señal','Personal Trainer IA necesita internet. Tu mensaje quedó aquí para mandarlo después. Mientras, puedes crear una rutina sin conexión.',1],limite:['Por hoy se acabaron los mensajes','Mañana puedes seguir conversando. «Crear rutina para mí» funciona sin límite.',1],accion:['Todavía no está encendido','Falta activar Personal Trainer IA en el servidor. Mientras, usa «Crear rutina para mí».',1],otro:['No pude responder','El servidor está ocupado. Prueba de nuevo en un momento.',0]};
-let iaOcup=false,iaFalla='',iaTexto='';
+let iaOcup=false,iaFalla='',iaTexto='',iaFoto='',iaFotoR='4/3',iaFotoOn=false,iaVistas={}; // iaFoto: la que está por mandarse; iaVistas: las ya mandadas, solo mientras la app está abierta
+const IA_FOTO='¿Qué ejercicios puedo hacer en esta máquina?';
 const iaEdad=()=>+((st.reg||{}).age||(st.nut||{}).age||0);
 /* barra de entrada: arriba en Inicio y en Entrenar, para que se vea sin bajar */
 const IA_PESA='<span class="ia-av"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 8v8M4 10v4M17 8v8M20 10v4M7 12h10"/></svg></span>';
@@ -20802,19 +20808,21 @@ function iaCta(){return `<button class="ia-bar" data-view="coachia">${IA_PESA}<s
 
 /* ---------- ejercicios que esta persona puede hacer hoy ---------- */
 function iaUnidad(id){const k=EX[id].k;return k==='iso'||k==='mov'?'s':'r'}
-function iaPool(){const p=st.p||DEFP,int=p.lvl==='int',has=new Set(crDefault().eq),skills=new Set(Object.values(SKILLS).flatMap(s=>s.lv));if(has.has('maq')||has.has('barra'))has.add('box');
+/* con foto de una máquina cuenta todo el equipo de un gimnasio, aunque su plan sea en casa */
+const IA_GYM=['barra','maq','polea','db','kb','mb','fit','band','box','pull','cardio'];
+function iaPool(gym){const p=st.p||DEFP,int=p.lvl==='int',has=new Set(gym?IA_GYM:crDefault().eq),skills=new Set(Object.values(SKILLS).flatMap(s=>s.lv));if(has.has('maq')||has.has('barra'))has.add('box');
   return Object.keys(EX).filter(id=>{const e=EX[id];if(skills.has(id)||['kine','base','sport'].includes(e.mod)||['Calentamiento','Kinesiología','Estiramientos'].includes(e.g)||e.k==='seq'||!(e.pri||[]).length)return false;
     if(!int&&(HARD.includes(id)||(e.mod==='cf'&&e.bar)))return false;if(!eqOk(e.eq,has))return false;
     const kf=kineFilter(id,new Set(),p);return !kf.blocked&&kf.ex===id})}
-function iaLista(){const dicho=iaCharla().filter(m=>m.r==='u').map(m=>m.t).join(' '),zonas=IA_ZONA.filter(z=>z[0].test(dicho)).flatMap(z=>z[1]),act=iaUltima(),fijos=new Set(act?act.items.map(i=>i.ex):[]),mus=new Set(zonas.concat('core'));
-  const pool=iaPool();return pool.filter(id=>!zonas.length||fijos.has(id)||EX[id].pri.some(m=>mus.has(m))).map(id=>[id,EX[id].n,EX[id].pri.map(m=>MUSCLES[m].n).join(', '),EX[id].eq||'Sin equipo',iaUnidad(id)].map(x=>String(x).replace(/\|/g,' ')).join('|'))}
+function iaLista(foto,gym){const dicho=foto?'':iaCharla().filter(m=>m.r==='u').map(m=>m.t).join(' '),zonas=IA_ZONA.filter(z=>z[0].test(dicho)).flatMap(z=>z[1]),act=iaUltima(),fijos=new Set(act?act.items.map(i=>i.ex):[]),mus=new Set(zonas.concat('core'));
+  const pool=iaPool(gym);return pool.filter(id=>!zonas.length||fijos.has(id)||EX[id].pri.some(m=>mus.has(m))).map(id=>[id,EX[id].n,EX[id].pri.map(m=>MUSCLES[m].n).join(', '),EX[id].eq||'Sin equipo',iaUnidad(id)].map(x=>String(x).replace(/\|/g,' ')).join('|'))}
 const iaCharla=()=>st.ia.msgs.filter(m=>!m.loc);
 const iaUltima=()=>{for(let i=st.ia.msgs.length-1;i>=0;i--)if(st.ia.msgs[i].rut)return st.ia.msgs[i].rut;return null};
 
 /* ---------- de la respuesta a una rutina de la app ---------- */
 /* al fallo solo donde es razonable sin alguien que te cuide: nada de barra libre, saltos ni movimientos en secuencia */
 const iaFallo=e=>!e.bar&&!e.plyo&&e.k!=='seq'&&!/^Barra(?! de dominadas)/.test(e.eq||'');
-function iaRutina(R){const p=st.p||DEFP,used=new Set(),notes=[],items=[],ok=new Set(iaPool());let nF=0;
+function iaRutina(R,gym){const p=st.p||DEFP,used=new Set(),notes=[],items=[],ok=new Set(iaPool(gym));let nF=0;
   for(const x of (R.ejercicios||[]).slice(0,10)){if(!EX[x.id]||!ok.has(x.id))continue;const kf=kineFilter(x.id,used,p);if(kf.blocked){notes.push(kf.blocked);continue}if(used.has(kf.ex))continue;
     const e=EX[kf.ex],seg=iaUnidad(kf.ex)==='s',mismo=iaUnidad(x.id)===iaUnidad(kf.ex),n=(v,a,b,d)=>Number.isFinite(+v)?Math.max(a,Math.min(b,Math.round(+v))):d;
     const D={s:n(x.series,1,6,3),lo:mismo?n(x.min,seg?10:1,seg?180:50,10):seg?30:10,hi:mismo?n(x.max,seg?10:1,seg?300:60,12):seg?45:12,rest:n(x.descanso,15,300,90),unit:seg?'seg':'reps'};if(D.hi<D.lo)D.hi=D.lo;
@@ -20832,23 +20840,24 @@ function iaRutina(R){const p=st.p||DEFP,used=new Set(),notes=[],items=[],ok=new 
   return{title:String(R.titulo||'Rutina de hoy').slice(0,40),sub:'Armada con Personal Trainer IA',items,warm,cool,est:est(),notes,made:TODAY,ia:1}}
 
 /* ---------- conversación ---------- */
-async function iaPedir(){const p=st.p||DEFP,a=iaUltima(),b={accion:'coach',id:st.dev,msgs:iaCharla().slice(-10).map(m=>({r:m.r,t:m.t})),ctx:{meta:IA_META[p.goal],nivel:p.lvl==='int'?'intermedio':'principiante',minutos:p.len||60,equipo:IA_LUGAR[p.eq]},ej:iaLista()};
-  if(a)b.actual={ejercicios:a.items.map(i=>({id:i.ex,series:i.D.s,min:i.D.lo,max:i.D.hi}))};
+async function iaPedir(gym){const p=st.p||DEFP,a=iaUltima(),b={accion:'coach',id:st.dev,msgs:iaCharla().slice(-10).map(m=>({r:m.r,t:m.t})),ctx:{meta:IA_META[p.goal],nivel:p.lvl==='int'?'intermedio':'principiante',minutos:p.len||60,equipo:IA_LUGAR[gym?'gym':p.eq]},ej:iaLista(!!iaFoto,gym)};
+  if(iaFoto)b.foto=iaFoto.split(',')[1];else if(a)b.actual={ejercicios:a.items.map(i=>({id:i.ex,series:i.D.s,min:i.D.lo,max:i.D.hi}))};
   const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
   try{const r=await fetch(IA_URL,{method:'POST',body:JSON.stringify(b),signal:ctl.signal});return await r.json()}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}}
 function iaPoner(m){st.ia.msgs.push(m);st.ia.msgs=st.ia.msgs.slice(-24);const conR=st.ia.msgs.filter(x=>x.rut);conR.slice(0,-4).forEach(x=>{delete x.rut});save()}
-async function iaEnviar(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,500);if(iaOcup)return;const L=st.ia.msgs,rein=!t&&L.length&&L[L.length-1].r==='u';if(!t&&!rein)return;
-  if(t){iaPoner({r:'u',t});iaTexto=''}iaFalla='';const dicho=st.ia.msgs[st.ia.msgs.length-1].t;
-  const local=(al,t)=>{st.ia.msgs[st.ia.msgs.length-1].loc=1;iaPoner({r:'c',al,loc:1,t});iaVer()};
+async function iaEnviar(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,500);if(iaOcup)return;if(!t&&iaFoto&&!iaFalla)t=IA_FOTO;const L=st.ia.msgs,rein=!t&&L.length&&L[L.length-1].r==='u';if(!t&&!rein)return;
+  if(t){const m={r:'u',t};if(iaFoto){m.fo=Date.now();iaVistas[m.fo]=iaFoto}iaPoner(m);iaTexto='';iaFotoOn=false}iaFalla='';const dicho=st.ia.msgs[st.ia.msgs.length-1].t;
+  const local=(al,t)=>{iaFoto='';st.ia.msgs[st.ia.msgs.length-1].loc=1;iaPoner({r:'c',al,loc:1,t});iaVer()};
   if(IA_VIDA.test(dicho))return local('vida','Siento mucho que estés pasando por esto. Llama ahora al *4141: es gratis y atienden a toda hora. Si hay peligro en este momento, llama al SAMU, 131. Y si puedes, avísale a alguien de confianza para que te acompañe.');
   if(IA_URG.test(dicho))return local('urgencia','Para y no entrenes ahora. Si sientes presión o dolor en el pecho, te desmayaste o te falta el aire estando quieto, llama al SAMU: 131. Si es solo el músculo adolorido por el entrenamiento anterior, hoy descansa esa zona y cuéntame qué otra parte quieres trabajar.');
   if(IA_MED.test(dicho))return local('medico','Eso lo tiene que ver primero tu médico o tu kinesiólogo: ellos te dicen qué puedes entrenar y desde cuándo. Con su indicación, tu profesor te arma la rutina.');
   if(IA_DOL.test(dicho.replace(/sin (\w+ )?dolor(es)?/gi,'')))return local('dolor','Primero marca esa molestia en Kine: la app saca los ejercicios que cargan la zona. Después vuelve y pídeme la rutina. Si duele fuerte, está hinchado, sientes hormigueo o viene de un golpe, no entrenes y que lo vea un kinesiólogo. Si es solo el músculo cansado de ayer, pídeme otra zona.');
   if(!navigator.onLine){iaFalla='red';return iaVer()}
-  iaOcup=true;iaVer();const o=await iaPedir().catch(()=>({ok:false,error:'otro'}));iaOcup=false;
+  iaOcup=true;iaVer();const conFoto=!!iaFoto,gym=conFoto||!!(iaUltima()||{}).gym,o=await iaPedir(gym).catch(()=>({ok:false,error:'otro'}));iaOcup=false;
+  if(o&&o.error==='fotos')return local('','Por hoy se acabaron las fotos. Mañana puedes mandar más. Mientras, escríbeme el nombre de la máquina y te digo qué hacer en ella.');
   if(!o||!o.ok){iaFalla=o&&IA_ERR[o.error]?o.error:'otro';return iaVer()}
-  const rut=o.rutina?iaRutina(o.rutina):null,m={r:'c',t:String(o.texto||'').slice(0,700),al:o.alerta==='dolor'||o.alerta==='urgencia'?o.alerta:'',op:(o.opciones||[]).slice(0,3).map(x=>String(x).slice(0,40))};
-  if(rut)m.rut=rut;else if(o.rutina)m.t+=' Los ejercicios que elegí no calzan con tus cuidados de hoy. Dime otra zona y la armo.';
+  iaFoto='';const rut=o.rutina?iaRutina(o.rutina,gym):null,m={r:'c',t:String(o.texto||'').slice(0,700),al:o.alerta==='dolor'||o.alerta==='urgencia'?o.alerta:'',op:(o.opciones||[]).slice(0,3).map(x=>String(x).slice(0,40))};
+  if(rut&&conFoto)rut.maq=1;if(rut&&gym)rut.gym=1;if(rut)m.rut=rut;else if(o.rutina)m.t+=' Los ejercicios que elegí no calzan con tus cuidados de hoy. Dime otra zona y la armo.';
   iaPoner(m);iaVer()}
 const iaHtml=()=>isPro()?vCoachIA():lock('Personal Trainer IA');
 const BUR=burbuja({nombre:'Personal Trainer IA',svg:IA_PESA.replace(/<\/?span[^>]*>/g,''),clave:'yunque-burbuja',abajo:92,hola:'Te ayudo, pero no reemplazo a tu profesor.',no:'Es una IA: no reemplaza a tu profesor',pinta:d=>BUR.pinta(iaHtml(),d),alCerrar:()=>render(1),vacio:()=>!(st.ia&&st.ia.ok&&(st.ia.msgs||[]).length),ocupado:()=>!document.getElementById('toast').hidden});
@@ -20858,37 +20867,49 @@ function iaPinta(d){if(BUR.abierta())return BUR.pinta(iaHtml(),d);if(view!=='coa
 function iaVer(){iaPinta('abajo');const f=!BUR.abierta()&&view==='coachia'&&document.getElementById('iaFin');if(f)f.scrollIntoView({block:'end',behavior:reduce?'auto':'smooth'})}
 
 /* ---------- pantalla ---------- */
+/* foto: achicada en el teléfono; al redibujarla se borran la ubicación y los datos de la cámara */
+async function iaAchica(file){const bm=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file)),k=Math.min(1,1024/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));iaFotoR=c.width+'/'+c.height;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>1500000&&q>.4){q-=.12;d=c.toDataURL('image/jpeg',q)}return d}
+const IA_CAM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg>';
+const ia3D=id=>{const k=typeof MAP3D!=='undefined'&&MAP3D[id];return k&&OK3D.has(k)&&has3D()?`<button class="ghost ia-3d" data-y3d="${id}">Ver en 3D</button>`:''};
 const iaDosis=D=>`${D.s} × ${D.lo===D.hi?D.lo:D.lo+'–'+D.hi}${D.unit==='seg'?' seg':''}`;
 function iaTarjeta(r,i){const msg='Hola, Personal Trainer IA de YUNQUE me sugirió esta rutina. ¿La revisas antes de que la haga?\n\n'+r.title+' (~'+r.est+' min)\n'+r.items.map((it,k)=>(k+1)+'. '+EX[it.ex].n+': '+iaDosis(it.D)+', descanso '+mmss(it.D.rest)+(it.D.f?', última al fallo':'')).join('\n');
-  return `<section class="ia-r"><span class="tag ia-t">Sugerida por IA · no reemplaza a tu profesor</span><h3>${esc(r.title)}</h3><p class="meta">${r.items.length} ejercicios · ~${r.est} min con calentamiento y estiramientos</p>
-  <ol class="crlist">${r.items.map(it=>`<li><b>${esc(EX[it.ex].n)}</b><span>${iaDosis(it.D)} · descanso ${mmss(it.D.rest)}${it.D.f?' · <em class="ia-f">última al fallo</em>':''}</span>${it.D.note?`<small>${esc(it.D.note)}</small>`:''}${it.from?`<small>${esc(/^(Carga|Rango)/.test(it.from)?it.from:'En vez de '+it.from)}</small>`:''}</li>`).join('')}</ol>
+  return `<section class="ia-r"><span class="tag ia-t">${r.maq?'Con esta máquina · sugerido por IA':'Sugerida por IA · no reemplaza a tu profesor'}</span><h3>${esc(r.title)}</h3><p class="meta">${r.items.length} ejercicios · ~${r.est} min con calentamiento y estiramientos</p>
+  <ol class="crlist">${r.items.map(it=>`<li><b>${esc(EX[it.ex].n)}</b><span>${iaDosis(it.D)} · descanso ${mmss(it.D.rest)}${it.D.f?' · <em class="ia-f">última al fallo</em>':''}</span>${it.D.note?`<small>${esc(it.D.note)}</small>`:''}${it.from?`<small>${esc(/^(Carga|Rango)/.test(it.from)?it.from:'En vez de '+it.from)}</small>`:''}${ia3D(it.ex)}</li>`).join('')}</ol>
   ${r.notes.map(n=>`<p class="meta">${esc(n)}</p>`).join('')}
-  <button class="go big" data-iause="${i}">Usar esta rutina</button><a class="ghost big ia-wa" href="https://wa.me/?text=${encodeURIComponent(brandTxt(msg))}" target="_blank" rel="noopener">Pedirle a mi profe que la revise</a></section>`}
+  ${r.maq?'<p class="meta ia-mq">La IA puede confundir una máquina con otra. Mira la etiqueta y, si dudas, pregúntale a tu profesor.</p>':''}<button class="go big" data-iause="${i}">${r.maq?'Entrenar con esto':'Usar esta rutina'}</button><a class="ghost big ia-wa" href="https://wa.me/?text=${encodeURIComponent(brandTxt(msg))}" target="_blank" rel="noopener">Pedirle a mi profe que la revise</a></section>`}
 function iaPermiso(){const e=iaEdad();
   return `<div class="box ia-p"><h3>Antes de partir</h3><ul><li>Es una inteligencia artificial, no una persona. Se puede equivocar, así que revisa la rutina antes de usarla.</li><li>No reemplaza a tu profesor, a tu kine ni a tu nutri. No diagnostica ni trata lesiones.</li>
   <li>Lo que escribes viaja a Gemini, la inteligencia artificial de Google. Google puede guardarlo y revisarlo para mejorar sus productos: no pongas tu nombre, tu RUT ni datos médicos. Si escribes que algo te duele, la app te responde sin mandarlo.</li>
-  <li>Las molestias que marcaste en Kine y lo que te prohibió tu profesional se quedan en el teléfono. La app saca esos ejercicios antes de preguntar.</li></ul>
+  <li>Las molestias que marcaste en Kine y lo que te prohibió tu profesional se quedan en el teléfono. La app saca esos ejercicios antes de preguntar.</li><li>También puedes mandarle la foto de una máquina. Esa foto va a Gemini: que no salgan personas.</li></ul>
   ${e?'':'<label class="tog"><input type="checkbox" id="iaMayor"> <span>Tengo 18 años o más</span></label>'}<button class="go big" data-iaok>Entendido, conversemos</button></div>`}
+/* antes de mandar: aviso de privacidad, vista previa y cambiar o quitar */
+function iaFotoCaja(){return `<section class="ia-ft" role="group" aria-label="Foto de una máquina"><h3>${iaFoto?'¿Se ve bien la máquina?':'Foto de una máquina'}</h3>${iaFoto?`<img src="${iaFoto}" style="aspect-ratio:${iaFotoR}" alt="Vista previa de la foto">`:''}
+  <p>${iaFoto?'Revisa que <b>no salga ninguna persona</b>. Si sale alguien, cámbiala.':'Te digo qué máquina es y qué ejercicios puedes hacer. Acércate, que se vea entera y con luz.'}</p>${iaFoto?'':'<p class="meta">La foto viaja a Gemini, la inteligencia artificial de Google, que puede guardarla y revisarla para mejorar sus productos. <b>Que no salgan personas</b> ni datos de nadie. La app no la guarda.</p>'}
+  <div class="ia-b">${iaFoto?'<button class="go sm" data-iafok>Mandar foto</button>':''}<label class="${iaFoto?'ghost':'go sm'}">${iaFoto?'Cambiar':'Tomar o elegir foto'}<input type="file" id="iaFile" accept="image/*"></label><button class="ghost" data-iafno>Cancelar</button></div></section>`}
 function vCoachIA(){const L=st.ia.msgs,e=iaEdad(),cab=`<div class="ia-h">${IA_PESA}<h1 class="hi">Personal Trainer IA</h1>${st.ia.ok&&L.length?'<button class="ghost" data-ianew>Empezar de nuevo</button>':''}</div>`;
   if(e&&e<18)return `${cab}<div class="box"><p>Personal Trainer IA es solo para mayores de 18 años. Para ti está «Crear rutina para mí», que arma la sesión con tu tiempo y tu equipo.</p><button class="go big" data-view="crear">Crear rutina para mí</button></div>`;
   if(!st.ia.ok)return cab+`<p class="lead">Dile con tus palabras qué quieres entrenar hoy. Te arma la rutina con los ejercicios de la app y la deja lista en Entrenar.</p><p class="ia-no"><b>No reemplaza a una persona.</b> Es una ayuda para cuando tu profesor o personal trainer no está.</p>`+iaPermiso();
   const ult=L.length-1,F=iaFalla&&IA_ERR[iaFalla],op=!iaOcup&&!F&&L[ult]&&L[ult].r==='c'?L[ult].op||[]:[];
   return `${cab}<div class="ia-c" role="log" aria-live="polite">${L.length?'':`<div class="ia-m c"><p>Hola, soy tu Personal Trainer IA. Soy un programa: te ayudo entre clase y clase, pero no reemplazo a tu profesor.
 
-¿Qué quieres entrenar hoy? Cuéntame la zona, el tiempo que tienes o cómo te sientes.</p></div>`}
-  ${L.map((m,i)=>`<div class="ia-m ${m.r}${m.al?' al':''}"><p>${esc(m.t)}</p>${m.al==='vida'?'<div class="ia-b"><a class="go sm" href="tel:*4141">Llamar al *4141</a><a class="ghost" href="tel:131">Llamar al 131</a></div>':m.al==='urgencia'?'<div class="ia-b"><a class="go sm" href="tel:131">Llamar al 131</a></div>':m.al==='dolor'?'<div class="ia-b"><button class="ghost" data-view="kine">Marcar la molestia en Kine</button></div>':''}</div>${m.rut?iaTarjeta(m.rut,i):''}`).join('')}
+¿Qué quieres entrenar hoy? Cuéntame la zona, el tiempo que tienes o cómo te sientes. Si no conoces una máquina, mándame una foto.</p></div>`}
+  ${L.map((m,i)=>`<div class="ia-m ${m.r}${m.al?' al':''}">${m.fo?(iaVistas[m.fo]?`<img class="ia-fo" src="${iaVistas[m.fo]}" alt="Foto de la máquina">`:`<span class="ia-fx">${IA_CAM}Foto enviada</span>`):''}<p>${esc(m.t)}</p>${m.al==='vida'?'<div class="ia-b"><a class="go sm" href="tel:*4141">Llamar al *4141</a><a class="ghost" href="tel:131">Llamar al 131</a></div>':m.al==='urgencia'?'<div class="ia-b"><a class="go sm" href="tel:131">Llamar al 131</a></div>':m.al==='dolor'?'<div class="ia-b"><button class="ghost" data-view="kine">Marcar la molestia en Kine</button></div>':''}</div>${m.rut?iaTarjeta(m.rut,i):''}`).join('')}
   ${iaOcup?'<div class="ia-m c pen"><p>Pensando tu respuesta<i></i><i></i><i></i></p></div>':''}
   ${F?`<div class="ia-e" role="alert"><b>${F[0]}</b><p>${F[1]}</p><div class="ia-b"><button class="go sm" data-iare>Reintentar</button>${F[2]?'<button class="ghost" data-view="crear">Crear rutina para mí</button>':''}</div></div>`:''}</div>
-  ${L.length?(op.length?`<div class="chips wrapc ia-o">${op.map(x=>`<button class="chip sm" data-iaop="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''):`<div class="chips wrapc ia-o">${IA_IDEAS.map(x=>`<button class="chip sm" data-iaop="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
-  <div id="iaFin"></div><form id="iaF" class="ia-in"><textarea id="iaT" rows="1" maxlength="500" placeholder="Ej: hoy quiero piernas al fallo" aria-label="Escribe a Personal Trainer IA"${iaOcup?' disabled':''}>${esc(iaTexto)}</textarea><button class="go" aria-label="Enviar"${iaOcup?' disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7"/></svg></button><small>Es una IA y puede equivocarse. No reemplaza a una persona.</small></form>`}
-document.addEventListener('submit',e=>{if(e.target.id!=='iaF')return;e.preventDefault();const t=document.getElementById('iaT').value;if(t.trim())iaEnviar(t)});
+  ${iaFotoOn?'':L.length?(op.length?`<div class="chips wrapc ia-o">${op.map(x=>`<button class="chip sm" data-iaop="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''):`<div class="chips wrapc ia-o">${IA_IDEAS.map(x=>`<button class="chip sm" data-iaop="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
+  ${iaFotoOn?iaFotoCaja():''}<div id="iaFin"></div><form id="iaF" class="ia-in"><button type="button" class="ia-cam" data-iacam aria-label="Mandar foto de una máquina"${iaOcup?' disabled':''}>${IA_CAM}</button><textarea id="iaT" rows="1" maxlength="500" placeholder="Ej: hoy quiero piernas al fallo" aria-label="Escribe a Personal Trainer IA"${iaOcup?' disabled':''}>${esc(iaTexto)}</textarea><button class="go" aria-label="Enviar"${iaOcup?' disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7"/></svg></button><small>Es una IA y puede equivocarse. No reemplaza a una persona.</small></form>`}
+document.addEventListener('submit',e=>{if(e.target.id!=='iaF')return;e.preventDefault();const t=document.getElementById('iaT').value;if(t.trim()||iaFoto)iaEnviar(t)});
+document.addEventListener('change',async e=>{if(e.target.id!=='iaFile'||!e.target.files[0])return;try{iaFoto=await iaAchica(e.target.files[0]);iaFalla=''}catch(x){iaFoto='';toast('No pude abrir esa foto. Prueba con otra')}iaVer()});
 document.addEventListener('input',e=>{if(e.target.id==='iaT'){iaTexto=e.target.value;e.target.style.height='auto';e.target.style.height=Math.min(140,e.target.scrollHeight)+'px'}});
 document.addEventListener('keydown',e=>{if(e.target.id==='iaT'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();if(e.target.value.trim())iaEnviar(e.target.value)}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-iaok],[data-iaop],[data-iause],[data-iare],[data-ianew]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-iaok],[data-iaop],[data-iause],[data-iare],[data-ianew],[data-iacam],[data-iafok],[data-iafno]');if(!b)return;const d=b.dataset;
   if(d.iaok!==undefined){const c=document.getElementById('iaMayor');if(c&&!c.checked)return toast('Confirma que tienes 18 años o más');st.ia.ok=TODAY;save();return iaPinta('arriba')}
-  if(d.iaop)return iaEnviar(d.iaop);
+  if(d.iacam!==undefined){iaFotoOn=!iaFotoOn;if(!iaFotoOn)iaFoto='';return iaVer()}
+  if(d.iafno!==undefined){iaFotoOn=false;iaFoto='';return iaVer()}
+  if(d.iafok!==undefined)return iaEnviar((document.getElementById('iaT')||{}).value||'');
+  if(d.iaop){iaFoto='';iaFotoOn=false;return iaEnviar(d.iaop)}
   if(d.iare!==undefined)return iaEnviar('');
-  if(d.ianew!==undefined){st.ia.msgs=[];iaFalla='';iaTexto='';save();return iaPinta('arriba')}
+  if(d.ianew!==undefined){st.ia.msgs=[];iaFalla='';iaTexto='';iaFoto='';iaFotoOn=false;iaVistas={};save();return iaPinta('arriba')}
   const m=st.ia.msgs[+d.iause];if(!m||!m.rut)return;addCustom(JSON.parse(JSON.stringify(m.rut)));sel=100;selLight=false;selPre=false;toast('Rutina lista en Entrenar');go('plan')});
 /* YUNQUE · Banners para descargar YUNQUE Nutri y YUNQUE Kine (CLAUDE 2, pedido de Braulio 28-dic): uno en cada bloque y los dos en el menú Más.
    Android baja la APK desde el sitio; en iPhone no hay APK, así que abre la app web para agregarla a inicio. */

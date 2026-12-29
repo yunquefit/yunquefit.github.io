@@ -495,6 +495,8 @@ function avanceHTML(j){
  <div class="avd">${col.join('')}</div><p class="mut small" style="margin:0 0 8px">Barra: parte de la pauta hecha ese día. Número: dolor de 0 a 10.</p>
  <h3 style="margin:10px 0 4px;font-size:15px">Días que hizo cada ejercicio (últimos 30)</h3>${filas}${notas?`<h3 style="margin:12px 0 4px;font-size:15px">Comentarios del paciente</h3>${notas}`:''}`;
 }
+/* sin señal, la foto que no carga deja ver la textura en vez del ícono de imagen rota */
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&!t.dataset.sf){t.dataset.sf=1;t.src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'}},true);
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-v]');if(!t)return;
  const ds=t.dataset;
