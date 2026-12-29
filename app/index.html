@@ -19606,7 +19606,7 @@ function vGuia(){return `<h1 class="hi">Cómo funciona YUNQUE</h1><p class="lead
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gjump]');if(!a)return;e.preventDefault();const t=document.getElementById('g-'+a.dataset.gjump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* ===== ACTUALIZACIÓN AUTOMÁTICA Y IA GRATUITA PARA LA FOTO DEL PLATO ===== */
 const SITE='https://yunquefit.github.io/';
-const WEBV=202612287; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
+const WEBV=202612288; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
 if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.29: mándale a tu Personal Trainer IA la foto de una máquina y te dice qué hacer'),1200);st.webV=WEBV;
 const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; /* URL del servidor de Google Apps Script con Gemini (ver yunque-ia.gs). Vacío = foto con IA desactivada fuera de Claude */
 const apkCode=()=>{const m=navigator.userAgent.match(/YunqueApp\/(\d+)/);return m?+m[1]:0};
@@ -20840,10 +20840,13 @@ function iaRutina(R,gym){const p=st.p||DEFP,used=new Set(),notes=[],items=[],ok=
   return{title:String(R.titulo||'Rutina de hoy').slice(0,40),sub:'Armada con Personal Trainer IA',items,warm,cool,est:est(),notes,made:TODAY,ia:1}}
 
 /* ---------- conversación ---------- */
+/* a veces Gemini se queda pegado: si no contesta en 15 s se pregunta otra vez y gana la primera respuesta buena; a los 60 s se rinde */
+function iaPide(body){return new Promise(ok=>{const ctl=new AbortController();let pend=0,fin=0,t1=0,t2=0;const sale=j=>{if(fin)return;fin=1;clearTimeout(t1);clearTimeout(t2);ctl.abort();ok(j)},
+  va=()=>{pend++;fetch(IA_URL,{method:'POST',body,signal:ctl.signal}).then(r=>r.json()).catch(()=>({ok:false,error:'red'})).then(j=>{pend--;if(j&&j.ok||!pend)sale(j)})};
+  va();t1=setTimeout(va,15000);t2=setTimeout(()=>sale({ok:false,error:'otro'}),60000)})}
 async function iaPedir(gym){const p=st.p||DEFP,a=iaUltima(),b={accion:'coach',id:st.dev,msgs:iaCharla().slice(-10).map(m=>({r:m.r,t:m.t})),ctx:{meta:IA_META[p.goal],nivel:p.lvl==='int'?'intermedio':'principiante',minutos:p.len||60,equipo:IA_LUGAR[gym?'gym':p.eq]},ej:iaLista(!!iaFoto,gym)};
   if(iaFoto)b.foto=iaFoto.split(',')[1];else if(a)b.actual={ejercicios:a.items.map(i=>({id:i.ex,series:i.D.s,min:i.D.lo,max:i.D.hi}))};
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
-  try{const r=await fetch(IA_URL,{method:'POST',body:JSON.stringify(b),signal:ctl.signal});return await r.json()}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}}
+  return iaPide(JSON.stringify(b))}
 function iaPoner(m){st.ia.msgs.push(m);st.ia.msgs=st.ia.msgs.slice(-24);const conR=st.ia.msgs.filter(x=>x.rut);conR.slice(0,-4).forEach(x=>{delete x.rut});save()}
 async function iaEnviar(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,500);if(iaOcup)return;if(!t&&iaFoto&&!iaFalla)t=IA_FOTO;const L=st.ia.msgs,rein=!t&&L.length&&L[L.length-1].r==='u';if(!t&&!rein)return;
   if(t){const m={r:'u',t};if(iaFoto){m.fo=Date.now();iaVistas[m.fo]=iaFoto}iaPoner(m);iaTexto='';iaFotoOn=false}iaFalla='';const dicho=st.ia.msgs[st.ia.msgs.length-1].t;
@@ -20894,7 +20897,7 @@ function vCoachIA(){const L=st.ia.msgs,e=iaEdad(),cab=`<div class="ia-h">${IA_PE
 
 ¿Qué quieres entrenar hoy? Cuéntame la zona, el tiempo que tienes o cómo te sientes. Si no conoces una máquina, mándame una foto.</p></div>`}
   ${L.map((m,i)=>`<div class="ia-m ${m.r}${m.al?' al':''}">${m.fo?(iaVistas[m.fo]?`<img class="ia-fo" src="${iaVistas[m.fo]}" alt="Foto de la máquina">`:`<span class="ia-fx">${IA_CAM}Foto enviada</span>`):''}<p>${esc(m.t)}</p>${m.al==='vida'?'<div class="ia-b"><a class="go sm" href="tel:*4141">Llamar al *4141</a><a class="ghost" href="tel:131">Llamar al 131</a></div>':m.al==='urgencia'?'<div class="ia-b"><a class="go sm" href="tel:131">Llamar al 131</a></div>':m.al==='dolor'?'<div class="ia-b"><button class="ghost" data-view="kine">Marcar la molestia en Kine</button></div>':''}</div>${m.rut?iaTarjeta(m.rut,i):''}`).join('')}
-  ${iaOcup?'<div class="ia-m c pen"><p>Pensando tu respuesta<i></i><i></i><i></i></p></div>':''}
+  ${iaOcup?`<div class="ia-m c pen"><p>${iaFoto?'Mirando la foto':'Pensando tu respuesta'}<i></i><i></i><i></i></p></div>`:''}
   ${F?`<div class="ia-e" role="alert"><b>${F[0]}</b><p>${F[1]}</p><div class="ia-b"><button class="go sm" data-iare>Reintentar</button>${F[2]?'<button class="ghost" data-view="crear">Crear rutina para mí</button>':''}</div></div>`:''}</div>
   ${iaFotoOn?'':L.length?(op.length?`<div class="chips wrapc ia-o">${op.map(x=>`<button class="chip sm" data-iaop="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''):`<div class="chips wrapc ia-o">${IA_IDEAS.map(x=>`<button class="chip sm" data-iaop="${esc(x)}">${esc(x)}</button>`).join('')}</div>`}
   ${iaFotoOn?iaFotoCaja():''}<div id="iaFin"></div><form id="iaF" class="ia-in"><button type="button" class="ia-cam" data-iacam aria-label="Mandar foto de una máquina"${iaOcup?' disabled':''}>${IA_CAM}</button><textarea id="iaT" rows="1" maxlength="500" placeholder="Ej: hoy quiero piernas al fallo" aria-label="Escribe a Personal Trainer IA"${iaOcup?' disabled':''}>${esc(iaTexto)}</textarea><button class="go" aria-label="Enviar"${iaOcup?' disabled':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14M12 5l7 7-7 7"/></svg></button><small>Es una IA y puede equivocarse. No reemplaza a una persona.</small></form>`}

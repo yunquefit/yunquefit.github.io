@@ -372,11 +372,14 @@ function iaRecetas(){const C=comidasP().map(n=>[SLOT[n]||['snack'],kcalComida(n)
 function iaMenu(M){const C=comidasP(),dias={};let bien=0;M.dias.slice(0,7).forEach((f,i)=>{const o={},us=new Set();C.forEach((n,ci)=>{const id=f[ci],r=REC[id];if(r&&sirve(r)&&r.s.some(x=>(SLOT[n]||['snack']).includes(x))){o[n]=id;us.add(id);bien++}});
    C.forEach((n,ci)=>{if(o[n])return;for(let k=0;k<8;k++){const e=elegirBase(i,ci,n,k);if(e&&(!us.has(e.id)||k===7)){o[n]=e.id;us.add(e.id);break}}});dias[dia(mas(i))]=o});
   return bien?{titulo:String(M.titulo||'Menú de la semana').slice(0,40),dias}:null}
+/* a veces Gemini se queda pegado: si no contesta en 15 s se pregunta otra vez y gana la primera respuesta buena; a los 60 s se rinde */
+function iaPide(body){return new Promise(ok=>{const ctl=new AbortController();let pend=0,fin=0,t1=0,t2=0;const sale=j=>{if(fin)return;fin=1;clearTimeout(t1);clearTimeout(t2);ctl.abort();ok(j)},
+  va=()=>{pend++;fetch(IA_URL,{method:'POST',body,signal:ctl.signal}).then(r=>r.json()).catch(()=>({ok:false,error:'red'})).then(j=>{pend--;if(j&&j.ok||!pend)sale(j)})};
+  va();t1=setTimeout(va,15000);t2=setTimeout(()=>sale({ok:false,error:'otro'}),60000)})}
 async function iaPedir(){const C=comidasP(),u=iaUlt(),F=Object.keys(u?u.menu.dias:{}),b={accion:'menu',id:'ynp'+(LS.get('dev','')||(LS.set('dev',uid()),LS.get('dev',''))),msgs:iaCharla().slice(-10).map(m=>({r:m.r,t:m.env||m.t})),
    ctx:{hoy:new Date().toLocaleDateString('es-CL',{weekday:'long'}),dias:7,comidas:C.map(n=>({n,s:SLOT[n]||['snack']}))},rec:iaRecetas()};
   if(u)b.actual=F.map(f=>C.map(n=>u.menu.dias[f][n]||''));
-  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),60000);
-  try{const r=await fetch(IA_URL,{method:'POST',body:JSON.stringify(b),signal:ctl.signal});return await r.json()}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(t)}}
+  return iaPide(JSON.stringify(b))}
 function iaPoner(m){ia.msgs=ia.msgs.concat(m).slice(-20);const L=ia.msgs.filter(x=>x.menu);L.slice(0,-3).forEach(x=>{delete x.menu});guardarIA()}
 async function iaEnviar(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,500);if(iaOc)return;const ul=ia.msgs.at(-1);if(!t&&!(ul&&ul.r==='u'))return;
   if(t){iaPoner({r:'u',t});iaTx=''}iaFa='';const M=ia.msgs.at(-1),q=M.t,local=(al,x)=>{M.loc=1;iaPoner({r:'c',al,loc:1,t:x});iaVer()};
