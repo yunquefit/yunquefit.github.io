@@ -4,63 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>YUNQUE Kine</title>
-<meta name="claude:search" content="App para kinesiólogos que arma pautas de ejercicios de rehabilitación por lesión, zona del cuerpo y fase, y las envía al paciente por WhatsApp. Incluye una biblioteca de ejercicios de gimnasio en español con músculos y beneficios. Interfaz oscura con tarjetas y fichas.">
-<meta name="theme-color" content="#0a0b0e">
+<meta name="claude:search" content="App para kinesiólogos que arma pautas de ejercicios de rehabilitación por lesión, zona del cuerpo y fase, y las envía al paciente por WhatsApp. Incluye una biblioteca de ejercicios de gimnasio en español con músculos y beneficios. Interfaz petróleo con cinta de vendaje turquesa, goniómetro animado y fichas.">
+<meta name="theme-color" content="#0c2329">
+<link rel="preload" href="letra-titulo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 /* VOICE: clínico y claro, como una ficha de kinesiología bien hecha.
-   IDEA: la pauta de ejercicios que el kine entrega al paciente.
-   COLOUR: fondo YUNQUE #0a0b0e, verde clínico #2dd4bf, naranja de alerta #f97316. */
-:root{--bg:#0a0b0e;--pan:#14161b;--pan2:#1c1f26;--ink:#eef1f5;--mut:#9aa3b2;--ac:#2dd4bf;--al:#f97316;--li:#262a33}
+   IDEA: la mesa del kine: vendaje neuromuscular (la cinta de colores con ondas) y goniómetro.
+   PICTURE: la pierna que se va estirando sobre el goniómetro, fase por fase.
+   COLOUR and TYPE: petróleo de camilla #0c2329, cinta turquesa #2fd8c0, naranja de aviso #ff9152; Barlow Semi Condensed + Barlow.
+   TEXTURA: lo que es cinta lleva ondas (--onda): sección activa, botón principal, fases. Lo demás queda liso. */
+@font-face{font-family:Barlow;src:url(letra-400.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Barlow;src:url(letra-600.woff2) format('woff2');font-weight:600 800;font-display:swap}
+@font-face{font-family:'Barlow Semi';src:url(letra-titulo.woff2) format('woff2');font-weight:600 800;font-display:swap}
+:root{color-scheme:dark;--bg:#0c2329;--pan:#12313a;--pan2:#1b434d;--pan3:#2c5d68;--ink:#f1f8f7;--mut:#a9c3c6;--ac:#2fd8c0;--al:#ff9152;--li:#27515b;--on:#03231f;
+--f1:#7cc6ff;--f2:#7fe39f;--f3:#ffd65c;--f4:#ffa06b;
+--onda:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='9'%3E%3Cpath d='M0 4.500q5.500-5 11 0t11 0' fill='none' stroke='%23002b2a' stroke-opacity='.17' stroke-width='2.200'/%3E%3C/svg%3E");
+--ondac:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='9'%3E%3Cpath d='M0 4.500q5.500-5 11 0t11 0' fill='none' stroke='%23fff' stroke-opacity='.055' stroke-width='2'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.500px/1.5 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo,.nt{font-family:'Barlow Semi',Barlow,system-ui,sans-serif;font-weight:700;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-header{position:sticky;top:0;z-index:5;background:#0a0b0ee8;backdrop-filter:blur(8px);border-bottom:1px solid var(--li);padding:10px 16px;display:flex;align-items:center;gap:10px}
-.logo{font-weight:800;letter-spacing:.5px;font-size:19px}.logo b{color:var(--ac)}
+button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--f3);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:var(--ondac),var(--bg);border-bottom:1px solid var(--li);padding:calc(9px + env(safe-area-inset-top)) 16px 9px;display:flex;align-items:center;gap:10px}
+.logo{letter-spacing:.3px;font-size:21px;display:flex;align-items:center;gap:7px}
+.logo b{background:var(--onda),var(--ac);color:var(--on);padding:1px 10px 2px;border-radius:7px;transform:rotate(-2.500deg)}
 header .sp{flex:1}
-nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;border-bottom:1px solid var(--li)}
-nav button,.chip{flex:none;border:1px solid var(--li);background:var(--pan);border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer}
-nav button.on,.chip.on{background:var(--ac);color:#04221e;border-color:var(--ac);font-weight:700}
-main{max-width:980px;margin:0 auto;padding:16px}
-h1{font-size:28px;line-height:1.1;margin:8px 0 6px}h2{font-size:20px;margin:22px 0 10px}
-.mut{color:var(--mut)}.small{font-size:13px}
-.srch{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--li);background:var(--pan);min-height:46px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px}
-.card{background:var(--pan);border:1px solid var(--li);border-radius:14px;padding:12px;display:flex;gap:12px;cursor:pointer;text-align:left;width:100%}
-.card:hover{border-color:var(--ac)}
-.th{width:78px;height:78px;flex:none;border-radius:10px;background:var(--pan2);overflow:hidden;position:relative;display:grid;place-items:center;font-size:12px;color:var(--mut)}
+nav{display:flex;gap:4px;padding:10px 16px;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;background:none;color:var(--mut);border-radius:9px;padding:8px 13px;min-height:44px;font-weight:600;cursor:pointer}
+nav button.on{background:var(--onda),var(--ac);color:var(--on);font-weight:700}
+.chip{flex:none;border:1px solid var(--li);background:var(--pan);border-radius:9px;padding:8px 13px;min-height:44px;cursor:pointer;text-align:left}
+.chip.on{background:var(--onda),var(--ac);color:var(--on);border-color:var(--ac);font-weight:700}
+main{max-width:980px;margin:0 auto;padding:12px 16px}
+h1{font-size:31px;line-height:1.06;margin:8px 0 8px}h2{font-size:23px;line-height:1.15;margin:28px 0 10px}h3{font-size:19px;line-height:1.2}
+.mut{color:var(--mut)}.small{font-size:14px}
+.srch{width:100%;padding:12px 14px 12px 46px;border-radius:12px;border:1px solid var(--pan3);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%23a9c3c6' stroke-width='2.200' stroke-linecap='round'%3E%3Ccircle cx='9.500' cy='9.500' r='6'/%3E%3Cpath d='M14 14l5 5'/%3E%3C/svg%3E") 14px 50% no-repeat var(--pan);min-height:52px}
+.srch::placeholder,.fld::placeholder{color:var(--mut);opacity:1}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:9px}
+.card{background:var(--pan);border:1px solid var(--li);border-radius:14px;padding:11px;display:flex;gap:13px;cursor:pointer;text-align:left;width:100%}
+.fase .card{background:var(--bg);border-color:transparent}
+.th{width:82px;height:82px;flex:none;border-radius:10px;background:var(--ondac),var(--pan2);overflow:hidden;position:relative;display:grid;place-items:center;font-size:13px;color:var(--mut)}
 .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .th.anim img+img{animation:alt 3.4s ease-in-out infinite}
 @keyframes alt{0%,22%{opacity:0}46%,62%{opacity:1}100%{opacity:0}}
 /* fotos de dos posiciones en la ficha: se repiten como una repetición real (inicio, movimiento, mantener, vuelta lenta) */
 .media.anim img+img{opacity:0}
-.fph{position:absolute;left:10px;top:8px;background:#0a0c10c7;color:#ffb020;font-weight:800;font-size:13px;padding:3px 10px;border-radius:999px}
-.frep{position:absolute;right:10px;top:8px;background:#0a0c10c7;color:#fff;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:999px}
-.fbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0002}.fbar i{display:block;height:100%;width:0;background:var(--ac)}
+.fph{position:absolute;left:10px;top:8px;background:#071a1fd0;color:var(--f3);font-weight:700;font-size:14px;padding:3px 10px;border-radius:7px}
+.frep{position:absolute;right:10px;top:8px;background:#071a1fd0;color:#fff;font-size:13.500px;font-weight:700;padding:3px 10px;border-radius:7px}
+.fbar{position:absolute;left:0;right:0;bottom:0;height:5px;background:#0003}.fbar i{display:block;height:100%;width:0;background:var(--ac)}
 .media.fquieto{display:flex;gap:2px}.media.fquieto img{position:static;width:50%;opacity:1!important}
-.ct b{display:block;line-height:1.25}.tag{display:inline-block;font-size:12px;border-radius:6px;padding:1px 7px;margin:4px 4px 0 0;background:var(--pan2);color:var(--mut)}
-.tag.f1{color:#93c5fd}.tag.f2{color:#86efac}.tag.f3{color:#fde047}.tag.f4{color:#fdba74}
-.fase{background:var(--pan);border:1px solid var(--li);border-radius:14px;padding:14px;margin:10px 0}
-.fase h3{margin:0 0 4px;font-size:17px}
+.ct{align-self:center}.ct b{display:block;line-height:1.2;font-size:17px;font-weight:600}.tag{display:inline-block;font-size:13.500px;border-radius:6px;padding:1px 8px;margin:5px 5px 0 0;background:var(--pan2);color:var(--ink)}
+.tag.f1,.tag.f2,.tag.f3,.tag.f4{background:var(--t);color:#06242a;font-weight:700}
+.f1,.b1{--t:var(--f1)}.f2,.b2{--t:var(--f2)}.f3,.b3{--t:var(--f3)}.f4,.b4{--t:var(--f4)}
+.fase{background:var(--pan);border:1px solid var(--li);border-radius:16px;padding:16px;margin:12px 0}
+.fase h3{margin:0 0 4px}
+/* cada fase lleva su tira de cinta al costado; al abrir la lesión se pega de arriba hacia abajo */
+.ff{position:relative;padding-left:34px}.ff::before{content:'';position:absolute;left:10px;top:14px;bottom:14px;width:13px;border-radius:6px;background:var(--onda),var(--t)}
+.ff h3{color:var(--t);font-size:21px}
 .lnk{background:none;border:0;color:var(--ac);text-decoration:underline;padding:0;font:inherit;cursor:pointer}
-.dolor{display:flex;gap:4px;margin:6px 0 10px}.dolor button{flex:1;min-width:0;height:38px;border-radius:8px;border:1px solid var(--li);background:var(--pan2);color:var(--ink);font-weight:700;font-size:14px;padding:0}
-.dolor button.on{background:var(--ac);color:#04221e;border-color:var(--ac)}
-.avd{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:10px 0 4px}.avd div{text-align:center;font-size:10px;color:var(--mut)}
-.avd .bar{height:46px;background:var(--pan2);border-radius:5px;position:relative;overflow:hidden;margin-bottom:3px}.avd .bar i{position:absolute;left:0;right:0;bottom:0;background:var(--ac);border-radius:5px 5px 0 0}
-.avd .dl{display:block;font-weight:700;font-size:11px;color:var(--ink)}.avd .dl.m{color:#fbbf24}.avd .dl.a{color:var(--al)}
-.avn{border-left:3px solid var(--li);padding:2px 0 2px 8px;margin:6px 0}
-.btn{border:0;border-radius:12px;padding:11px 16px;min-height:44px;background:var(--ac);color:#04221e;font-weight:700;cursor:pointer}
-.btn.sec{background:var(--pan2);color:var(--ink);border:1px solid var(--li)}
+.dolor{display:flex;gap:4px;margin:8px 0 12px}.dolor button{flex:1;min-width:0;height:46px;border-radius:7px;border:1px solid var(--li);background:var(--pan2);color:var(--ink);font-weight:700;font-size:15px;padding:0}
+.dolor button.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.avd{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;margin:10px 0 4px}.avd div{text-align:center;font-size:11px;color:var(--mut)}
+.avd .bar{height:50px;background:var(--pan2);border-radius:5px;position:relative;overflow:hidden;margin-bottom:3px}.avd .bar i{position:absolute;left:0;right:0;bottom:0;background:var(--onda),var(--ac);border-radius:5px 5px 0 0}
+.avd .dl{display:block;font-weight:700;font-size:12px;color:var(--ink)}.avd .dl.m{color:var(--f3)}.avd .dl.a{color:var(--al)}
+.avn{border-left:4px solid var(--pan3);padding:2px 0 2px 10px;margin:6px 0}
+.btn{border:0;border-radius:10px;padding:11px 17px;min-height:48px;background:var(--onda),var(--ac);color:var(--on);font-weight:700;cursor:pointer}
+.btn.sec{background:var(--pan2);color:var(--ink);border:1px solid var(--pan3)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.ascta{border-color:var(--ac);margin:14px 0 0;background:linear-gradient(90deg,#2dd4bf1f,transparent)}.ascta b{font-size:18px;color:var(--ac)}
-.asc{display:grid;gap:10px;margin:14px 0 10px}.asm{max-width:86%;padding:10px 14px;border-radius:16px 16px 16px 5px;background:var(--pan);border:1px solid var(--li);justify-self:start;overflow-wrap:anywhere}.asm.u{justify-self:end;background:var(--pan2);border-radius:16px 16px 5px 16px}
-.ash{display:flex;align-items:center;gap:12px;margin:18px 0 10px}.ash h1{margin:0}.asav{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:var(--bg)}.asav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.asno{border-left:3px solid var(--al);padding-left:12px}
-.asin small{flex:1 0 100%;font-size:13px;line-height:1.3;color:var(--mut);padding:0 6px 2px}/* ===== BURBUJA DE LA IA ===== */
+.ascta{border-color:var(--ac);margin:14px 0 0;align-items:center}.ascta .asav{width:52px;height:52px}.ascta .asav svg{width:31px;height:31px}.ascta b{font:700 20px/1.2 'Barlow Semi',Barlow,sans-serif;color:var(--ac)}.ascta .ct span{display:block;line-height:1.35;margin-top:2px}
+.asc{display:grid;gap:10px;margin:14px 0 10px}.asm{max-width:86%;padding:10px 14px;border-radius:14px 14px 14px 4px;background:var(--pan);border:1px solid var(--li);justify-self:start;overflow-wrap:anywhere}.asm.u{justify-self:end;background:var(--pan2);border-color:var(--pan3);border-radius:14px 14px 4px 14px}
+.ash{display:flex;align-items:center;gap:12px;margin:18px 0 10px}.ash h1{margin:0}.asav{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--onda),var(--ac);color:var(--on)}.asav svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.asno{border-left:5px solid var(--al);border-radius:3px;padding-left:12px}
+.asin small{flex:1 0 100%;font-size:13.500px;line-height:1.3;color:var(--mut);padding:0 6px 2px}
+/* ===== BURBUJA DE LA IA ===== */
 #bur{position:fixed;z-index:var(--bur-z);width:46px;height:46px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--bur-c);color:var(--bur-t);display:grid;place-items:center;box-shadow:0 5px 16px rgba(0,0,0,.35);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #bur::after{content:'';position:absolute;inset:-5px;border-radius:50%}#bur.mueve{transform:scale(1.15);box-shadow:0 12px 30px rgba(0,0,0,.55);outline:3px solid #ffd34d;outline-offset:2px;cursor:grabbing}
 #bur svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
@@ -75,50 +95,79 @@ h1{font-size:28px;line-height:1.1;margin:8px 0 6px}h2{font-size:20px;margin:22px
 .burC span{font-size:14px;font-weight:700;color:var(--mut)}.burC button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--bur-l);background:none;color:var(--ink);font-size:17px;cursor:pointer}
 html.burOn{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.burP{animation:burS .22s ease-out}@keyframes burS{from{transform:translateY(40px);opacity:.4}}}
-#bur,#burT,#burH{--bur-z:6;--bur-s:1;--bur-c:var(--ac);--bur-t:#06201c;--bur-l:var(--li)}.burP .asin{bottom:6px}html.burSi body{padding-bottom:68px}.burP .ash{margin-top:8px}
+#bur,#burT,#burH{--bur-z:6;--bur-s:1;--bur-c:var(--ac);--bur-t:var(--on);--bur-l:var(--li)}.burP .asin{bottom:6px}html.burSi body{padding-bottom:68px}.burP .ash{margin-top:8px}
 .asc~.chips .chip{max-width:100%;white-space:normal;text-align:left}
-.asin{flex-wrap:wrap;position:sticky;bottom:10px;display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--li);border-radius:16px;padding:6px 8px;z-index:4}.asin .fld{margin:0;border:0;background:none;flex:1}.asin:focus-within{border-color:var(--ac)}.asin .fld:focus{outline:0}
-.btn.al{background:var(--al);color:#1f0d00}
+.asin{flex-wrap:wrap;position:sticky;bottom:10px;display:flex;gap:8px;align-items:center;background:var(--pan);border:1px solid var(--pan3);border-radius:14px;padding:6px 8px;z-index:4}.asin .fld{margin:0;border:0;background:none;flex:1}.asin:focus-within{border-color:var(--ac)}.asin .fld:focus{outline:0}
+.btn.al{background:var(--al);color:#2b1000}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.les{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
-.les button{background:var(--pan);border:1px solid var(--li);border-radius:12px;padding:12px;text-align:left;cursor:pointer;min-height:56px}
-.les button small{display:block;color:var(--mut)}
-dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(720px,100vw);max-height:100dvh;border-radius:16px}
-dialog::backdrop{background:#000a}
-.fic{padding:16px}.fic h2{margin:0 0 6px;font-size:22px}
-.media{position:relative;aspect-ratio:16/9;background:var(--pan2);border-radius:12px;overflow:hidden;margin:10px 0}
+.les{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:9px}
+.les button{background:var(--pan);border:1px solid var(--li);border-radius:12px;padding:12px 13px;text-align:left;cursor:pointer;min-height:60px;font-weight:600;line-height:1.25;display:flex;flex-direction:column;justify-content:space-between;gap:9px}
+.les button small{display:block;color:var(--mut);font-weight:400;font-size:14px;margin-top:2px}
+/* cuántos ejercicios hay en cada fase: tira de cinta cortada en proporción */
+.fb{display:flex;gap:3px;height:9px}.fb i{border-radius:3px;background:var(--onda),var(--t)}
+/* portada: goniómetro */
+.gon{background:var(--ondac),var(--pan);border:1px solid var(--li);border-radius:18px;padding:16px;margin:0 0 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,46%);gap:0 6px;align-items:center;overflow:hidden}
+.gon h1{margin:0;font-size:clamp(25px,7.200vw,34px)}
+.gonS{width:100%;height:auto;display:block}.gonS .pier{transform-box:view-box;transform-origin:104px 78px;transform:rotate(var(--g,90deg));transition:transform .75s cubic-bezier(.3,1.35,.5,1)}
+.gonS .sec{fill:none;stroke-width:9;opacity:.2;transition:opacity .4s}.gonS .sec.on{opacity:1}
+.gonF{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.gonF button{border:0;min-height:44px;border-radius:9px;background:var(--pan2);color:var(--t);font-weight:700;cursor:pointer;padding:4px}
+.gonF button.on{background:var(--onda),var(--t);color:#06242a}
+.gonP{grid-column:1/-1;margin:10px 0 0;min-height:4.500em;line-height:1.45}.gonP b{display:block;font-size:17px}
+/* zonas: la misma figura, encuadrada en cada articulación */
+.zon{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,136px),1fr));gap:9px}
+.zon button{display:flex;align-items:center;gap:11px;border:1px solid var(--li);background:var(--pan);border-radius:12px;padding:8px;min-height:72px;text-align:left;font-weight:600;line-height:1.2;cursor:pointer}
+.zon svg{flex:none;width:56px;height:56px;border-radius:9px;background:var(--bg)}.zon .cu{stroke:var(--pan3);fill:var(--pan3)}
+.zon .ar{fill:var(--ac)}.zon .ah{fill:none;stroke:var(--ac);stroke-width:2;opacity:.55;transform-box:fill-box;transform-origin:center}
+@media(max-width:560px){.zon button:last-child:nth-child(odd){grid-column:1/-1}}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(720px,100vw);max-width:100vw;max-height:100dvh;border-radius:18px}
+dialog::backdrop{background:#04161ac9}
+.fic{padding:6px 16px 20px}.fic h2{margin:0 0 6px;font-size:27px;line-height:1.1}.fic h3{margin:22px 0 6px}
+.media{position:relative;aspect-ratio:16/9;background:var(--pan2);border-radius:14px;overflow:hidden;margin:12px 0}
 .media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
 .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.kv{display:grid;grid-template-columns:8.5em 1fr;gap:6px 10px;margin:10px 0}.kv dt{color:var(--mut)}.kv dd{margin:0}
-.warn{border-left:3px solid var(--al);padding:8px 12px;background:#f9731614;border-radius:0 10px 10px 0;margin:10px 0}
-ol.pasos{padding-left:20px;margin:6px 0}ol.pasos li{margin:4px 0}
-.x{position:sticky;top:0;display:flex;justify-content:flex-end;padding:8px;background:var(--bg)}
-.pl{background:var(--pan);border:1px solid var(--li);border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;margin:8px 0}
-.pl input{background:var(--pan2);border:1px solid var(--li);border-radius:8px;padding:6px 8px;width:9em}
-.fld{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--li);background:var(--pan);margin:6px 0;min-height:44px}
-.badge{background:var(--al);color:#1f0d00;border-radius:999px;font-size:12px;font-weight:800;padding:1px 7px;margin-left:4px}
-footer{max-width:980px;margin:30px auto;padding:16px;color:var(--mut);font-size:13px;border-top:1px solid var(--li)}
-.hecho{accent-color:var(--ac);width:22px;height:22px}
-.vacio{padding:30px;text-align:center;color:var(--mut);border:1px dashed var(--li);border-radius:14px}
+.kv{display:grid;grid-template-columns:7.500em 1fr;gap:0;margin:14px 0;border-top:1px solid var(--li)}.kv dt,.kv dd{padding:8px 0;border-bottom:1px solid var(--li)}.kv dt{color:var(--mut)}.kv dd{margin:0}
+.warn{border-left:5px solid var(--al);padding:10px 14px;background:#ff915217;border-radius:4px 12px 12px 4px;margin:12px 0}
+ol.pasos,ul.pasos{padding-left:22px;margin:6px 0}.pasos li{margin:6px 0}.pasos li::marker{color:var(--ac);font-weight:700}
+.x{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;padding:8px 12px;background:linear-gradient(var(--bg) 78%,transparent)}
+.pl{background:var(--pan);border:1px solid var(--li);border-radius:14px;padding:11px;display:flex;gap:11px;align-items:center;margin:9px 0}
+.pl input:not([type=checkbox]){background:var(--bg);border:1px solid var(--pan3);border-radius:8px;padding:8px 10px;width:100%;max-width:12em;margin-top:5px;min-height:44px}
+.fld{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--pan3);background:var(--pan);margin:6px 0;min-height:48px}
+.badge{display:inline-block;background:var(--al);color:#2b1000;border-radius:6px;font-size:14px;font-weight:700;padding:0 8px;margin-left:5px}
+footer{max-width:980px;margin:34px auto 0;padding:18px 16px;color:var(--mut);font-size:14px;border-top:1px solid var(--li)}
+.hecho{accent-color:var(--ac);width:26px;height:26px;flex:none}
+.vacio{padding:28px 20px;text-align:center;color:var(--mut);background:var(--ondac),var(--pan);border-radius:14px}
 /* datos del paciente (se enlazan por RUT con el Panel de apps solo con su autorización) */
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:0 10px;margin-top:8px}
-.lab{display:block;font-size:13px;color:var(--mut)}.lab .fld{color:var(--ink);font-size:16px;margin-top:3px}
-.aut{display:flex;gap:10px;align-items:flex-start;margin:10px 0 4px;font-size:14px;line-height:1.4;cursor:pointer}.aut input{flex:none;margin-top:1px}
+.lab{display:block;font-size:14px;color:var(--mut)}.lab .fld{color:var(--ink);font-size:16px;margin-top:3px}
+.aut{display:flex;gap:11px;align-items:flex-start;margin:10px 0 4px;font-size:15px;line-height:1.4;cursor:pointer}.aut input{flex:none;margin-top:1px}
 details.fase summary{cursor:pointer}
 /* figura 3D (motor de YUNQUE, se carga solo al abrirla) */
-.v3st{position:relative;height:min(58vh,480px);border-radius:14px;overflow:hidden;margin:10px 0;background:radial-gradient(ellipse at 50% 40%,#1a2130 0%,#0d1016 70%);border:1px solid var(--li);touch-action:none}
+.v3st{position:relative;height:min(58vh,480px);border-radius:16px;overflow:hidden;margin:12px 0;background:radial-gradient(ellipse at 50% 38%,#235561 0%,#0f2c34 72%);border:1px solid var(--li);touch-action:none}
 .v3st canvas{width:100%;height:100%;display:block}
-.v3ph{position:absolute;right:10px;top:8px;max-width:62%;text-align:right;font-size:13.5px;font-weight:800;color:#ffb020}
-.v3tip{position:absolute;left:10px;bottom:8px;font-size:12px;color:var(--mut);background:#0a0c10b0;padding:3px 9px;border-radius:999px}
-.v3c{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.v3c button{border:1px solid var(--li);background:var(--pan2);color:var(--ink);border-radius:10px;padding:7px 12px;min-height:40px;font-weight:700}
-.v3c button.on{background:var(--ac);border-color:var(--ac);color:#04221e}
-.v3r{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.v3r li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;font-size:14.5px}
-.v3r li i{font-style:normal;font-weight:800;text-align:center}.v3r li.ok i{color:#2bd48a}.v3r li.no i{color:#ff5a5a}.v3r li.in i{color:var(--mut)}.v3r small{color:var(--mut);font-size:12px}
-.v3l{display:flex;flex-direction:column;gap:6px}.v3l .mu{display:flex;align-items:center;gap:10px;font-size:14.5px}.v3l .mu i{width:12px;height:12px;border-radius:50%}
-.v3l .p i{background:#ff3b1f;box-shadow:0 0 10px #ff3b1f}.v3l .s i{background:#ffb020}.v3l .t i{background:#27c0ff}.v3l small{color:var(--mut);margin-left:auto;font-size:12.5px}
-.mtab{margin:10px 0 0}.mtab button{flex:1}
-.th.t3{color:var(--ac);font-weight:800;font-size:18px}
+.v3ph{position:absolute;right:10px;top:8px;max-width:62%;text-align:right;font-size:15px;font-weight:700;color:var(--f3)}
+.v3tip{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--ink);background:#071a1fc0;padding:3px 9px;border-radius:7px}
+.v3c{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 6px}.v3c button{border:1px solid var(--pan3);background:var(--pan2);color:var(--ink);border-radius:9px;padding:7px 13px;min-height:44px;font-weight:700}
+.v3c button.on{background:var(--onda),var(--ac);border-color:var(--ac);color:var(--on)}
+.v3r{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}.v3r li{display:grid;grid-template-columns:20px 1fr auto;gap:8px;font-size:15.500px}
+.v3r li i{font-style:normal;font-weight:800;text-align:center}.v3r li.ok i{color:var(--f2)}.v3r li.no i{color:#ff7d74}.v3r li.in i{color:var(--mut)}.v3r small{color:var(--mut);font-size:13px}
+.v3l{display:flex;flex-direction:column;gap:7px}.v3l .mu{display:flex;align-items:center;gap:10px;font-size:15.500px}.v3l .mu i{width:13px;height:13px;border-radius:4px}
+.v3l .p i{background:#ff5a3c}.v3l .s i{background:#ffb020}.v3l .t i{background:#4cc9ff}.v3l small{color:var(--mut);margin-left:auto;font-size:13.500px}
+.mtab{margin:12px 0 0}.mtab button{flex:1}
+.th.t3{color:var(--ac);font-weight:700;font-size:21px}
 .v3v{margin:10px 0 0}.v3v button{flex:1}
+/* movimiento: la cinta se estira al apretar y se pega al elegir; nada se mueve solo, salvo el goniómetro la primera vez */
+@media(prefers-reduced-motion:no-preference){
+.btn,.chip,nav button,.gonF button,.zon button,.les button,.card{transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.btn:not(:disabled):active,.gonF button:active,nav button:active,.chip:active{transform:scale(1.045,.92)}
+.zon button:active,.les button:active,.card:active{transform:scale(.975)}
+nav button.on.pega,.chip.on.pega{animation:pega .32s cubic-bezier(.2,.8,.3,1)}@keyframes pega{from{clip-path:inset(0 100% 0 0 round 9px)}to{clip-path:inset(0 0 0 0 round 9px)}}
+.ff.pega::before{animation:baja .7s cubic-bezier(.3,.7,.2,1) backwards}@keyframes baja{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+.zon button:active .ah{animation:onda1 .5s}@keyframes onda1{to{transform:scale(1.900);opacity:0}}
+dialog[open]{animation:sube .3s cubic-bezier(.2,.9,.3,1)}@keyframes sube{from{transform:translateY(46px);opacity:0}}dialog[open]::backdrop{animation:osc .25s}@keyframes osc{from{opacity:0}}
+.badge.mas{animation:salta .45s cubic-bezier(.3,1.700,.5,1)}@keyframes salta{0%{transform:scale(1)}40%{transform:scale(1.550) rotate(-6deg)}}
+.gonS.entra .pier{animation:abre 2s cubic-bezier(.45,0,.3,1)}@keyframes abre{0%{transform:rotate(118deg)}55%{transform:rotate(0)}100%{transform:rotate(90deg)}}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -127,6 +176,7 @@ details.fase summary{cursor:pointer}
 <button data-v="inicio" class="on">Inicio</button><button data-v="asis">Kine IA</button><button data-v="lesiones">Por lesión</button><button data-v="zonas">Por zona</button><button data-v="biblio">Biblioteca completa</button><button data-v="pacientes">Pacientes</button><button data-v="gym">Mi gimnasio</button>
 </nav>
 <main id="main"></main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="cuerpo" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="16" r="10.500" stroke="none"/><path d="M50 26v12" stroke-width="9" fill="none"/><path d="M36 46Q50 41 64 46L61 74 63 100H37L39 74Z" stroke-width="8"/><path d="M33 48L23 82 15 112M67 48L77 82 85 112" stroke-width="10.500" fill="none"/><path d="M14 114l-2 9M86 114l2 9" stroke-width="8" fill="none"/><path d="M43 104L40 152 39 194M57 104L60 152 61 194" stroke-width="15" fill="none"/><path d="M39 198l-9 5M61 198l9 5" stroke-width="10" fill="none"/></g></defs></svg>
 <dialog id="dlg"></dialog>
 <footer>
 YUNQUE Kine · herramienta de apoyo para kinesiólogos. No reemplaza la evaluación profesional.<br>
@@ -161,32 +211,34 @@ function thumb(x){
  if(!x.img||!x.img.length){const v=vid(x.id);return v?`<div class="th"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v)}/mqdefault.jpg"><span style="position:absolute;inset:auto 4px 4px auto;background:#000a;border-radius:6px;padding:0 5px;font-size:11px;color:#fff">▶</span></div>`:(D.f3[x.id]?`<div class="th t3">3D</div>`:`<div class="th">${esc((ZN[x.z]||'').split(' ')[0])}</div>`)}
  return `<div class="th anim">${x.img.map(i=>`<img loading="lazy" alt="" src="${IMG+esc(i)}">`).join('')}</div>`;
 }
-function card(x){
+function card(x){x=get(x.id)||x;
  const t=x.r?`<span class="tag f${x.f}">Fase ${x.f}</span><span class="tag">${esc(x.t)}</span>`:`<span class="tag">${esc(x.k)}</span><span class="tag">${esc(x.e)}</span>`;
  return `<button class="card" data-ej="${esc(x.id)}">${thumb(x)}<span class="ct"><b>${esc(x.n)}</b><span class="mut small">${esc(x.m)}</span><br>${t}${vid(x.id)?'<span class="tag">▶ video</span>':''}${D.f3[x.id]?'<span class="tag">3D</span>':''}</span></button>`;
 }
 function render(){
- document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===vista));
+ const cambio=vista!==vAntes;vAntes=vista;
+ const sec=vista.startsWith('les:')?'lesiones':vista.startsWith('zona:')?'zonas':vista.startsWith('gp:')?'gym':vista;
+ document.querySelectorAll('#nav button').forEach(b=>{const on=b.dataset.v===sec;b.classList.toggle('pega',on&&!b.classList.contains('on'));b.classList.toggle('on',on);if(on&&cambio)b.scrollIntoView({block:'nearest',inline:'center'})});
  BUR.mostrar(vista!=='asis'&&vista!=='paciente');
- $('#nPlan').textContent=plan.items.length;
+ const nP=$('#nPlan'),antes=+nP.textContent;nP.textContent=plan.items.length;if(plan.items.length>antes){nP.classList.remove('mas');void nP.offsetWidth;nP.classList.add('mas')}
  const m=$('#main');
  if(vista==='inicio'){
-  m.innerHTML=`<h1>Pautas de ejercicios para tus pacientes</h1>
+  m.innerHTML=`${goniometro()}
   <p class="mut">${D.rehab.length} ejercicios de rehabilitación por fase y ${D.biblio.length} de gimnasio. Busca, arma la pauta y mándasela al paciente por WhatsApp.</p>
   <input class="srch" id="q" placeholder="Busca un ejercicio, músculo o lesión" value="${esc(filtro.q)}">
   <div id="res"></div>
-  <button class="card ascta" data-v="asis"><span class="ct"><b>Kine IA</b><span>Escribe «manguito fase 2, 5 ejercicios en casa» y te arma el borrador. Es una ayuda: no reemplaza a un kinesiólogo</span></span></button>
-  <h2>Empieza por la zona</h2><div class="chips">${D.zonas.map(([k,n])=>`<button class="chip" data-zona="${k}">${esc(n)}</button>`).join('')}</div>
-  <h2>Lesiones frecuentes</h2>${lesBtns(Object.keys(D.lesiones).slice(0,8))}
+  <button class="card ascta" data-v="asis"><span class="asav"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4.500" r="2"/><path d="M13 8l-1 6 4 3 1 4M12 14l-3 3-3 4M7 11l5-3 4 3h3"/></svg></span><span class="ct"><b>Kine IA</b><span>Escribe «manguito fase 2, 5 ejercicios en casa» y te arma el borrador. Es una ayuda: no reemplaza a un kinesiólogo</span></span></button>
+  <h2>Empieza por la zona</h2><div class="zon">${D.zonas.map(([k,n])=>`<button data-zona="${k}">${zonaSvg(k)}<span>${esc(n)}</span></button>`).join('')}</div>
+  <h2>Lesiones frecuentes</h2><p class="mut small" style="margin:-4px 0 10px">La cinta muestra cuántos ejercicios hay en cada fase, de la 1 a la 4.</p>${lesBtns(Object.keys(D.lesiones).slice(0,8))}
   <p><button class="btn sec" data-v="lesiones">Ver las ${Object.keys(D.lesiones).length} lesiones</button></p>${instalar()}`;
   busca();
  }else if(vista==='lesiones'){
-  m.innerHTML=`<h1>Por lesión</h1><p class="mut">Cada lesión trae sus ejercicios ordenados en 4 fases.</p>`+
+  m.innerHTML=`<h1>Por lesión</h1><p class="mut">Cada lesión trae sus ejercicios ordenados en 4 fases. La cinta muestra cuántos hay en cada una.</p>`+
    D.zonas.map(([z,n])=>`<h2>${esc(n)}</h2>`+lesBtns(Object.keys(D.lesiones).filter(k=>D.lesiones[k][0]===z))).join('');
  }else if(vista.startsWith('les:')){
   const k=vista.slice(4),[z,n]=D.lesiones[k];
   const ej=D.rehab.filter(x=>x.i.includes(k));
-  m.innerHTML=`<p><button class="btn sec" data-v="lesiones">← Lesiones</button></p><h1>${esc(n)}</h1><p class="mut">${esc(ZN[z])} · ${ej.length} ejercicios</p>
+  m.innerHTML=`<p style="margin:0 0 14px"><button class="btn sec" data-v="lesiones">← Lesiones</button></p><h1>${esc(n)}</h1><p class="mut">${esc(ZN[z])} · ${ej.length} ejercicios</p>
   <p><button class="btn" data-addles="${esc(k)}">Agregar fase 1 y 2 a la pauta</button></p>`+fases(ej);
  }else if(vista==='zonas'||vista.startsWith('zona:')){
   const z=vista.startsWith('zona:')?vista.slice(5):'rodilla';
@@ -219,8 +271,30 @@ function instalar(){
  if(/iPhone|iPad/i.test(ua))return `<div class="fase"><h3>📲 YUNQUE Kine en tu iPhone</h3><p class="mut small" style="margin:0">Toca <b>Compartir</b> y después <b>Agregar a inicio</b>: queda como app y funciona sin señal.</p></div>`;
  return '';
 }
-function lesBtns(ks){return `<div class="les">${ks.map(k=>`<button data-les="${k}">${esc(D.lesiones[k][1])}<small>${D.rehab.filter(x=>x.i.includes(k)).length} ejercicios</small></button>`).join('')}</div>`}
-function fases(ej){return [1,2,3,4].map(f=>{const l=ej.filter(x=>x.f===f);return l.length?`<div class="fase"><h3>Fase ${f} · ${esc(D.fases[f][0])}</h3><p class="mut small" style="margin:0 0 10px">${esc(D.fases[f][1])}</p><div class="grid">${l.map(card).join('')}</div></div>`:''}).join('')}
+/* portada: la pierna se estira sobre el goniómetro según la fase elegida */
+let vAntes='',gonF=1,gonVisto=false;
+const GA=[90,60,30,0],gP=g=>{const a=g*Math.PI/180;return (104+56*Math.cos(a)).toFixed(1)+' '+(78+56*Math.sin(a)).toFixed(1)};
+const gonTxt=f=>`<b>Fase ${f}: ${esc(D.fases[f][0])}</b>${esc(D.fases[f][1])}`;
+function goniometro(){
+ let t='';for(let a=0;a<=120;a+=10){const g=a*Math.PI/180,l=a%30?6:10;t+=`M${(104+46*Math.cos(g)).toFixed(1)} ${(78+46*Math.sin(g)).toFixed(1)}L${(104+(46-l)*Math.cos(g)).toFixed(1)} ${(78+(46-l)*Math.sin(g)).toFixed(1)}`}
+ const ent=!gonVisto;gonVisto=true;
+ return `<section class="gon"><h1>Pautas de ejercicios para tus pacientes</h1>
+ <svg class="gonS${ent?' entra':''}" viewBox="0 0 200 176" style="--g:${GA[gonF-1]}deg" aria-hidden="true"><defs><pattern id="ond" width="16" height="7" patternUnits="userSpaceOnUse"><path d="M0 3.500q4-4 8 0t8 0" fill="none" stroke="#002b2a" stroke-opacity=".2" stroke-width="1.800"/></pattern></defs>
+ <circle cx="104" cy="78" r="50" fill="var(--bg)"/><path d="${t}" stroke="var(--mut)" stroke-width="1.600" fill="none"/>
+ ${[1,2,3,4].map(f=>`<path class="sec${f<=gonF?' on':''}" data-s="${f}" d="M${gP(120-30*(f-1)-2)}A56 56 0 0 0 ${gP(90-30*(f-1)+2)}" stroke="var(--f${f})"/>`).join('')}
+ <path d="M8 78H104" stroke="var(--pan3)" stroke-width="31" stroke-linecap="round"/>
+ <g class="pier"><path d="M104 78H178" stroke="var(--pan3)" stroke-width="25" stroke-linecap="round"/><path d="M182 76v-17" stroke="var(--pan3)" stroke-width="16" stroke-linecap="round"/><rect x="104" y="71" width="70" height="14" rx="6" fill="var(--ac)"/><rect x="104" y="71" width="70" height="14" rx="6" fill="url(#ond)"/></g>
+ <rect x="20" y="70" width="84" height="16" rx="7" fill="var(--ac)"/><rect x="20" y="70" width="84" height="16" rx="7" fill="url(#ond)"/>
+ <circle cx="104" cy="78" r="13" fill="var(--ink)"/><circle cx="104" cy="78" r="4.500" fill="var(--bg)"/></svg>
+ <div class="gonF" role="group" aria-label="Fases de la rehabilitación">${[1,2,3,4].map(f=>`<button class="f${f}${f===gonF?' on':''}" data-gon="${f}" aria-pressed="${f===gonF}">Fase ${f}</button>`).join('')}</div><p class="gonP" id="gonP" aria-live="polite">${gonTxt(gonF)}</p></section>`}
+function gonIr(f){gonF=f;const s=$('.gonS');s.classList.remove('entra');s.style.setProperty('--g',GA[f-1]+'deg');s.querySelectorAll('.sec').forEach(p=>p.classList.toggle('on',+p.dataset.s<=f));
+ document.querySelectorAll('[data-gon]').forEach(b=>{const on=+b.dataset.gon===f;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});$('#gonP').innerHTML=gonTxt(f)}
+const ZV={rodilla:[12,124,[40,152]],hombro:[8,24,[33,48]],lumbar:[22,56,[50,88]],cervical:[22,2,[50,33]],tobillo:[8,152,[39,193]],cadera:[14,78,[43,106]],'muñeca':[-8,74,[23,82],[14,113]]};
+const zonaSvg=k=>{const [x,y,...P]=ZV[k]||ZV.lumbar;return `<svg viewBox="${x} ${y} 56 56" aria-hidden="true"><use href="#cuerpo" class="cu"/>${P.map(([a,b])=>`<circle class="ah" cx="${a}" cy="${b}" r="9"/><circle class="ar" cx="${a}" cy="${b}" r="5"/>`).join('')}</svg>`};
+const cintaFases=k=>`<span class="fb" aria-hidden="true">${[1,2,3,4].map(f=>{const n=D.rehab.filter(x=>x.f===f&&x.i.includes(k)).length;return n?`<i class="b${f}" style="flex:${n}"></i>`:''}).join('')}</span>`;
+function lesBtns(ks){return `<div class="les">${ks.map(k=>`<button data-les="${k}"><span>${esc(D.lesiones[k][1])}<small>${D.rehab.filter(x=>x.i.includes(k)).length} ejercicios</small></span>${cintaFases(k)}</button>`).join('')}</div>`}
+let ffPega=true;
+function fases(ej){return [1,2,3,4].map(f=>{const l=ej.filter(x=>x.f===f);return l.length?`<div class="fase ff f${f}${ffPega?' pega':''}"><h3>Fase ${f} · ${esc(D.fases[f][0])}</h3><p class="mut small" style="margin:0 0 10px">${esc(D.fases[f][1])}</p><div class="grid">${l.map(card).join('')}</div></div>`:''}).join('')}
 function busca(){
  const el=$('#res');if(!el)return;
  const q=norm(filtro.q.trim());
@@ -424,6 +498,7 @@ function avanceHTML(j){
 document.addEventListener('click',e=>{
  const t=e.target.closest('button,[data-v]');if(!t)return;
  const ds=t.dataset;
+ if(ds.gon)return gonIr(+ds.gon);
  if(ds.v){BUR.cierra(1);if(ds.v!==vista)filtro={z:'',q:'',e:'',k:'',lim:60};vista=ds.v;$('#dlg').open&&$('#dlg').close();render();scrollTo(0,0)}
  else if(ds.les){vista='les:'+ds.les;render();scrollTo(0,0)}
  else if(ds.zona){vista='zona:'+ds.zona;render()}
