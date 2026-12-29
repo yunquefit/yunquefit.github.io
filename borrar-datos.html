@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Borrar tu cuenta y tus datos · YUNQUE</title>
+<meta name="description" content="Pide que YUNQUE borre tu cuenta y tus datos, sin necesidad de tener la app."><link rel="icon" href="icon-192.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#0c0d10;color:#eef0f4;font:17px/1.6 system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:28px max(5vw,16px) 60px}
+h1{font-size:32px;line-height:1.12;margin:18px 0 8px;text-wrap:balance}h2{font-size:21px;line-height:1.25;margin:34px 0 6px}p{margin:8px 0}.m{color:#a9b2c1;font-size:15px}a{color:#ff8a70}ul{margin:8px 0;padding-left:20px}li{margin:6px 0}
+.top{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px}.top img{width:46px;height:46px;border-radius:11px}
+form{display:grid;gap:16px;margin-top:14px;padding:20px;border:1px solid #2c323d;border-radius:16px;background:#15181e}label{font-weight:700;font-size:15px}input[type=text],textarea,select{display:block;width:100%;margin-top:6px;min-height:50px;padding:12px;border:1px solid #6b7485;border-radius:11px;background:#0c0d10;color:inherit;font:inherit;font-weight:400}textarea{min-height:92px}
+button{min-height:52px;border:0;border-radius:12px;background:#ff5a3c;color:#1a0702;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.6}:focus-visible{outline:3px solid #ffb39f;outline-offset:2px}#r{margin:0;font-weight:600}#r:empty{display:none}.bien{border-color:#3f8f5a!important}</style></head>
+<body><main><div class="top"><img src="icon-192.png" alt="">YUNQUE</div>
+<h1>Borrar tu cuenta y tus datos</h1><p>Pídelo aquí aunque ya no tengas la app. Lo hacemos en 30 días o menos y te avisamos cuando esté listo.</p>
+<form id="f" novalidate><label>Tu correo o tu celular<input type="text" name="contacto" maxlength="80" autocomplete="email" placeholder="El que usaste en YUNQUE" required></label>
+<label>Qué quieres borrar<select name="que"><option value="todo">Todo</option><option value="suscripcion">El correo de mi suscripción</option><option value="gimnasio">Lo que tiene mi gimnasio</option><option value="nutri">Lo que comparto con mi nutricionista</option><option value="kine">Lo que comparto con mi kinesiólogo</option></select></label>
+<label>Algo más que debamos saber (opcional)<textarea name="nota" maxlength="400" placeholder="Por ejemplo, el nombre de tu gimnasio"></textarea></label><p id="r" role="status"></p><button>Pedir el borrado</button></form>
+<p class="m">También puedes escribir a <a href="mailto:Braulio.araya.m@gmail.com?subject=Borrar%20mis%20datos%20de%20YUNQUE">Braulio.araya.m@gmail.com</a> o por WhatsApp al <a href="https://wa.me/56987997283?text=Hola%2C%20quiero%20que%20borren%20mis%20datos%20de%20YUNQUE">+56 9 8799 7283</a>.</p>
+<h2>Qué se borra</h2><ul><li>El correo y el código de tu suscripción.</li><li>Tu registro en un gimnasio: nombre, celular, asistencia, reservas y lo que compartiste.</li><li>Lo que registraste con el código de tu nutricionista o de tu kinesiólogo.</li></ul>
+<h2>Lo que está en tu teléfono</h2><p>Tus entrenamientos, comidas y molestias se guardan solo ahí. Los borras tú: en la app, Más → Ajustes → «Borrar todos mis datos». También se borran si desinstalas la app.</p>
+<h2>Si tienes una suscripción</h2><p>Cancélala antes, porque borrar tus datos no detiene los cobros. Si la compraste en la app, se cancela en Google Play, en Pagos y suscripciones. Si la compraste en la web, se cancela en la pantalla PRO de YUNQUE o en tu cuenta de Mercado Pago.</p>
+<h2>Qué se puede conservar</h2><p>El registro de un pago, si la ley tributaria chilena lo exige. Más detalles en la <a href="politica.html">política de privacidad</a>.</p>
+<script>
+const f=document.getElementById('f'),r=document.getElementById('r'),b=f.querySelector('button'),T={contacto:'Escribe un correo o un celular válido, para poder responderte.',limite:'Ya mandaste varios pedidos hoy. Escríbenos por correo o WhatsApp.'};
+f.addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;r.textContent='Enviando…';let j;
+ try{j=await(await fetch('https://script.google.com/macros/s/AKfycbwjfKZwHc1UYogMj3PMXvNcNf7LBbFqmwABpzxOP-Jen1FPNuPbLL6MEaqA7rhC-Loh/exec',{method:'POST',body:JSON.stringify({accion:'borrar_pedido',contacto:f.contacto.value,que:f.que.value,nota:f.nota.value})})).json()}catch(x){j={ok:false}}
+ if(j&&j.ok){f.className='bien';f.innerHTML='<p id="r" role="status" style="font-size:19px"></p><p style="margin:0"></p>';f.children[0].textContent='Recibimos tu pedido. Es el número '+String(j.id).replace(/[^A-Z0-9]/g,'')+'.';f.children[1].textContent='Te escribimos cuando esté listo, antes de 30 días.';return}
+ b.disabled=false;r.textContent=T[j&&j.error]||'No se pudo enviar. Revisa tu conexión o escríbenos por correo.'});
+</script></main></body></html>
