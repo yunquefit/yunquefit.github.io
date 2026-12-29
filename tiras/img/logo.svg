@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2028"/><stop offset="1" stop-color="#0a0b0e"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".62" r=".5"><stop offset="0" stop-color="#ff5a24" stop-opacity=".45"/><stop offset="1" stop-color="#ff5a24" stop-opacity="0"/></radialGradient>
+<linearGradient id="iron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a3d"/><stop offset=".55" stop-color="#ff4a1f"/><stop offset="1" stop-color="#c8300f"/></linearGradient>
+<linearGradient id="face" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb020"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="116" fill="url(#bg)"/>
+<clipPath id="r"><rect width="512" height="512" rx="116"/></clipPath><ellipse clip-path="url(#r)" cx="256" cy="318" rx="230" ry="170" fill="url(#glow)"/>
+<g id="anvil">
+<path d="M78 196 C134 200 176 196 206 184 L432 184 L432 238 C398 244 370 256 354 278 L354 318 L404 352 L404 388 L150 388 L150 352 L200 318 L200 278 C186 258 160 246 124 240 C100 236 84 220 78 196 Z" fill="url(#iron)"/>
+<path d="M206 184 L432 184 L432 200 L198 200 C202 196 204 190 206 184 Z" fill="url(#face)"/>
+<path d="M150 376 L404 376 L404 388 L150 388 Z" fill="#000" opacity=".25"/>
+</g>
+<g fill="#ffd27a"><path d="M404 92 l7 21 21 7 -21 7 -7 21 -7 -21 -21 -7 21 -7z"/><circle cx="356" cy="132" r="5"/><circle cx="448" cy="160" r="4" opacity=".8"/></g>
+</svg>
