@@ -726,12 +726,13 @@ button.rdyc{font:inherit;cursor:pointer}
 .ban-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:#fff;color:#10231a;font-weight:800;font-size:14px;white-space:nowrap}.ban-b svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:430px){.ban-app{grid-template-columns:56px minmax(0,1fr)}.ban-b{grid-column:1/-1}}
 /* ===== BURBUJA DE LA IA ===== */
-#bur{position:fixed;z-index:var(--bur-z);width:60px;height:60px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--bur-c);color:var(--bur-t);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
-#bur svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-#bur i{position:absolute;top:-6px;right:-6px;font-style:normal;font-weight:800;font-size:12px;line-height:1;background:#fff;color:#14161b;border-radius:99px;padding:4px 6px;pointer-events:none}
+#bur{position:fixed;z-index:var(--bur-z);width:46px;height:46px;padding:0;border-radius:50%;border:2px solid #fff;background:var(--bur-c);color:var(--bur-t);display:grid;place-items:center;box-shadow:0 5px 16px rgba(0,0,0,.35);cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#bur::after{content:'';position:absolute;inset:-5px;border-radius:50%}#bur.mueve{transform:scale(1.15);box-shadow:0 12px 30px rgba(0,0,0,.55);outline:3px solid #ffd34d;outline-offset:2px;cursor:grabbing}
+#bur svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#bur i{position:absolute;top:-6px;right:-7px;font-style:normal;font-weight:800;font-size:11px;line-height:1;background:#fff;color:#14161b;border-radius:99px;padding:3px 5px;pointer-events:none}
 #bur.nuevo i{background:#ffd34d}#bur.tec{visibility:hidden}#bur[hidden],#burT[hidden],#burH[hidden]{display:none}
 #bur:focus-visible{outline:3px solid #ffd34d;outline-offset:2px}
-#burT{position:fixed;z-index:var(--bur-z);max-width:min(270px,calc(100vw - 104px));background:#fff;color:#14161b;border-radius:16px;padding:12px 44px 12px 14px;box-shadow:0 8px 26px rgba(0,0,0,.35);font-size:15px;line-height:1.35;cursor:pointer}
+#burT{position:fixed;z-index:var(--bur-z);max-width:min(270px,calc(100vw - 86px));background:#fff;color:#14161b;border-radius:16px;padding:12px 44px 12px 14px;box-shadow:0 8px 26px rgba(0,0,0,.35);font-size:15px;line-height:1.35;cursor:pointer}
 #burT b{display:block;font-size:16px}#burT button{position:absolute;top:2px;right:2px;width:42px;height:42px;border:0;background:none;color:#4a5160;font-size:16px;cursor:pointer}
 #burH{position:fixed;inset:0;z-index:calc(var(--bur-z) + var(--bur-s));background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .burP{width:100%;max-width:640px;height:92vh;height:92dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);padding:0 14px 12px;outline:0;box-sizing:border-box}
@@ -19583,8 +19584,8 @@ function vGuia(){return `<h1 class="hi">Cómo funciona YUNQUE</h1><p class="lead
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gjump]');if(!a)return;e.preventDefault();const t=document.getElementById('g-'+a.dataset.gjump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* ===== ACTUALIZACIÓN AUTOMÁTICA Y IA GRATUITA PARA LA FOTO DEL PLATO ===== */
 const SITE='https://yunquefit.github.io/';
-const WEBV=202612284; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
-if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.26: tu Personal Trainer IA te acompaña en una burbuja. Muévela donde quieras'),1200);st.webV=WEBV;
+const WEBV=202612285; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
+if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.27: burbuja más chica. Mantenla presionada para moverla'),1200);st.webV=WEBV;
 const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; /* URL del servidor de Google Apps Script con Gemini (ver yunque-ia.gs). Vacío = foto con IA desactivada fuera de Claude */
 const apkCode=()=>{const m=navigator.userAgent.match(/YunqueApp\/(\d+)/);return m?+m[1]:0};
 async function checkUpdate(){const cur=apkCode();if(!cur||!navigator.onLine)return;
@@ -19603,7 +19604,7 @@ async function iaPlato(img){if(sampleFn)return sampleFn.json(FOOD_PROMPT,{images
     if(!j.ok)throw{code:j.error==='limite'?'rate_limited':'ia'};return j}finally{clearTimeout(t)}}
 const FOOD_PROMPT='Eres nutricionista deportivo en Chile. Mira la foto de comida y estima cada alimento visible con su porción. Responde solo JSON con esta forma: {"items":[{"n":"nombre del alimento en español","g":gramos estimados,"kcal":calorías,"p":proteína en g,"c":carbohidratos en g,"f":grasa en g}],"nota":"una frase corta sobre qué tan segura es la estimación"}. Si en la foto no hay comida, responde {"items":[],"nota":"No se ve comida en la foto"}.';
 /* ===== MENÚS LATERALES: logo = entrenar (izquierda) · Más = cuenta y ajustes (derecha) ===== */
-const APPV='1.26';
+const APPV='1.27';
 const ICO={
  crear:'M12 5v14M5 12h14',coachia:'M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5',maq:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z',wod:'M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
  tec:'M4 20l6-6M14 4l6 6-8 8-6-6zM14 4l2-2 6 6-2 2',anat:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 9h12M12 9v6M9 21l3-6 3 6',cuerpo:'M12 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM12 7v8M8 10h8M9 21l3-6 3 6M12 9l-2 2M12 9l2 2',skills:'M12 3l2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8z',
@@ -20716,26 +20717,30 @@ function descVer(i){const L=descLista(),n=L.length;i=((i%n)+n)%n;const d=L[i],ho
   if(typeof gm==='function')gm(html)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-desc],[data-descv]');if(!a)return;e.preventDefault();e.stopPropagation();descVer(+(a.dataset.desc??a.dataset.descv))},true);
 /* ===== BURBUJA DE LA IA (CLAUDE 2; el mismo código en YUNQUE, NUTRI y KINE) =====
-   Flota en toda la app, se arrastra a cualquier lado y recuerda dónde quedó. Al tocarla abre el chat ENCIMA de la pantalla;
+   Flota en toda la app, se mueve al mantenerla presionada y recuerda dónde quedó. Al tocarla abre el chat ENCIMA de la pantalla;
    se cierra con ✕, tocando afuera, con Escape o con Atrás. La primera vez se presenta y aclara que no reemplaza a una persona. */
 function burbuja(o){
  const B=document.createElement('button'),T=document.createElement('div'),H=document.createElement('div');
  B.type='button';B.id='bur';B.hidden=true;B.setAttribute('aria-label','Abrir '+o.nombre);B.innerHTML=o.svg+'<i>IA</i>';
- T.id='burT';T.hidden=true;T.setAttribute('role','status');T.innerHTML='<b>'+o.nombre+'</b><span>'+o.hola+'</span><button type="button" aria-label="Cerrar aviso">✕</button>';
+ T.id='burT';T.hidden=true;T.setAttribute('role','status');T.innerHTML='<b>'+o.nombre+'</b><span>'+o.hola+' Para moverla, mantenla presionada.</span><button type="button" aria-label="Cerrar aviso">✕</button>';
  H.id='burH';H.hidden=true;H.setAttribute('role','dialog');H.setAttribute('aria-modal','true');H.setAttribute('aria-label',o.nombre);
  H.innerHTML='<div class="burP" tabindex="-1"><div class="burC"><span>'+o.no+'</span><button type="button" aria-label="Cerrar">✕</button></div><div class="burV"></div></div>';
  document.body.append(B,T,H);
  const P=H.firstChild,V=H.querySelector('.burV');let p={},d=null,visible=false,saluda=false,hist=false,quieto=0,reloj=0;
  try{p=JSON.parse(localStorage.getItem(o.clave))||{}}catch(e){}
  const guarda=()=>{try{localStorage.setItem(o.clave,JSON.stringify(p))}catch(e){}};
- const pone=()=>{const y=Math.max(o.abajo,Math.min(innerHeight-150,p.y||0));[[B,12,0],[T,82,4]].forEach(([e,x,m])=>{e.style.bottom='calc('+(y+m)+'px + env(safe-area-inset-bottom))';e.style.left=p.l?x+'px':'auto';e.style.right=p.l?'auto':x+'px'})};
+ const pone=()=>{const y=Math.max(o.abajo,Math.min(innerHeight-150,p.y||0));[[B,10,0],[T,66,0]].forEach(([e,x,m])=>{e.style.bottom='calc('+(y+m)+'px + env(safe-area-inset-bottom))';e.style.left=p.l?x+'px':'auto';e.style.right=p.l?'auto':x+'px'})};
  const sinAviso=()=>{clearTimeout(reloj);T.hidden=true;saluda=false},I=B.querySelector('i');
  /* la presentación sale una sola vez, y espera si hay otro aviso en pantalla */
- const saludo=()=>{if(o.ocupado()||B.classList.contains('tec'))return reloj=setTimeout(saludo,700);p.v=1;guarda();T.hidden=false;reloj=setTimeout(sinAviso,11000)};
+ const saludo=()=>{if(o.ocupado()||B.classList.contains('tec'))return reloj=setTimeout(saludo,700);p.v=2;guarda();T.hidden=false;reloj=setTimeout(sinAviso,11000)};
  pone();addEventListener('resize',pone);
- B.addEventListener('pointerdown',e=>{d={x:e.clientX,y:e.clientY,m:0};try{B.setPointerCapture(e.pointerId)}catch(x){}});
- B.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.m&&Math.hypot(dx,dy)<8)return;if(!d.m)sinAviso();d.m=1;B.style.transform='translate('+dx+'px,'+dy+'px)'});
- const suelta=()=>{if(!d)return;if(d.m){const r=B.getBoundingClientRect();p.l=r.left+r.width/2<innerWidth/2?1:0;p.y=Math.round(innerHeight-r.bottom);guarda();quieto=Date.now()}B.style.transform='';d=null;pone()};
+ /* un toque la abre; para moverla hay que mantenerla presionada (con mouse también se arrastra directo). Si el dedo solo pasa por encima, la página baja normal */
+ const agarra=()=>{if(!d)return;d.a=Date.now();sinAviso();B.classList.add('mueve');try{navigator.vibrate(20)}catch(x){}};
+ B.addEventListener('pointerdown',e=>{if(e.button)return;d={x:e.clientX,y:e.clientY,m:0,a:0,r:e.pointerType==='mouse',t:setTimeout(agarra,300)};try{B.setPointerCapture(e.pointerId)}catch(x){}});
+ B.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,l=Math.hypot(dx,dy);if(!d.a){if(l<10)return;clearTimeout(d.t);if(!d.r){d=null;return}agarra()}if(!d.m&&l<4)return;d.m=1;B.style.transform='translate('+dx+'px,'+dy+'px) scale(1.15)'});
+ B.addEventListener('touchmove',e=>{if(d&&d.a&&e.cancelable)e.preventDefault()},{passive:false});
+ B.addEventListener('contextmenu',e=>e.preventDefault());
+ const suelta=()=>{if(!d)return;clearTimeout(d.t);if(d.m){B.style.transform='translate('+(B.style.transform.match(/-?[\d.]+px/g)||['0px','0px']).join(',')+')';const r=B.getBoundingClientRect();p.l=r.left+r.width/2<innerWidth/2?1:0;p.y=Math.round(innerHeight-r.bottom);guarda();quieto=Date.now()}else if(d.a&&Date.now()-d.a>500)quieto=Date.now();B.classList.remove('mueve');B.style.transform='';d=null;pone()};
  B.addEventListener('pointerup',suelta);B.addEventListener('pointercancel',suelta);
  B.addEventListener('click',()=>{if(Date.now()-quieto<350)return;api.abre()});
  T.addEventListener('click',e=>{const c=e.target.closest('button');sinAviso();if(!c)api.abre()});
@@ -20745,10 +20750,10 @@ function burbuja(o){
  const escribe=e=>/^(INPUT|TEXTAREA)$/.test(e.target.tagName)&&!/^(checkbox|radio|range|button|submit|file)$/.test(e.target.type);
  document.addEventListener('focusin',e=>{if(escribe(e))B.classList.add('tec')});document.addEventListener('focusout',()=>B.classList.remove('tec'));
  const api={
-  mostrar(v){visible=!!v;B.hidden=!visible||!H.hidden;document.documentElement.classList.toggle('burSi',visible);if(B.hidden)return sinAviso();if(!p.v&&!saluda){saluda=true;reloj=setTimeout(saludo,1500)}},
+  mostrar(v){visible=!!v;B.hidden=!visible||!H.hidden;document.documentElement.classList.toggle('burSi',visible);if(B.hidden)return sinAviso();if(!(p.v>1)&&!saluda){saluda=true;reloj=setTimeout(saludo,1500)}},
   abierta:()=>!H.hidden,
   pinta(h,donde){V.innerHTML=h;if(donde==='arriba')P.scrollTop=0;else if(donde==='abajo')P.scrollTop=P.scrollHeight},
-  abre(){sinAviso();p.v=1;guarda();B.classList.remove('nuevo');I.textContent='IA';B.setAttribute('aria-label','Abrir '+o.nombre);H.hidden=false;B.hidden=true;document.documentElement.classList.add('burOn');try{history.pushState({bur:1},'');hist=true}catch(e){}o.pinta(o.vacio()?'arriba':'abajo');P.focus({preventScroll:true})},
+  abre(){sinAviso();p.v=2;guarda();B.classList.remove('nuevo');I.textContent='IA';B.setAttribute('aria-label','Abrir '+o.nombre);H.hidden=false;B.hidden=true;document.documentElement.classList.add('burOn');try{history.pushState({bur:1},'');hist=true}catch(e){}o.pinta(o.vacio()?'arriba':'abajo');P.focus({preventScroll:true})},
   /* seVa: la app ya está cambiando de pantalla, no hay que volver atrás ni redibujar */
   cierra(seVa){if(H.hidden)return;H.hidden=true;V.innerHTML='';document.documentElement.classList.remove('burOn');B.hidden=!visible;if(seVa){hist=false;return}if(hist){hist=false;history.back()}if(o.alCerrar)o.alCerrar()},
   aviso(){if(!H.hidden)return;B.classList.add('nuevo');I.textContent='1';B.setAttribute('aria-label',o.nombre+' te respondió. Abrir')}};
@@ -20828,7 +20833,7 @@ async function iaEnviar(t){t=String(t||'').replace(/\s+/g,' ').trim().slice(0,50
   if(rut)m.rut=rut;else if(o.rutina)m.t+=' Los ejercicios que elegí no calzan con tus cuidados de hoy. Dime otra zona y la armo.';
   iaPoner(m);iaVer()}
 const iaHtml=()=>isPro()?vCoachIA():lock('Personal Trainer IA');
-const BUR=burbuja({nombre:'Personal Trainer IA',svg:IA_PESA.replace(/<\/?span[^>]*>/g,''),clave:'yunque-burbuja',abajo:92,hola:'Pídeme la rutina de hoy. Te ayudo, pero no reemplazo a tu profesor.',no:'Es una IA: no reemplaza a tu profesor',pinta:d=>BUR.pinta(iaHtml(),d),alCerrar:()=>render(1),vacio:()=>!(st.ia&&st.ia.ok&&(st.ia.msgs||[]).length),ocupado:()=>!document.getElementById('toast').hidden});
+const BUR=burbuja({nombre:'Personal Trainer IA',svg:IA_PESA.replace(/<\/?span[^>]*>/g,''),clave:'yunque-burbuja',abajo:92,hola:'Te ayudo, pero no reemplazo a tu profesor.',no:'Es una IA: no reemplaza a tu profesor',pinta:d=>BUR.pinta(iaHtml(),d),alCerrar:()=>render(1),vacio:()=>!(st.ia&&st.ia.ok&&(st.ia.msgs||[]).length),ocupado:()=>!document.getElementById('toast').hidden});
 const iaBurbuja=()=>{const e=iaEdad();return !!(st.reg&&st.p)&&view!=='coachia'&&focusI<0&&!(e&&e<18)};
 /* dibuja el chat donde esté abierto: en la burbuja o en su pantalla */
 function iaPinta(d){if(BUR.abierta())return BUR.pinta(iaHtml(),d);if(view!=='coachia')return BUR.aviso();render(1);if(d==='arriba')window.scrollTo(0,0)}

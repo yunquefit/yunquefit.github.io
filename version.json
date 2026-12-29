@@ -1,10 +1,10 @@
 {
- "web": 202612284,
+ "web": 202612285,
  "apk": {
   "code": 10,
   "name": "1.8",
   "url": "https://yunquefit.github.io/yunque.apk",
   "notas": "Widgets en la pantalla de inicio (Hoy, Mi plan y Gimnasio ahora) y los enlaces del gimnasio se abren directo en la app."
  },
- "sha": "03ae0d1e830a2d70a877c4d3f9c8bb807f732cad699c12446e5f314f686e2456"
+ "sha": "f8cb18a6c9d43dda96310e03fc1d7000e1df70f704c0f05090346bdb8bae304e"
 }
