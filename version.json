@@ -1,10 +1,10 @@
 {
- "web": 202612296,
+ "web": 202612300,
  "apk": {
-  "code": 10,
-  "name": "1.8",
+  "code": 12,
+  "name": "1.9.1",
   "url": "https://yunquefit.github.io/yunque.apk",
-  "notas": "Widgets en la pantalla de inicio (Hoy, Mi plan y Gimnasio ahora) y los enlaces del gimnasio se abren directo en la app."
+  "notas": "El botón Atrás ya no te saca de la app, los videos se ven en pantalla completa y, si al teléfono le falta memoria, la app se rearma sola sin perder tus datos."
  },
- "sha": "4098bb08668cb2dcf3ec88e6f28868cf12ce6b58c793a20dfbd579aae6fe5da1"
+ "sha": "ade6aadb86d758d234e437cae6df39e85f9718f6240ce3d64a2a79c688c69f51"
 }
