@@ -3510,12 +3510,23 @@ function verify(ex){prep(ex);const N=72,out={hits:{},gap:0,rom:{},rules:ex.rules
 /* encuadre: lo que se ve en el cuadro cuadrado con que se armó cada figura tiene que verse también en la ficha (más angosta) y en la tarjeta
    (más baja); si algo se sale en algún momento, centra y aleja la cámara lo justo. Los acercamientos a propósito (cuello, muñeca) se respetan. */
 function encuadre(ex,asp,zoom){const k=asp.toFixed(2)+'|'+zoom,base=(ex.dist||3.4)*zoom;ex._en=ex._en||{};if(ex._en[k])return ex._en[k];
-  if(!ex._pt){ex._pt=[];for(let i=0;i<36;i++){const x=solve(ex,qAt(ex,i/36*ex._dur).q);ex._pt.push(L2W(x.c.neck,[0,.27,.02]),x.c.pelvis.o,...x.arms.flatMap(r=>[r.S,r.E,L2W(r.hf,[0,-.14,0])]),...x.legs.flatMap(l=>[l.K,l.A,L2W(l.ft,[0,-.05,.17])]))}}
-  const Y0=ex.yaw??-.75,pit=.18,tv=Math.tan(.31)*.94,th=Math.tan(.31)*asp*.94,P=[];
-  for(const Y of [Y0]){const z=[Math.sin(Y)*Math.cos(pit),Math.sin(pit),Math.cos(Y)*Math.cos(pit)],x=nrm([z[2],0,-z[0]]),y=cross(z,x);for(const p of ex._pt){const v=sub(p,ex.cam),a=dot(v,x),b=dot(v,y),c=dot(v,z),m=((ex.dist||3.4)-c)*Math.tan(.31)*1.3;if(Math.abs(a)<=m&&Math.abs(b)<=m)P.push([a,b,c])}}
+  if(!ex._pt){ex._pt=[];for(let i=0;i<36;i++){const x=solve(ex,qAt(ex,i/36*ex._dur).q);ex._pt.push(L2W(x.c.neck,[0,.27,.02]),x.c.pelvis.o,...x.arms.flatMap(r=>[r.S,r.E,L2W(r.hf,[0,-.175,0])]),...x.legs.flatMap(l=>[l.K,l.A,L2W(l.ft,[0,-.05,.18]),L2W(l.ft,[0,-.05,-.075])]))}}
+  const Y0=ex.yaw??-.75,pit=.18,tv=Math.tan(.31)*.94,th=Math.tan(.31)*asp*.94,P=[],PV=[];
+  for(const Y of [Y0]){const z=[Math.sin(Y)*Math.cos(pit),Math.sin(pit),Math.cos(Y)*Math.cos(pit)],x=nrm([z[2],0,-z[0]]),y=cross(z,x);for(const p of ex._pt){const v=sub(p,ex.cam),a=dot(v,x),b=dot(v,y),c=dot(v,z),m=((ex.dist||3.4)-c)*Math.tan(.31)*1.3;if(Math.abs(a)<=m&&Math.abs(b)<=m){P.push([a,b,c]);PV.push(p)}}}ex._pv=PV;
   const lado=(ox,s)=>P.reduce((m,p)=>Math.max(m,s*(p[0]-ox)/th+p[2]),0),alto=(oy,s)=>P.reduce((m,p)=>Math.max(m,s*(p[1]-oy)/tv+p[2]),0),centro=f=>{let a=-1.5,b=1.5;for(let i=0;i<22;i++){const m=(a+b)/2;f(m,1)>f(m,-1)?a=m:b=m}return (a+b)/2};
   let ox=0,oy=0;if(Math.max(lado(0,1),lado(0,-1))>base)ox=centro(lado);if(Math.max(alto(0,1),alto(0,-1))>base)oy=centro(alto);
   return ex._en[k]={ox,oy,dist:Math.max(base,lado(ox,1),lado(ox,-1),alto(oy,1),alto(oy,-1))}}
+
+/* al girar con el dedo: distancia para que el cuerpo entero siga dentro del cuadro desde este ángulo (crece hasta 1,6 veces) */
+function alejar(ex,en,tg,Y,pit,asp,mg){const P=ex._pv;if(!P||!P.length)return en.dist;const tv=Math.tan(.31)*.94,tA=mg?tv*(1-2*mg[0]):tv,tB=mg?tv*(1-2*mg[1]):tv,th=Math.tan(.31)*asp*.94,sp=Math.sin(pit),cp=Math.cos(pit),sy=Math.sin(Y),cy=Math.cos(Y);let D=en.dist;
+  for(const p of P){const u=p[0]-tg[0],v=p[1]-tg[1],w=p[2]-tg[2],a=u*cy-w*sy,b=-u*sy*sp+v*cp-w*cy*sp,c=u*sy*cp+v*sp+w*cy*cp;D=Math.max(D,Math.abs(a)/th+c,b>0?b/tA+c:-b/tB+c)}
+  return Math.min(D,en.dist*1.6)}
+/* la cámara nunca baja del piso: el ángulo más bajo la deja a 22 cm del suelo (y a no más de 11° por debajo del centro) */
+/* una pared que queda entre la cámara y la persona no se dibuja (1 = entera) */
+function veloPared(P,eye,X){if(P.k!=='box'||P.name!=='la pared')return 1;const i=P.h.indexOf(Math.min(...P.h)),E=P.ej||[[1,0,0],[0,1,0],[0,0,1]],pe=sub(eye,P.c),d=dot(pe,E[i]);let al=1;
+  for(const p of [X.c.pelvis.o,X.c.neck.o,X.c.thorax.o,...X.legs.flatMap(l=>[l.K,l.A])]){const pp=sub(p,P.c),e=dot(pp,E[i]);if(d*e>=0)continue;const t=d/(d-e);let f=-9;for(const j of [0,1,2])if(j!==i)f=Math.max(f,Math.abs(lerp(dot(pe,E[j]),dot(pp,E[j]),t))-P.h[j]);al=Math.min(al,lerp(.14,1,clamp(f/.3,0,1)))}
+  return lerp(1,al,clamp(Math.abs(d)/.3,0,1))}
+const PISO_CAM=.22,pisoPit=(ty,dist)=>Math.max(-.2,Math.asin(clamp((PISO_CAM-ty)/dist,-1,1)));
 
 /* ================= movilidad: cuánto rango usa cada articulación ================= */
 const MOB={
@@ -3577,11 +3588,11 @@ void main(){vec3 N=normalize(vn),V=normalize(eye-vw);if(dot(N,V)<0.)N=-N;
   function scene(V,now,w,h,pw,ph){const cur=V.cur,{q,lab}=qAt(cur,V.time),X=solve(cur,q);
     if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
     gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-    const Y=V.yaw+(V.back?Math.PI:0),en=encuadre(cur,w/h,V.zoom||hooks.zoom||1),y0=cur.yaw??-.75,tg=[cur.cam[0]+Math.cos(y0)*en.ox,cur.cam[1]+en.oy,cur.cam[2]-Math.sin(y0)*en.ox],dist=en.dist,pit=V.pit,eye=[tg[0]+Math.sin(Y)*Math.cos(pit)*dist,tg[1]+Math.sin(pit)*dist,tg[2]+Math.cos(Y)*Math.cos(pit)*dist];
+    const Y=V.yaw+(V.back?Math.PI:0),en=encuadre(cur,w/h,V.zoom||hooks.zoom||1),y0=cur.yaw??-.75,tg=[cur.cam[0]+Math.cos(y0)*en.ox,cur.cam[1]+en.oy,cur.cam[2]-Math.sin(y0)*en.ox],dist=alejar(cur,en,tg,Y,Math.max(V.pit,pisoPit(tg[1],en.dist)),w/h),pit=Math.max(V.pit,V._pm=pisoPit(tg[1],dist)),eye=[tg[0]+Math.sin(Y)*Math.cos(pit)*dist,tg[1]+Math.sin(pit)*dist,tg[2]+Math.cos(Y)*Math.cos(pit)*dist];
     gl.uniformMatrix4fv(uVP,false,mul(persp(.62,w/h,.05,40),look(eye,tg)));gl.uniform3fv(uE,eye);
     draw(C(T(0,-.01,0),S(2.4,.01,2.4)),SPH,[.07,.085,.11]);
     const pv=X.c.pelvis.o;draw(C(T(pv[0],.003,pv[2]),S(.4,.004,.32)),SPH,[.03,.035,.045]);
-    for(const P of X.prims){if(P.hide)continue;const col=P.col||STEEL,mt=P.metal?1:0;if(P.k==='box')draw(C(T(...P.c),S(...P.h)),BOX,col,0,[0,0,0],1,mt);else if(P.k==='disc')draw(segM(sub(P.c,mS(P.ax,P.t)),add(P.c,mS(P.ax,P.t)),P.R),CYL,col,0,[0,0,0],1,mt);else if(len(sub(P.b,P.a))<1e-4)draw(C(T(...P.a),S(P.r,P.r,P.r)),SPH,col,0,[0,0,0],1,mt);else draw(segM(P.a,P.b,P.r),CYL,col,0,[0,0,0],1,mt)}
+    for(const P of X.prims){if(P.hide||veloPared(P,eye,X)<.5)continue;const col=P.col||STEEL,mt=P.metal?1:0;if(P.k==='box')draw(C(T(...P.c),S(...P.h)),BOX,col,0,[0,0,0],1,mt);else if(P.k==='disc')draw(segM(sub(P.c,mS(P.ax,P.t)),add(P.c,mS(P.ax,P.t)),P.R),CYL,col,0,[0,0,0],1,mt);else if(len(sub(P.b,P.a))<1e-4)draw(C(T(...P.a),S(P.r,P.r,P.r)),SPH,col,0,[0,0,0],1,mt);else draw(segM(P.a,P.b,P.r),CYL,col,0,[0,0,0],1,mt)}
     const pulse=.82+.18*Math.sin(now/140),shapes=bodyShapes(X,cur),c=X.q.c;
     const skinDraw=(e,col,al)=>{if(e.k==='t'){const [m,hl]=rot(e.a,e.b);draw(m,CYL,col,0,[0,0,0],al,0,[e.r0,e.r1,hl]);draw(C(T(...e.a),S(e.r0,e.r0,e.r0)),SPH,col,0,[0,0,0],al);draw(C(T(...e.b),S(e.r1,e.r1,e.r1)),SPH,col,0,[0,0,0],al)}else draw(mul(toM(e),S(...e.s)),SPH,col,0,[0,0,0],al)};
     for(const e of shapes){if(e.mu){const t=e.tag,glow=t==='P'?(.35+.65*c)*pulse:t==='S'?(.18+.32*c):t==='T'?(.25+.75*c)*pulse:0;draw(mul(toM(e),S(...e.s)),SPH,t?[.3,.2,.2]:MUS,glow,t?HOT[t]:[0,0,0])}else if(!V.xray)skinDraw(e,e.col||SKIN,1)}
@@ -3598,7 +3609,7 @@ void main(){vec3 N=normalize(vn),V=normalize(eye-vw);if(dot(N,V)<0.)N=-N;
     if(now-S_.uiT>120){S_.uiT=now;hooks.frame&&hooks.frame(r.lab,r.X,S_.cur)}
     requestAnimationFrame(frame)}
   cv.addEventListener('pointerdown',e=>{S_.drag=[e.clientX,e.clientY,S_.yaw,S_.pit];S_.idle=0;try{cv.setPointerCapture(e.pointerId)}catch(x){}});
-  cv.addEventListener('pointermove',e=>{const d=S_.drag;if(!d)return;S_.yaw=d[2]-(e.clientX-d[0])*.01;S_.pit=clamp(d[3]+(e.clientY-d[1])*.006,-.2,1.1)});
+  cv.addEventListener('pointermove',e=>{const d=S_.drag;if(!d)return;S_.yaw=d[2]-(e.clientX-d[0])*.01;const pm=S_._pm??-.2,pt=d[3]+(e.clientY-d[1])*.006;S_.pit=clamp(pt,pm,1.1);if(pt<pm||pt>1.1){d[1]=e.clientY;d[3]=S_.pit}});
   const up=()=>{S_.drag=null;S_.idle=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   return {S:S_,pick(ex){prep(ex);if(!ex._V)verify(ex);S_.cur=ex;S_.time=0;S_.yaw=ex.yaw??-.75;S_.pit=.18;S_.idle=0},
     start(){if(S_.on)return;S_.on=true;S_.last=performance.now();requestAnimationFrame(frame)},stop(){S_.on=false},

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>YUNQUE para gimnasios: tu gimnasio con su propia app</title>
+<meta name="description" content="App con tu logo y tus colores para tus socios, y un panel para manejar tu gimnasio. Desde Chile, para gimnasios de cualquier país.">
+<meta property="og:title" content="YUNQUE para gimnasios"><meta property="og:description" content="Tu gimnasio con su propia app y un panel para manejarlo. Desde Chile, para cualquier país."><meta property="og:image" content="https://yunquefit.github.io/icon-192.png">
+<meta name="theme-color" content="#0c0d10"><link rel="icon" href="../icon-192.png"><link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0d10;--card:#171a20;--line:#2b2f38;--ink:#f4f6fa;--mut:#a3abba;--acc:#ff4f2e;--warm:#ffb020;--tx-placa:linear-gradient(transparent,transparent)}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+.gm-top{margin-bottom:18px}.wrap{max-width:720px;margin:0 auto;padding:18px max(5vw,16px) 40px}.sup{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:800 27px 'Big Shoulders Display',sans-serif;margin-bottom:16px}.sup img{width:40px;height:40px;border-radius:10px}
+h1,h2{font-family:'Big Shoulders Display',Oswald,sans-serif;font-weight:800;text-wrap:balance}h2.h{font-size:29px;line-height:1.1;margin:30px 0 10px}.lead{color:var(--mut);margin:0 0 14px}.meta{color:var(--mut);font-size:14px;margin:6px 0 0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}.go,.ghost{display:flex;align-items:center;justify-content:center;min-height:52px;width:100%;padding:12px 16px;border-radius:14px;border:1px solid transparent;font-weight:800;font-size:17px;text-decoration:none;text-align:center}.go{background:var(--acc);color:#fff}.ghost{background:#20242c;border-color:var(--line);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:44px;padding:8px 15px;border-radius:99px;border:1px solid var(--line);background:#12151a;font-weight:600;font-size:15px}.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.fl1{display:block;font-weight:700;font-size:15px}.fl1 input,select{display:block;width:100%;min-height:50px;margin-top:6px;border-radius:12px;border:1px solid var(--line);background:#12151a;padding:10px 13px}.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warm);outline-offset:2px}footer{margin-top:30px;color:var(--mut);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 18px}footer a{color:var(--mut)}
+.gm-top{padding:6px 2px 4px}.gm-tag{display:inline-block;background:var(--warm);color:#1c1300;font-weight:800;font-size:14px;border-radius:8px;padding:4px 11px}.gm-top h1{font-size:clamp(33px,10vw,48px);line-height:1;margin:12px 0 10px;text-wrap:balance}.gm-top p{font-size:17px;line-height:1.45;margin:0 0 16px;max-width:46ch}
+.gm-p{display:grid;grid-template-columns:minmax(0,1fr) 158px;gap:16px;align-items:center;background:var(--tx-placa),var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}.gm-e h2{font-size:21px;line-height:1.1;margin:0 0 10px}.gm-e .meta{margin:8px 0 0}
+.gm-cs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 10px -5px}.gm-cs button{width:44px;height:44px;border-radius:50%;padding:0;background:radial-gradient(circle,var(--k) 0 14px,transparent 15px);border:2px solid transparent}.gm-cs button.on{border-color:var(--ink)}
+.gm-l{display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:46px;font-size:15px}
+.gm-f{width:158px;height:292px;border-radius:24px;border:6px solid #2a303b;background:#0f1217;color:#f4f6fa;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto auto;gap:9px;box-shadow:0 14px 30px rgba(0,0,0,.45);transition:background .2s}
+.gm-h{display:flex;align-items:center;gap:7px;background:var(--g);color:var(--gt);padding:11px 9px 9px;min-width:0}.gm-h b{font-size:13.500px;line-height:1.05;overflow-wrap:anywhere}.gm-h i{flex:none;width:28px;height:28px;border-radius:8px;background:var(--gt);color:var(--g);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:16px}.gm-h img{flex:none;width:30px;height:30px;object-fit:contain;border-radius:7px;background:#fff}
+.gm-c{margin:0 9px;border-radius:12px;background:color-mix(in srgb,var(--g) 26%,#161b23);padding:10px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:0}.gm-c small,.gm-c span{font-size:11.500px;opacity:.86}.gm-c b{font-size:15px;line-height:1.1}.gm-c u{text-decoration:none;margin-top:auto;align-self:stretch;text-align:center;background:var(--g);color:var(--gt);border-radius:8px;font-size:12px;font-weight:800;padding:8px 4px}
+.gm-r{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 9px}.gm-r span{display:grid;justify-items:center;gap:2px;font-size:9.500px;background:#1a2029;border-radius:8px;padding:6px 1px}.gm-r svg{width:17px;height:17px;fill:none;stroke:var(--g);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.gm-n{display:flex;justify-content:space-around;padding:8px 14px 11px;background:#161b23}.gm-n em{width:15px;height:4px;border-radius:9px;background:#39414f}.gm-n em:first-child{background:var(--g)}
+.gm-3{display:grid;gap:10px}.gm-3 div{border-left:4px solid var(--warm);padding:2px 0 2px 13px}.gm-3 b{font-size:17px}.gm-3 p{margin:2px 0 0;color:var(--mut);line-height:1.4}
+.gm-o{display:grid;gap:8px}.gm-o details{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden}.gm-o summary{display:flex;align-items:center;gap:12px;padding:12px;min-height:64px;cursor:pointer;list-style:none}.gm-o summary::-webkit-details-marker{display:none}.gm-o summary::after{content:'+';margin-left:auto;font-size:25px;font-weight:700;color:var(--mut);line-height:1}.gm-o details[open] summary::after{content:'–'}
+.gm-o i{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--warm) 18%,transparent);color:var(--warm)}.gm-o svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.gm-o b{display:block;font-size:17px;line-height:1.2}.gm-o small{color:var(--mut);font-size:14px}
+.gm-o ul{margin:0;padding:2px 16px 15px 34px;display:grid;gap:7px;line-height:1.4}.gm-x{margin:20px 0 6px;border-radius:20px;padding:20px 16px;background:var(--tx-placa),color-mix(in srgb,var(--warm) 13%,var(--card));border:1px solid color-mix(in srgb,var(--warm) 45%,transparent)}.gm-x>b{font-size:20px}.gm-x p{line-height:1.45;margin:6px 0 14px}.gm-x a{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;margin-top:8px}
+.gm-top .go{margin-top:14px}.gm-x h2{font-size:26px;line-height:1.1;margin:0 0 8px}.gm-x .lbl{display:block;margin:16px 0 8px;font:700 15px/1.3 'Plus Jakarta Sans',system-ui,sans-serif;text-transform:none;letter-spacing:0;color:var(--ink)}.gm-x select{width:100%;min-height:50px}.gm-b{display:grid;gap:9px;margin:18px 0 12px}.gm-d{line-height:1.6;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.gm-s{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:0}.gm-s li{position:relative}.gm-s li:not(:last-child)::before{content:"";position:absolute;left:19px;top:46px;bottom:-10px;width:2px;background:color-mix(in srgb,var(--warm) 34%,transparent)}
+.gm-s summary{display:flex;align-items:center;gap:13px;min-height:56px;cursor:pointer;list-style:none;font-size:18px}.gm-s summary::-webkit-details-marker{display:none}.gm-s i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:17px;background:var(--card);border:2px solid color-mix(in srgb,var(--warm) 55%,transparent);color:var(--warm)}.gm-s details[open] i{background:var(--warm);color:#1c1300;border-color:var(--warm)}
+.gm-s p{margin:0 0 10px 53px;line-height:1.45;color:var(--mut)}.gm-s p b{display:block;color:var(--ink);font-size:14px}.gm-o2{margin-bottom:12px}.gm-o2 b{font-size:17px}.gm-dm{text-align:center;margin-top:8px}
+@media(max-width:380px){.gm-p{grid-template-columns:1fr;justify-items:center}.gm-e{width:100%}}
+</style></head><body><div class="wrap"><a class="sup" href="../"><img src="../icon-192.png" alt="">YUNQUE</a><main id="app"></main>
+<footer><span>YUNQUE, hecho en Chile</span><a href="../">Descargar la app</a><a href="../politica.html">Privacidad</a><a href="../terminos.html">Términos</a></footer></div>
+<script>
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]),enGym=()=>false,toast=t=>alert(t);
+/* YUNQUE · Modelo gimnasio (CLAUDE 2, pedido de Braulio 29-dic): TODO lo que es de un gimnasio vive aquí y no en la app común.
+   - La persona sin gimnasio no ve panel, QR de máquinas, Coach, reservas ni ranking: solo la entrada «YUNQUE para gimnasios» en Más.
+   - Esa página es para el DUEÑO: para qué sirve, para quién es, cómo se vería con su marca y qué se le ofrece. No muestra precios ni cobra
+     (se cotiza por WhatsApp o correo según la cantidad de socios, igual que en la demo y en terminos.html).
+   - Contacto directo con Braulio, para gimnasios de cualquier país, y el paso a paso para dejar todo enlazado (pedido suyo, 31-dic).
+   - Al socio de un gimnasio con YUNQUE se le enciende solo el grupo «Tu gimnasio». */
+const conGym=()=>enGym();
+const GYM_WSP='56987997283',GYM_TEL='+56 9 8799 7283',GYM_MAIL='Braulio.araya.m@gmail.com';
+const GMO={n:'',c:'#ff5a1f',l:'',ver:'marca',pais:'',soc:'',q:[],paso:''};
+const GM_PAIS=['Chile','Argentina','Bolivia','Brasil','Colombia','Costa Rica','Ecuador','El Salvador','España','Estados Unidos','Guatemala','Honduras','México','Nicaragua','Panamá','Paraguay','Perú','República Dominicana','Uruguay','Venezuela','Otro país'];
+/* cómo lo diría el dueño en su mensaje */
+const GM_COR={marca:'la app con mi marca',panel:'el panel del gimnasio',clases:'clases y reservas',qr:'QR en las máquinas',prof:'coach, kine y nutri conectados',com:'ranking y desafíos',med:'algo a medida'};
+const GM_SOC=['Hasta 100','100 a 300','300 a 600','Más de 600'];
+/* título, qué hace el dueño, qué hace Braulio */
+const GM_PASOS=[
+ ['Conversamos','Me escribes por WhatsApp o correo y me cuentas cuántos socios tienes, qué máquinas hay y qué te gustaría que hiciera la app.','Te muestro la demo con el panel y la app funcionando, y respondo tus dudas.'],
+ ['Cerramos el trato','Eliges qué partes quieres, revisas la propuesta y la aceptas. Nada parte antes de eso.','Te mando por escrito qué incluye, el valor, la forma de pago y la fecha de partida.'],
+ ['Me mandas lo de tu gimnasio','Tu logo, tus colores, la dirección, los horarios, los planes y fotos de las máquinas con su etiqueta.','Dejo tu app con tu marca y te paso el enlace, el código QR y tu clave del panel.'],
+ ['Creas las cuentas de tu equipo','En el panel, en Equipo, agregas a recepción, entrenadores, kine y nutri. Cada uno entra con su propia clave.','Te digo qué puede ver cada uno y reviso contigo que todos puedan entrar.'],
+ ['Subes a tus socios','En el panel, en Socios, cargas tu planilla de Excel con nombre, celular, plan y fecha de vencimiento.','Te mando la planilla de ejemplo y te ayudo si la tuya viene distinta.'],
+ ['Pegas los códigos QR','Imprimes y pegas uno en la entrada y uno en cada máquina.','Te dejo las etiquetas listas para imprimir, con los ejercicios de cada máquina.'],
+ ['Tus socios se conectan','Les mandas tu enlace por WhatsApp o lo pones en recepción. Lo abren una vez y quedan unidos a tu gimnasio.','Te paso el mensaje listo para mandar, con la explicación para Android y iPhone.'],
+ ['Probamos y partimos','Durante unos días tú y tu equipo usan todo: asistencia, reservas, máquinas y rutinas.','Corrijo lo que haga falta y te sigo acompañando cuando ya esté andando.']];
+const GM_COL=[['#ff5a1f','Naranjo'],['#e5383b','Rojo'],['#f2b705','Amarillo'],['#22a06b','Verde'],['#1f7ae0','Azul'],['#7a4de0','Morado']];
+const GM_OF=[
+ ['marca','Tu marca','La app se ve como tuya',['Tu nombre, tu logo y tus colores en toda la app','Tarjetas de logro con tu logo, que tus socios comparten en redes','Tu enlace y tu código QR para que los socios la instalen']],
+ ['panel','Panel para manejar el gimnasio','Desde el computador o el celular',['Socios, planes y vencimientos','Asistencia con código QR al llegar','Ingresos registrados, horas con más gente y máquinas más ocupadas','Una cuenta para cada persona de tu equipo, con sus permisos']],
+ ['clases','Clases y reservas','Se acabó la planilla de papel',['Horario de la semana con cupos','Reserva y lista de espera desde la app','Avisos y novedades para todos tus socios']],
+ ['qr','Códigos QR en tus máquinas','Cada máquina se explica sola',['Etiquetas listas para imprimir y pegar','El socio escanea y ve los ejercicios, la técnica en 3D y sus pesos anteriores','Los que recién parten dejan de depender de que haya un profe libre']],
+ ['prof','Coach, kine y nutri conectados','Tu equipo atiende mejor',['El entrenador manda la rutina directo a la app del socio','El kine marca restricciones y fases, y la rutina las respeta','La nutri manda su plan y ve lo que el socio decide compartir']],
+ ['com','Comunidad','Para que la gente vuelva',['Ranking y desafíos, opcional y con apodo','Comentarios y sugerencias de tus socios','Señales de quién dejó de venir, si aceptó compartirlas']],
+ ['sop','Puesta en marcha y soporte','Lo instalamos contigo',['Carga de tus máquinas, planes y horarios','Actualizaciones y corrección de errores','Respaldo diario de los datos']],
+ ['med','A tu medida','Se cotiza aparte',['Funciones hechas solo para tu gimnasio','Tu app en las tiendas con tu propio nombre','Versiones separadas de Nutri o Kine para tu equipo']]];
+const GM_IC={marca:'M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.500-2.200-.6-1.500.3-2.800 2-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10zM7.500 12h.1M10 7.800h.1M15 8h.1',panel:'M4 5h16v14H4zM4 10h16M9 10v9',clases:'M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M9 15l2 2 4-4',qr:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-4M14 20h.1',prof:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.500M18 14.500c2.300.8 3.500 2.700 3.500 5.500',com:'M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4.500 3.200 4.800M17 6h3c0 3-1 4.500-3.200 4.800M12 14v4M8 20h8',sop:'M12 3v10M8 9l4 4 4-4M5 16v4h14v-4',med:'M14.500 5.500l4 4L8 20H4v-4zM12.500 7.500l4 4'};
+const gmIco=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${GM_IC[k]}"/></svg>`;
+const gmClaro=h=>(.299*parseInt(h.slice(1,3),16)+.587*parseInt(h.slice(3,5),16)+.114*parseInt(h.slice(5,7),16))/255>.6;
+const gmMsg=()=>{const L=[`Hola Braulio, tengo un gimnasio y quiero conversar sobre YUNQUE.`];if(GMO.n)L.push('Gimnasio: '+GMO.n);if(GMO.pais)L.push('País: '+GMO.pais);L.push('Socios: '+(GMO.soc?GMO.soc.toLowerCase():'unos ___'));if(GMO.q.length)L.push('Me interesa: '+GMO.q.map(k=>GM_COR[k]).join(', '));if(GMO.c!=='#ff5a1f')L.push('Color que probé: '+((GM_COL.find(x=>x[0]===GMO.c)||[])[1]||GMO.c).toLowerCase());L.push('¿Cuándo podemos conversar?');return L.join('\n')};
+const gmWsp=()=>`https://wa.me/${GYM_WSP}?text=${encodeURIComponent(gmMsg())}`;
+const gmMail=()=>`mailto:${GYM_MAIL}?subject=${encodeURIComponent('YUNQUE para mi gimnasio'+(GMO.n?': '+GMO.n:'')+(GMO.pais?' ('+GMO.pais+')':''))}&body=${encodeURIComponent(gmMsg())}`;
+const gmBot=k=>`<a class="${k==='w'?'go':'ghost'} big" data-gmh="${k}" href="${esc(k==='w'?gmWsp():gmMail())}" target="_blank" rel="noopener">${k==='w'?'Escribirme por WhatsApp':'Escribirme un correo'}</a>`;
+/* vista previa: un teléfono con la marca que escribe el dueño */
+function gmFono(){const n=GMO.n||'Tu gimnasio',t=gmClaro(GMO.c)?'#14161b':'#fff';
+  return `<div class="gm-f" style="--g:${GMO.c};--gt:${t}" aria-hidden="true"><div class="gm-h">${GMO.l?`<img src="${GMO.l}" alt="">`:`<i>${esc(n.trim().slice(0,1).toUpperCase()||'G')}</i>`}<b>${esc(n)}</b></div>
+  <div class="gm-c"><small>Hoy toca</small><b>Día A · Piernas</b><span>5 ejercicios · 48 min</span><u>Entrenar ahora</u></div><div class="gm-r"><span>${gmIco('clases')}Reservar</span><span>${gmIco('qr')}Máquina</span><span>${gmIco('com')}Ranking</span></div>
+  <div class="gm-n"><em></em><em></em><em></em><em></em></div></div>`}
+function vGimnasios(){
+  if(conGym())return `<h1 class="hi">${esc(typeof gymNombre==='function'?gymNombre():'Tu gimnasio')}</h1><p class="lead">Ya estás conectado con tu gimnasio. Todo lo suyo está en Más, en «Tu gimnasio».</p><button class="go big" data-view="hoy">Ir al inicio</button>`;
+  return `<section class="gm-top"><span class="gm-tag">Modelo gimnasio</span><h1>Tu gimnasio, con su propia app</h1><p>Para dueños y administradores. Tus socios entrenan con una app que lleva tu logo y tus colores, y tú manejas el gimnasio desde un panel. En Chile y en cualquier país.</p><button class="go big" data-gmir>Hablemos de tu gimnasio</button></section>
+  <section class="gm-p"><div class="gm-e"><h2>Mira cómo se vería la tuya</h2><label class="fl1">Nombre de tu gimnasio<input id="gmN" maxlength="22" autocomplete="off" placeholder="Ej: Fuerza Sur" value="${esc(GMO.n)}"></label>
+  <div class="gm-cs" role="group" aria-label="Color de tu gimnasio">${GM_COL.map(([h,t])=>`<button data-gmc="${h}" style="--k:${h}" class="${h===GMO.c?'on':''}" aria-pressed="${h===GMO.c}" aria-label="${t}"></button>`).join('')}</div>
+  <label class="ghost big gm-l">${GMO.l?'Cambiar mi logo':'Poner mi logo'}<input type="file" id="gmL" accept="image/png,image/jpeg,image/webp" hidden></label><p class="meta">El logo no sale de tu teléfono: es solo para la vista previa.</p></div><div id="gmF">${gmFono()}</div></section>
+  <h2 class="h">Para qué sirve</h2><div class="gm-3"><div><b>Tú, el dueño</b><p>Ves quién viene, quién dejó de venir y qué planes vencen, sin planillas.</p></div><div><b>Tu equipo</b><p>Coach, kine y nutri atienden a cada socio desde su propia cuenta.</p></div><div><b>Tus socios</b><p>Reservan, entrenan con su rutina y sienten que la app es de su gimnasio.</p></div></div>
+  <h2 class="h">Qué te ofrecemos</h2><p class="lead">Toca cada parte para ver qué incluye.</p>
+  <div class="gm-o">${GM_OF.map(([k,t,s,L])=>`<details${GMO.ver===k?' open':''} data-gmo="${k}"><summary><i>${gmIco(k)}</i><span><b>${t}</b><small>${s}</small></span></summary><ul>${L.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')}</div>
+  <section class="gm-x" id="gmHablar"><h2>Hablemos de tu gimnasio</h2><p>Soy Braulio Araya, chileno, y hago YUNQUE. Puedo trabajar con gimnasios de Chile y de cualquier otro país: todo se hace a distancia y yo te voy guiando. Marca lo básico y el mensaje sale listo.</p>
+  <label class="fl1">¿En qué país está?<select id="gmP"><option value="">Elige un país</option>${GM_PAIS.map(x=>`<option${GMO.pais===x?' selected':''}>${x}</option>`).join('')}</select></label>
+  <b class="lbl">¿Cuántos socios tienes?</b><div class="chips wrapc">${GM_SOC.map(x=>`<button class="chip sm${GMO.soc===x?' on':''}" data-gms="${x}" aria-pressed="${GMO.soc===x}">${x}</button>`).join('')}</div>
+  <b class="lbl">¿Qué te interesa?</b><div class="chips wrapc">${GM_OF.filter(x=>x[0]!=='sop').map(([k,n])=>`<button class="chip sm${GMO.q.includes(k)?' on':''}" data-gmq="${k}" aria-pressed="${GMO.q.includes(k)}">${n}</button>`).join('')}</div>
+  <div class="gm-b">${gmBot('w')}${gmBot('m')}</div><p class="gm-d">WhatsApp <b>${GYM_TEL}</b><br>Correo <b>${GYM_MAIL}</b></p>
+  <p class="meta">El valor depende de cuántos socios tienes y de lo que elijas: una puesta en marcha y una mantención mensual. Lo ves por escrito antes de decidir.</p></section>
+  <h2 class="h">Paso a paso para dejar todo enlazado</h2><p class="lead">Toca cada paso para ver qué haces tú y qué hago yo.</p>
+  <ol class="gm-s">${GM_PASOS.map(([n,tu,yo],i)=>`<li><details${GMO.paso===String(i)?' open':''} data-gmp="${i}"><summary><i>${i+1}</i><b>${n}</b></summary><p><b>Tú</b> ${tu}</p><p><b>Yo</b> ${yo}</p></details></li>`).join('')}</ol>
+  <div class="box gm-o2"><b>¿Tu gimnasio está fuera de Chile?</b><p class="meta">Funciona igual: la app y el panel se usan desde cualquier lugar con internet. En la primera conversación vemos tu horario, tu moneda, el idioma de tus socios y qué pide tu país para guardar datos de personas.</p></div>
+  <a class="ghost big" href="https://yunquefit.github.io/demo/" target="_blank" rel="noopener">Ver la demo</a><p class="meta gm-dm">Para entrar a la demo te mando un código cuando me escribas.</p>
+`}
+const gmLinks=()=>document.querySelectorAll('[data-gmh]').forEach(a=>a.href=a.dataset.gmh==='w'?gmWsp():gmMail());
+const gmPinta=()=>{const f=document.getElementById('gmF');if(f)f.innerHTML=gmFono();gmLinks()};
+document.addEventListener('input',e=>{if(e.target.id==='gmN'){GMO.n=e.target.value.slice(0,22);gmPinta()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gms],[data-gmq]');if(!b)return;const s=b.dataset.gms,q=b.dataset.gmq;
+  if(s){GMO.soc=GMO.soc===s?'':s;document.querySelectorAll('[data-gms]').forEach(x=>{const on=x.dataset.gms===GMO.soc;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})}
+  else{const i=GMO.q.indexOf(q);if(i>=0)GMO.q.splice(i,1);else GMO.q.push(q);b.classList.toggle('on',i<0);b.setAttribute('aria-pressed',i<0)}gmLinks()});
+document.addEventListener('change',e=>{if(e.target.id==='gmP'){GMO.pais=e.target.value;gmLinks()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gmc]');if(!b)return;GMO.c=b.dataset.gmc;document.querySelectorAll('[data-gmc]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});gmPinta()});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.gmp&&d.open){GMO.paso=d.dataset.gmp;document.querySelectorAll('[data-gmp]').forEach(x=>{if(x!==d)x.open=false})}
+  if(d.dataset&&d.dataset.gmo&&d.open){GMO.ver=d.dataset.gmo;document.querySelectorAll('[data-gmo]').forEach(x=>{if(x!==d)x.open=false})}},true);
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='gmL'||!t.files[0])return;const u=URL.createObjectURL(t.files[0]),i=new Image();i.onload=()=>{const m=Math.min(1,160/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*m));c.height=Math.max(1,Math.round(i.height*m));c.getContext('2d').drawImage(i,0,0,c.width,c.height);GMO.l=c.toDataURL('image/png');URL.revokeObjectURL(u);gmPinta();t.closest('label').firstChild.textContent='Cambiar mi logo'};i.onerror=()=>toast('No se pudo abrir esa imagen');i.src=u});
+document.addEventListener('click',e=>{if(e.target.closest('[data-gmir]')){const x=document.getElementById('gmHablar');if(x)x.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}});
+
+document.getElementById('app').innerHTML=vGimnasios();
+</script></body></html>

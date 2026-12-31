@@ -1,10 +1,10 @@
 {
- "web": 202612301,
+ "web": 202612310,
  "apk": {
   "code": 12,
   "name": "1.9.1",
   "url": "https://yunquefit.github.io/yunque.apk",
   "notas": "El botón Atrás ya no te saca de la app, los videos se ven en pantalla completa y, si al teléfono le falta memoria, la app se rearma sola sin perder tus datos."
  },
- "sha": "3ee1c6d94c95b109abded7e06e45e4d5f6cc4a10ccb912ea447fbd5143b27af5"
+ "sha": "ac11fa4cac827e6965eb45788cae5b4f0805ed7e9427a87c7f28a46ff42f41e8"
 }
