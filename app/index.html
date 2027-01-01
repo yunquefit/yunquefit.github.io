@@ -826,31 +826,31 @@ nav#nav button.on,nav#nav button[aria-current=page]{background:linear-gradient(1
 .splash{position:fixed;inset:0;z-index:200;overflow:hidden;cursor:pointer;background:radial-gradient(60% 34% at 16% 78%,rgba(255,79,46,.30),transparent 72%),radial-gradient(60% 34% at 50% 84%,rgba(47,216,192,.24),transparent 72%),radial-gradient(60% 34% at 84% 78%,rgba(125,190,80,.28),transparent 72%),var(--tx-carbono),#0c0f13;transition:opacity .42s ease,transform .42s ease}
 .splash.out{opacity:0;transform:scale(1.07);pointer-events:none}
 .splash.wait *{animation-play-state:paused!important}
-.sb,.si,.sc,.sc::before{will-change:transform,opacity}
+.splash .sb,.splash .si,.splash .sc,.splash .sc::before{will-change:transform,opacity}
 /* antes de partir, todo está en su lugar y casi invisible, para que el teléfono ya lo tenga dibujado cuando se mueva */
 .splash.pre .sb,.splash.pre .si,.splash.pre .sc,.splash.pre .sc::before{animation:none;opacity:.01}.splash.pre .si{transform:translate(max(-25vw,-150px),calc(var(--y) - 6px)) scale(1.7)}
-.sb{position:absolute;left:0;right:0;height:33.4%;animation:franja 2.4s both}
-.sb u{position:absolute;left:0;right:0;top:-30px;bottom:-13px;transform:skewY(-3.6deg);background:var(--bs)}
-.s1{top:0;z-index:3;--d:-101%;--bs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cg stroke='%23fff' stroke-opacity='.17' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 9l5-5M17 22l5-5'/%3E%3Cpath d='M17 4l5 5M4 17l5 5'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(100deg,#ff7a2f,#fb3a17)}
-.s2{top:33.3%;z-index:2;--d:101%;animation-delay:.05s;--bs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='18'%3E%3Cpath d='M0 9q11-10 22 0t22 0' fill='none' stroke='%23002b2a' stroke-opacity='.15' stroke-width='4.400'/%3E%3C/svg%3E"),#2fd8c0}
-.s3{top:66.6%;z-index:1;--d:-101%;animation-delay:.1s;--bs:repeating-linear-gradient(90deg,rgba(84,140,52,.34) 0 22px,transparent 22px 44px),repeating-linear-gradient(0deg,rgba(84,140,52,.34) 0 22px,transparent 22px 44px),#f3f9ea}
-.s1 u{top:-60px}.s3 u{transform:none;top:-30px;bottom:-4px}
+.splash .sb{position:absolute;left:0;right:0;height:33.4%;animation:franja 2.4s both}
+.splash .sb u{position:absolute;left:0;right:0;top:-30px;bottom:-13px;transform:skewY(-3.6deg);background:var(--bs)}
+.splash .s1{top:0;z-index:3;--d:-101%;--bs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cg stroke='%23fff' stroke-opacity='.17' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 9l5-5M17 22l5-5'/%3E%3Cpath d='M17 4l5 5M4 17l5 5'/%3E%3C/g%3E%3C/svg%3E"),linear-gradient(100deg,#ff7a2f,#fb3a17)}
+.splash .s2{top:33.3%;z-index:2;--d:101%;animation-delay:.05s;--bs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='18'%3E%3Cpath d='M0 9q11-10 22 0t22 0' fill='none' stroke='%23002b2a' stroke-opacity='.15' stroke-width='4.400'/%3E%3C/svg%3E"),#2fd8c0}
+.splash .s3{top:66.6%;z-index:1;--d:-101%;animation-delay:.1s;--bs:repeating-linear-gradient(90deg,rgba(84,140,52,.34) 0 22px,transparent 22px 44px),repeating-linear-gradient(0deg,rgba(84,140,52,.34) 0 22px,transparent 22px 44px),#f3f9ea}
+.splash .s1 u{top:-60px}.splash .s3 u{transform:none;top:-30px;bottom:-4px}
 /* parte y llega suave: los primeros cuadros se mueven poco */
 @keyframes franja{0%{transform:translateX(var(--d));animation-timing-function:cubic-bezier(.4,.05,.12,1)}21%,54%{transform:none;animation-timing-function:cubic-bezier(.6,0,.75,.3)}69%,100%{transform:translateX(calc(var(--d)*-1))}}
-.sb b{position:absolute;left:calc(50% + 2px);top:calc(50% - 6px);transform:translateY(-50%);font-size:clamp(50px,17vw,96px);line-height:1;white-space:nowrap}
-.s1 b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(62px,21vw,116px);color:#fff}.s2 b{font-family:SplashKine,sans-serif;font-weight:700;color:#03231f}.s3 b{font-family:SplashNutri,sans-serif;font-weight:800;color:#274a17}
-.si{position:absolute;z-index:5;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:18px;background:linear-gradient(#262c37,#0c0e13);box-shadow:0 7px 18px rgba(0,0,0,.38);animation:icono 2.4s both}.si svg{width:100%;height:100%;display:block}
-.i1{--x:-96px;--y:-33.3vh}.i2{--x:0px;--y:0vh;animation-delay:.05s}.i3{--x:96px;--y:33.3vh;animation-delay:.1s;background:#3f6b2a}
+.splash .sb b{position:absolute;left:calc(50% + 2px);top:calc(50% - 6px);transform:translateY(-50%);font-size:clamp(50px,17vw,96px);line-height:1;white-space:nowrap}
+.splash .s1 b{font-family:'Big Shoulders Display',Impact,sans-serif;font-weight:900;font-size:clamp(62px,21vw,116px);color:#fff}.splash .s2 b{font-family:SplashKine,sans-serif;font-weight:700;color:#03231f}.splash .s3 b{font-family:SplashNutri,sans-serif;font-weight:800;color:#274a17}
+.splash .si{position:absolute;z-index:5;left:50%;top:50%;width:68px;height:68px;margin:-34px;border-radius:18px;background:linear-gradient(#262c37,#0c0e13);box-shadow:0 7px 18px rgba(0,0,0,.38);animation:icono 2.4s both}.splash .si svg{width:100%;height:100%;display:block}
+.splash .i1{--x:-96px;--y:-33.3vh}.splash .i2{--x:0px;--y:0vh;animation-delay:.05s}.splash .i3{--x:96px;--y:33.3vh;animation-delay:.1s;background:#3f6b2a}
 @keyframes icono{0%,15%{opacity:0;transform:translate(max(-25vw,-150px),calc(var(--y) - 6px)) scale(1);animation-timing-function:cubic-bezier(.2,.8,.3,1)}27%{opacity:1;transform:translate(max(-25vw,-150px),calc(var(--y) - 6px)) scale(1.85)}33%{transform:translate(max(-25vw,-150px),calc(var(--y) - 6px)) scale(1.7)}42%{transform:translate(max(-25vw,-150px),calc(var(--y) - 17px)) scale(1.7) rotate(-3deg)}50%,54%{opacity:1;transform:translate(max(-25vw,-150px),calc(var(--y) - 6px)) scale(1.7);animation-timing-function:cubic-bezier(.4,0,.2,1.12)}75%,100%{opacity:1;transform:translate(var(--x),112px) scale(1)}}
-.sc{position:absolute;z-index:4;left:0;right:0;top:calc(50% - 176px);height:230px;display:grid;justify-items:center;align-content:start;animation:centro 2.4s both}
+.splash .sc{position:absolute;z-index:4;left:0;right:0;top:calc(50% - 176px);height:230px;display:grid;justify-items:center;align-content:start;animation:centro 2.4s both}
 @keyframes centro{0%,63%{opacity:0;transform:translateY(-46px) scale(1.12);animation-timing-function:cubic-bezier(.5,0,.9,.6)}73%{opacity:1;transform:translateY(5px) scale(1.02,.97)}80%,100%{opacity:1;transform:none}}
-.sc svg{width:138px;height:117px}.sc img{width:120px;height:120px;object-fit:contain;margin-bottom:10px}.sc b{font:900 66px/1 'Big Shoulders Display',Impact,sans-serif;color:#fff;letter-spacing:.06em;margin-top:2px;text-align:center;padding:0 20px}.sc span{color:#c3cad6;font-weight:700;font-size:16px;margin-top:6px;text-align:center;padding:0 20px}
-.sc::before{content:'';position:absolute;left:50%;top:96px;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid #ffb45c;animation:golpeO .7s 1.76s ease-out both}
+.splash .sc svg{width:138px;height:117px}.splash .sc img{width:120px;height:120px;object-fit:contain;margin-bottom:10px}.splash .sc b{font:900 66px/1 'Big Shoulders Display',Impact,sans-serif;color:#fff;letter-spacing:.06em;margin-top:2px;text-align:center;padding:0 20px}.splash .sc span{color:#c3cad6;font-weight:700;font-size:16px;margin-top:6px;text-align:center;padding:0 20px}
+.splash .sc::before{content:'';position:absolute;left:50%;top:96px;width:40px;height:40px;margin:-20px;border-radius:50%;border:3px solid #ffb45c;animation:golpeO .7s 1.76s ease-out both}
 @keyframes golpeO{0%{opacity:0;transform:scale(.6)}8%{opacity:.85}100%{opacity:0;transform:scale(11)}}
 /* gimnasio con marca propia: solo su logo y su nombre */
 .splash.marca .sb,.splash.marca .si,.splash.marca .sc::before{display:none}.splash.marca .sc{top:calc(50% - 120px);animation:centroM .8s cubic-bezier(.2,.9,.3,1) both}@keyframes centroM{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-@media(max-height:480px){.sc{top:calc(50% - 150px)}.sc svg{width:92px;height:78px}.sc b{font-size:46px}.si{width:52px;height:52px;margin:-26px}@keyframes icono{0%,40%{opacity:0;transform:translate(var(--x),60px) scale(.6)}72%,100%{opacity:1;transform:translate(var(--x),84px)}}}
-@media(prefers-reduced-motion:reduce){.sb,.sc::before{display:none}.si,.sc{animation:none!important}.si{transform:translate(var(--x),112px)}}
+@media(max-height:480px){.splash .sc{top:calc(50% - 150px)}.splash .sc svg{width:92px;height:78px}.splash .sc b{font-size:46px}.splash .si{width:52px;height:52px;margin:-26px}@keyframes icono{0%,40%{opacity:0;transform:translate(var(--x),60px) scale(.6)}72%,100%{opacity:1;transform:translate(var(--x),84px)}}}
+@media(prefers-reduced-motion:reduce){.splash .sb,.splash .sc::before{display:none}.splash .si,.splash .sc{animation:none!important}.splash .si{transform:translate(var(--x),112px)}}
 
 /* estrellas de valoración y cajas de texto */
 .stars{display:inline-flex;gap:2px}.star{font-size:26px;line-height:1;padding:2px 3px;color:var(--line);min-width:36px;min-height:40px;transition:transform .1s,color .1s}.star.on{color:var(--warm);text-shadow:0 0 10px color-mix(in srgb,var(--warm) 55%,transparent)}.star:active{transform:scale(1.2)}
@@ -924,6 +924,8 @@ body[data-area=kine] .chip.on,body[data-area=nutri] .chip.on{color:var(--on-acc)
 .rj{display:grid;gap:10px;justify-items:start}.rj-t{font-size:17px}.rj p{margin:0}.rj-b{margin-top:2px;cursor:pointer;position:relative}.rj-b input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.rj-b:focus-within{outline:3px solid var(--acc);outline-offset:3px}.rj-b.va{opacity:.65}
 .rj-m{font-size:14.5px;line-height:1.45}.rj-m:empty{display:none}.rj-m.ok{font-weight:600}
 .inu input.leido{border-color:var(--ok,#3ecf8e);box-shadow:0 0 0 1px var(--ok,#3ecf8e)}
+.rj+.rj{margin-top:12px}.rj-f{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.rj-f .go{margin-top:0}.rj-d{width:100%}.rj-d summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}.rj-d summary::before{content:"";width:8px;height:8px;border-right:2px solid;border-bottom:2px solid;transform:rotate(-45deg);margin-right:10px;transition:transform .2s}.rj-d[open] summary::before{transform:rotate(45deg)}
+@media (prefers-reduced-motion:reduce){.rj-d summary::before{transition:none}}
 </style>
 <style>
 /* YUNQUE · Pulido para la tienda: guía viva, registro por pasos, entrenar sin buscar botones, tarjetas 3D limpias y contraste. Se carga al final. */
@@ -1647,6 +1649,7 @@ async function enviar(){
 }
 async function sync(){
  if(!ses||ses.demo)return;if(ses.solo)return;revisarHuawei();if(APP&&API){AndroidApp.guardarSesion(API,ses.token);if(RJ.n>0)leerReloj()}await enviar();const j=await api('pac_bajar');if(!j.ok)return;
+ const bq=blqNom(j.perfil&&j.perfil.nutri);if(bq){corta();msg=blqAviso(bq);if(EMB)view='mensajes';render();return}
  const pend=new Set(cola.map(x=>x.t==='r'?x.r.id:x.id));
  const loc=(D&&D.registros||[]).filter(r=>pend.has(r.id)),locM=(D&&D.mensajes||[]).filter(m=>pend.has(m.id));
  const antes=D?(D.mensajes||[]).length:0;
@@ -1726,7 +1729,7 @@ function render(){
 }
 function vEntrar(){return `<div class="welcome"><div class="hero">${TENEDOR}${bienvenida()}${CUCHILLO}</div><div class="serv"><b>YUNQUE Nutri</b>Tu pauta, tus recetas y tu nutri, en el bolsillo.</div></div>
  <form id="fEntrar" class="card" style="display:grid;gap:12px"><label>Código que te dio tu nutricionista<input name="codigo" placeholder="ABCDE-12345" autocapitalize="characters" autocomplete="off" required value="${esc(LS.get('codigo',''))}"></label><button class="btn p">Entrar</button></form>
- ${msg?`<p class="card" style="color:var(--acc)">${esc(msg)}</p>`:''}${API?'':'<p class="note">Esta app todavía no está conectada al servidor.</p>'}<p class="note">Tus datos los ve solo tu nutricionista.</p>
+ ${msg?`<p class="card" style="color:var(--acc)">${esc(msg)}</p>`:''}${API?'':'<p class="note">Esta app todavía no está conectada al servidor.</p>'}${blqHTML()}<p class="note">Tus datos los ve solo tu nutricionista.</p>
  <div class="card" style="text-align:center"><p class="mut" style="margin:0 0 10px">¿Todavía no tienes código? Mira cómo funciona.</p><button class="btn" data-demo="1" style="width:100%">Ver demo</button></div>`}
 
 const TENEDOR='<svg class="cub" viewBox="0 0 16 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M1.500 2h2v24h2.500V2h4v24H12.500V2h2v30c0 5-2.500 8-4.500 9.500V114a2 2 0 0 1-4 0V41.500C4 40 1.500 37 1.500 32z"/></svg>',CUCHILLO='<svg class="cub" viewBox="0 0 12 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="M3 2c5 3 7 18 7 38 0 9-1 14-2 18v56a2 2 0 0 1-5 0z"/></svg>';
@@ -1891,7 +1894,8 @@ function reporteIA(C){
   return {html:i=>`<div class="rep" data-repcaja="${K}" data-i="${i}">${dentro(i)}</div>`}}
 /*REP-FIN*/
 /* cada respuesta de la IA se puede reportar sin salir de la app; las que contesta el teléfono no son de la IA */
-const REP=reporteIA({srv:'https://script.google.com/macros/s/AKfycbwjfKZwHc1UYogMj3PMXvNcNf7LBbFqmwABpzxOP-Jen1FPNuPbLL6MEaqA7rhC-Loh/exec',asistente:'nutri',dev:()=>'ynp'+LS.get('dev',''),dato:i=>{const m=ia.msgs[i];return m&&m.r==='c'&&!m.loc?{t:(m.t+(m.menu?' · Menú: '+Object.values(m.menu.dias).map(o=>Object.values(o).map(id=>REC[id]?REC[id].n:'').join(', ')).join(' | '):'')).slice(0,900),y:m.rep}:null},marca:i=>{ia.msgs[i].rep=1;guardarIA()},toast:t=>toast(t),v:{l:'--line',m:'--mut',a:'--acc',t:'--ink'}});
+const REPSRV='https://script.google.com/macros/s/AKfycbwjfKZwHc1UYogMj3PMXvNcNf7LBbFqmwABpzxOP-Jen1FPNuPbLL6MEaqA7rhC-Loh/exec';
+const REP=reporteIA({srv:REPSRV,asistente:'nutri',dev:()=>'ynp'+LS.get('dev',''),dato:i=>{const m=ia.msgs[i];return m&&m.r==='c'&&!m.loc?{t:(m.t+(m.menu?' · Menú: '+Object.values(m.menu.dias).map(o=>Object.values(o).map(id=>REC[id]?REC[id].n:'').join(', ')).join(' | '):'')).slice(0,900),y:m.rep}:null},marca:i=>{ia.msgs[i].rep=1;guardarIA()},toast:t=>toast(t),v:{l:'--line',m:'--mut',a:'--acc',t:'--ink'}});
 const BUR=burbuja({nombre:'Nutri IA',svg:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2-2-7-1.500-7 4 0 4 3 8 5 8 1 0 1-.6 2-.6s1 .6 2 .6c2 0 5-4 5-8 0-5.500-5-6-7-4zM12 8c0-2 1-4 3-5"/></svg>',clave:'ynp-burbuja',abajo:84,hola:EMB?'Te armo el menú, pero no reemplazo a un nutricionista.':'Te ayudo, pero no reemplazo a tu nutri.',no:EMB?'Es una IA: no reemplaza a un nutricionista':'Es una IA: no reemplaza a tu nutri',pinta:d=>BUR.pinta(vAsistente(),d),alCerrar:()=>render(),vacio:()=>!(ia.ok&&(ia.msgs||[]).length),ocupado:()=>$('#toast').classList.contains('on')||!!(EMB&&EMB.ocupado())});
 const enChat=()=>view==='cocina'&&sub==='ia';
 /* dibuja el chat donde esté abierto: en la burbuja o en Cocina */
@@ -2145,14 +2149,34 @@ function curva(){const s=$('#svg');if(!s)return;
   g+=`<path d="M${x(0)} ${H-B}L${P.map((p,i)=>x(i)+' '+y(p.kg)).join('L')}L${x(P.length-1)} ${H-B}Z" fill="var(--pri)" opacity=".13"/><polyline points="${P.map((p,i)=>x(i)+','+y(p.kg)).join(' ')}" fill="none" stroke="var(--pri)" stroke-width="3" stroke-linejoin="round"/>`+P.map((p,i)=>`<circle cx="${x(i)}" cy="${y(p.kg)}" r="4.5" fill="var(--card)" stroke="var(--pri)" stroke-width="3"/>${i===0||i===P.length-1?`<text x="${x(i)}" y="${H-8}" text-anchor="${i?'end':'start'}" font-size="12" fill="currentColor" opacity=".6">${fmtF(p.f)}</text>`:''}`).join('');
   s.innerHTML=g};
  draw();if(window._ro)window._ro.disconnect();window._ro=new ResizeObserver(draw);window._ro.observe(s)}
+/* ---------- reportar un mensaje y bloquear a la nutricionista (Google Play lo pide cuando dos personas se escriben) ----------
+   Bloquear corta el enlace en este teléfono: no entran sus mensajes ni se le manda nada más. Se recuerda el código y el nombre, así un código nuevo suyo tampoco entra hasta desbloquearla. */
+const BLQ=()=>LS.get('bloq',[]),blqN=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),blqC=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const blqCod=c=>BLQ().find(x=>x.c&&x.c===blqC(c)),blqNom=n=>blqN(n)?BLQ().find(x=>blqN(x.n)===blqN(n)):null;
+const blqAviso=x=>'Bloqueaste a '+(x.n||'esta persona')+'. Para usar su código otra vez, toca «Desbloquear» más abajo.';
+const blqHTML=()=>BLQ().length?`<div class="card"><h2>Personas bloqueadas</h2>${BLQ().map((x,i)=>`<div class="li" style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span>${esc(x.n||'Nutricionista')}</span><button type="button" class="btn" data-desbloq="${i}">Desbloquear</button></div>`).join('')}</div>`:'';
+function corta(){ses=null;LS.set('ses',null);LS.set('datos',null);cola=[];LS.set('cola',[]);D=null;view='hoy';soloVa()}
+function bloquear(){const n=D&&D.perfil&&D.perfil.nutri||'',c=blqC(ses&&ses.c||LS.get('codigo',''));LS.set('bloq',BLQ().filter(x=>x.c!==c&&(!n||blqN(x.n)!==blqN(n))).concat({c,n,f:dia()}).slice(-30));LS.set('codigo','');corta();msg='';cerrar();render();scrollTo(0,0);toast('Bloqueaste a '+(n||'esta persona'))}
+const RMOT=[['ofensiva','Me ofende o me falta el respeto'],['acoso','Me acosa o me molesta'],['peligrosa','Me puede hacer daño'],['otro','Otro motivo']];
+let repM=null;
+function repAbre(id){const m=(D.mensajes||[]).find(x=>x.id===id);if(!m)return;repM=m;const n=D.perfil.nutri||'tu nutricionista';
+ modal(`<h2>Reportar este mensaje</h2><p class="mut" style="white-space:pre-wrap;overflow-wrap:anywhere">«${esc(m.t.slice(0,300))}»</p><p><b>¿Qué tiene de malo?</b></p><div style="display:grid;gap:8px">${RMOT.map(([k,t])=>`<button class="btn" data-repmsg="${k}" style="text-align:left">${t}</button>`).join('')}</div><p class="mut" style="margin-top:12px">Al equipo de YUNQUE le llega este mensaje, el nombre de ${esc(n)} y el motivo. Tu nombre no va.</p><button class="btn" data-cerrar="1">Cancelar</button>`)}
+async function repManda(k){const m=repM,t=(RMOT.find(x=>x[0]===k)||RMOT[3])[1],n=D.perfil.nutri||'';if(!m)return;document.querySelectorAll('[data-repmsg]').forEach(b=>b.disabled=true);
+ let j={ok:true};if(!ses.demo){const base={accion:'ia_reporte',texto:m.t.slice(0,900),dev:'ynp'+LS.get('dev','')},pide=async o=>{const x=new AbortController(),r=setTimeout(()=>x.abort(),25000);try{return await(await fetch(REPSRV,{method:'POST',body:JSON.stringify(Object.assign({},base,o)),signal:x.signal})).json()}catch(e){return{ok:false,error:'red'}}finally{clearTimeout(r)}};
+  j=await pide({asistente:'persona',motivo:k,nombre:n});/* servidor que aún no conoce «persona»: entra como reporte con la nota clara */
+  if(!j.ok&&j.error==='datos')j=await pide({asistente:'nutri',motivo:k==='acoso'?'ofensiva':k,nota:'NO ES LA IA. Mensaje de una persona: '+(n||'nutricionista')+'. Motivo: '+t})}
+ if(!j.ok){document.querySelectorAll('[data-repmsg]').forEach(b=>b.disabled=false);return toast(j.error==='limite'?'Ya mandaste varios reportes. Prueba en una hora.':'No se pudo mandar. Revisa tu señal y prueba otra vez.')}
+ $('#toast').classList.remove('on');if(!ses.demo)LS.set('repmsg',LS.get('repmsg',[]).concat(m.id).slice(-60));render();
+ modal(`<h2>Reporte enviado</h2><p>Lo vamos a revisar. ¿Quieres dejar de recibir mensajes de ${esc(n||'esta persona')}?</p><div class="row"><button class="btn p" data-bloq="1">Bloquear</button><button class="btn" data-cerrar="1">Ahora no</button></div>`)}
+function blqAbre(){const n=D.perfil.nutri||'tu nutricionista';modal(`<h2>Bloquear a ${esc(n)}</h2><p>En este teléfono dejas de recibir sus mensajes y su pauta, y no se le manda nada más de lo que registras. Lo que ya le habías compartido lo sigue teniendo.</p><p class="mut">Puedes desbloquearla cuando quieras en «Mi nutri».</p><div class="row"><button class="btn p" data-bloq="1">Bloquear</button><button class="btn" data-cerrar="1">Cancelar</button></div>`)}
 function vMiNutri(){return `<h1>Mi nutri</h1><div class="card"><h2>¿Tienes nutricionista?</h2><p class="mut">Con su código ves su pauta aquí, le mandas mensajes y puede seguir lo que registras. Es gratis para ti.</p>
  <form id="fEntrar" style="display:grid;gap:12px"><label>Código que te dio<input name="codigo" placeholder="ABCDE-12345" autocapitalize="characters" autocomplete="off" required value="${esc(LS.get('codigo',''))}"></label>
  ${(D.registros||[]).length?'<label class="li" style="font-size:16px;color:var(--ink);font-weight:500;border:0"><input type="checkbox" name="llevar"><span>Compartirle también lo que ya registré</span></label>':''}<button class="btn p">Entrar con mi código</button></form>${msg?`<p style="color:var(--acc);margin:12px 0 0">${esc(msg)}</p>`:''}</div>
- <div class="card"><h2>¿Eres nutricionista?</h2><p class="mut">Tienes un panel web para tus pacientes: fichas, pautas, agenda y mensajes.</p><a class="btn" href="https://yunquefit.github.io/nutri/" target="_blank" rel="noopener">Abrir el panel</a></div>`}
+ <div class="card"><h2>¿Eres nutricionista?</h2><p class="mut">Tienes un panel web para tus pacientes: fichas, pautas, agenda y mensajes.</p><a class="btn" href="https://yunquefit.github.io/nutri/" target="_blank" rel="noopener">Abrir el panel</a></div>${blqHTML()}`}
 function vMensajes(){if(SOLO())return vMiNutri();const M=D.mensajes||[];
  return `<h1>Mensajes</h1><p class="mut">Con ${esc(D.perfil.nutri||'tu nutricionista')}. No es para urgencias.</p>
- <div class="msgs card" style="min-height:200px">${M.length?M.map(x=>`<div class="bub${x.de==='pac'?' yo':''}">${esc(x.t)}<small>${esc(new Date(x.f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${cola.some(c=>c.id===x.id)?' · enviando…':''}</small></div>`).join(''):'<p class="mut">Escríbele a tu nutri si tienes dudas con tu pauta.</p>'}</div>
- <form id="fMsg" class="row"><input name="t" placeholder="Escribe un mensaje" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form>${EMB?'<p style="margin-top:18px"><button class="btn" data-desenlaza="1">Dejar de usar este código</button></p>':''}`}
+ <div class="msgs card" style="min-height:200px">${M.length?M.map(x=>`<div class="bub${x.de==='pac'?' yo':''}">${esc(x.t)}<small>${esc(new Date(x.f).toLocaleString('es-CL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${cola.some(c=>c.id===x.id)?' · enviando…':''}</small>${x.de==='pac'?'':LS.get('repmsg',[]).includes(x.id)?'<small>Reportado</small>':`<button type="button" class="rep-b" data-repabre="${esc(x.id)}" aria-label="Reportar este mensaje"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4h11l-2 4 2 4H6"/></svg>Reportar</button>`}</div>`).join(''):'<p class="mut">Escríbele a tu nutri si tienes dudas con tu pauta.</p>'}</div>
+ <form id="fMsg" class="row"><input name="t" placeholder="Escribe un mensaje" maxlength="600" required style="flex:1 1 200px"><button class="btn p">Enviar</button></form><div class="row" style="margin-top:18px">${EMB?'<button class="btn" data-desenlaza="1">Dejar de usar este código</button>':''}<button class="btn" data-bloqabre="1">Bloquear a ${esc(D.perfil.nutri||'mi nutri')}</button></div>`}
 
 /* ---------- eventos ---------- */
 /* sin señal, la foto que no carga deja ver la textura en vez del ícono de imagen rota */
@@ -2166,7 +2190,12 @@ document.addEventListener('click',e=>{
  else if(d.demosal)salirDemo();
  else if(d.datos&&EMB)EMB.datos();
  else if(d.ayer){const a=dia(mas(-1));(D.registros||[]).filter(r=>r.f===a&&r.tipo==='comida'&&r.kcal!=null).forEach(r=>{const{id,f,foto,...x}=r;registrar({...x},true)});render();enviar();toast('Listo: quedó igual que ayer')}
- else if(d.desenlaza){if(b.dataset.ya){ses=null;LS.set('ses',null);LS.set('datos',null);cola=[];LS.set('cola',[]);D=null;msg='';view='hoy';soloVa();render();scrollTo(0,0);toast('Volviste a tus propias metas')}else{b.dataset.ya=1;b.textContent='¿Seguro? Toca otra vez'}}
+ else if(d.repabre)repAbre(d.repabre);
+ else if(d.repmsg)repManda(d.repmsg);
+ else if(d.bloqabre)blqAbre();
+ else if(d.bloq){if(ses.demo){cerrar();toast('En la demo no se bloquea a nadie')}else bloquear()}
+ else if(d.desbloq){const L=BLQ(),x=L.splice(+d.desbloq,1)[0];LS.set('bloq',L);msg='';render();toast('Desbloqueaste a '+(x&&x.n||'esta persona'))}
+ else if(d.desenlaza){if(b.dataset.ya){corta();msg='';render();scrollTo(0,0);toast('Volviste a tus propias metas')}else{b.dataset.ya=1;b.textContent='¿Seguro? Toca otra vez'}}
  else if(d.cumple){recien=d.cumple;const x=ultimo(hoyR(),r=>r.tipo==='cumple'&&r.comida===d.cumple);registrar({tipo:'cumple',comida:d.cumple,ok:!(x&&x.ok)})}
  else if(d.vasos!=null)registrar({tipo:'agua',vasos:+d.vasos});
  else if(d.abrir)abrirEsc(d.abrir);
@@ -2219,9 +2248,9 @@ document.addEventListener('change',async e=>{const t=e.target;
 });
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target;
  if(f.id==='fPlato'){const q=f.q.value.replace(/\s+/g,' ').trim();/* lo de salud no viaja a la IA */if(IA_MED.test(q))return toast('Aquí escribe solo qué comida es. Lo de tu salud, con tu médico o nutricionista.');if(q)pedirPlato(q);return}
- if(f.id==='fEntrar'){const lleva=SOLO()&&f.llevar&&f.llevar.checked?(D.registros||[]).slice(-200):[];msg='Entrando…';const c=f.codigo.value;LS.set('codigo',c);render();const j=await api('pac_entrar',{codigo:c});
+ if(f.id==='fEntrar'){const lleva=SOLO()&&f.llevar&&f.llevar.checked?(D.registros||[]).slice(-200):[];msg='Entrando…';const c=f.codigo.value;LS.set('codigo',c);const bq=blqCod(c);if(bq){msg=blqAviso(bq);render();return}render();const j=await api('pac_entrar',{codigo:c});
   if(!j.ok){msg=ERR[j.error]||'No se pudo entrar.';render();return}
-  ses={token:j.token};LS.set('ses',ses);msg='';D={perfil:{nombre:j.nombre},pauta:null,registros:[],mensajes:[]};if(!EMB)history.replaceState(null,'',location.pathname);lleva.forEach(x=>cola.push({t:'r',r:x}));LS.set('cola',cola);if(EMB){view='hoy';EMB.enlace()}render();sync()}
+  ses={token:j.token,c:blqC(c)};LS.set('ses',ses);msg='';D={perfil:{nombre:j.nombre},pauta:null,registros:[],mensajes:[]};if(!EMB)history.replaceState(null,'',location.pathname);lleva.forEach(x=>cola.push({t:'r',r:x}));LS.set('cola',cola);if(EMB){view='hoy';EMB.enlace()}render();sync()}
  else if(f.id==='fLibre'){const tx=f.texto.value.trim();if(!tx)return;registrar({tipo:'comida',comida:f.comida.value,texto:tx,src:'libre'});toast('Guardado')}
  else if(f.id==='fPeso'){registrar({tipo:'peso',kg:+f.kg.value});toast('Peso guardado')}
  else if(f.id==='fBar')codigo(f.cod.value);
@@ -16191,7 +16220,7 @@ function vSet(first){
   ${paso('coach',first?'Tus datos (opcional)':'Tus datos',[p.name&&esc(p.name),p.bw&&esc(p.bw)+' kg'].filter(Boolean).join(', ')||'Nombre y peso',`
   <div class="g2"><label class="fl1">Nombre<input name="name" maxlength="30" value="${esc(p.name)}" placeholder="Ej: Juan"></label><label class="fl1">Peso corporal (kg)<input name="bw" inputmode="decimal" value="${esc(p.bw)}" placeholder="Ej: 78"></label></div>
   ${radios('sex',[['h','Hombre'],['m','Mujer']],p.sex)}`,'El peso corporal conecta la nutrición, el 1RM de calistenia y el índice DOTS.')}
-  ${first&&!st.consent?`<label class="tog box consent"><input type="checkbox" name="consent"> <span>Acepto la <button class="link" type="button" data-legal>política de privacidad</button> y autorizo que la app use mis datos de salud (peso y molestias) solo para personalizar mi plan.</span></label>`:''}
+  ${first&&!st.consent?`<label class="tog box consent"><input type="checkbox" name="consent"> <span>Acepto los <button class="link" type="button" data-legal>términos y la política de privacidad</button> y autorizo que la app use mis datos de salud (peso y molestias) solo para personalizar mi plan.</span></label>`:''}
   <button class="go big" type="submit">${first?'Crear mi plan':'Guardar cambios'}</button></form>
   ${first?'':`<section class="fis"><h2>Más opciones</h2><ul>${(p.eq||'gym')==='gym'?fiVa('equipo','¿Qué hay en tu gimnasio?','Tus rutinas usan solo esas máquinas','data-view="equipo"',nK+' equipos'):fiVa('equipo','¿Qué tienes en casa?',casaTiene(),'data-view="equipo"')}</ul></section>
   <div class="ajs">${aj('unit','Compartir mi rutina','Con un código, sin tus registros',`<p class="meta">Tu código copia tu configuración y cambios de ejercicios (no tus registros).</p><div class="row2"><input id="codeOut" readonly value="${esc(shareCode())}" aria-label="Código"><button class="ghost big" data-act="copy">Copiar</button></div>
@@ -18304,17 +18333,17 @@ function vReloj(){const r=st.rec[TODAY]||{},R=readiness(),ks=Object.keys(st.rec)
   const num=(k,l,u,min,max,step)=>`<label class="fl1">${l}<span class="inu"><input type="number" inputmode="decimal" name="${k}" min="${min}" max="${max}" step="${step}" value="${val(k)}"${RJ.v&&RJ.v[k]?' class="leido"':''} placeholder="—"><i>${u}</i></span></label>`;
   return `<h1 class="hi">Reloj y recuperación</h1><p class="lead">Tu reloj sabe cómo dormiste y cómo está tu pulso. Con eso YUNQUE te dice si hoy toca apretar o recuperar.</p>
   ${R?`<div class="box rdyc big ${R.lv[2]}"><div class="rdy-ring" style="--p:${R.s}"><b>${R.s}</b></div><div><b>${esc(R.lv[0])}</b><p>${esc(R.lv[1])}</p>${R.why.length?`<small>Porque ${esc(R.why.join(', '))}.</small>`:'<small>Todo en orden.</small>'}</div></div>`:''}
-  ${rjCaja()}
+  ${rjConecta()}${rjCaja()}
   <h2 class="h">Datos de hoy</h2><form id="recF" class="box form"><div class="g2">${num('sue','Horas de sueño','h',0,14,.1)}${num('fc','Pulso en reposo','lpm',30,120,1)}${num('hrv','Variabilidad del pulso (HRV)','ms',5,250,1)}<label class="fl1">Energía al despertar<select name="en"><option value="">—</option>${[[1,'1 · Muy baja'],[2,'2 · Baja'],[3,'3 · Normal'],[4,'4 · Buena'],[5,'5 · Excelente']].map(([v,n])=>`<option value="${v}"${+r.en===v?' selected':''}>${n}</option>`).join('')}</select></label></div>
   <p class="meta">También puedes escribirlos a mano. Con 3 días anotados, YUNQUE calcula tu promedio y te compara contigo mismo.</p><button class="go" type="submit">Guardar y calcular</button></form>
   ${ks.length?`<h2 class="h">Últimos días</h2><div class="tbl"><table><thead><tr><th>Día</th><th>Sueño</th><th>Pulso</th><th>HRV</th></tr></thead><tbody>${ks.reverse().map(d=>{const x=st.rec[d];return `<tr><td>${d.slice(8)}/${d.slice(5,7)}</td><td>${x.sue>0?x.sue+' h':'—'}</td><td>${x.fc>0?x.fc:'—'}</td><td>${x.hrv>0?x.hrv:'—'}</td></tr>`}).join('')}</tbody></table></div>`:''}
   <h2 class="h">Qué pantalla capturar</h2>
-  <div class="dvars"><div><b>Huawei</b><span>En Salud de Huawei: Sueño (el total de la noche) y Frecuencia cardíaca, donde dice «en reposo». Huawei no abre esos datos a apps como esta, por eso va con captura.</span></div><div><b>Apple Watch</b><span>En la app Salud del iPhone: Sueño, Frecuencia cardiaca en reposo y Variabilidad de la frecuencia cardiaca.</span></div><div><b>Samsung, Garmin, Xiaomi, Amazfit y otros</b><span>Las mismas pantallas en su app. La conexión automática todavía no está lista en YUNQUE.</span></div></div>
+  <div class="dvars"><div><b>Huawei</b><span>En Salud de Huawei: Sueño (el total de la noche) y Frecuencia cardíaca, donde dice «en reposo». Huawei no abre esos datos a apps como esta, por eso va con captura.</span></div><div><b>Apple Watch</b><span>En la app Salud del iPhone: Sueño, Frecuencia cardiaca en reposo y Variabilidad de la frecuencia cardiaca.</span></div><div><b>Samsung, Garmin, Xiaomi, Amazfit y otros</b><span>Las mismas pantallas en su app.</span></div></div>
   <p class="small">Estos datos se guardan solo en tu teléfono y sirven para ajustar tu entrenamiento; no son un diagnóstico médico.</p>`}
 document.addEventListener('submit',e=>{if(e.target.id!=='recF')return;e.preventDefault();const f=new FormData(e.target),o={};
   const rng=(k,a,b)=>{const v=parseFloat(String(f.get(k)||'').replace(',','.'));return v>=a&&v<=b?Math.round(v*10)/10:0};
   o.sue=rng('sue',0.5,14);o.fc=Math.round(rng('fc',30,120));o.hrv=Math.round(rng('hrv',5,250));o.en=+f.get('en')||0;
-  if(!o.sue&&!o.fc&&!o.hrv&&!o.en)return toast('Anota al menos un dato');st.rec[TODAY]=o;RJ={};const ks=Object.keys(st.rec).sort();while(ks.length>90)delete st.rec[ks.shift()];save();toast('Guardado');render(1)});
+  if(!o.sue&&!o.fc&&!o.hrv&&!o.en)return toast('Anota al menos un dato');{const v=st.rec[TODAY];if(v&&'a' in v&&['sue','fc','hrv'].every(k=>(v[k]||0)===(o[k]||0))){o.a=v.a;if(v.est)o.est=1}}st.rec[TODAY]=o;RJ={};const ks=Object.keys(st.rec).sort();while(ks.length>90)delete st.rec[ks.shift()];save();toast('Guardado');render(1)});
 /* ===== MOTOR DE DIBUJOS 2: equipos fijos, pies plantados y prensa sobre su riel ===== */
 const dist2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 /* dos huesos: dado el inicio a, el final t y largos L1 y L2, devuelve la articulación del medio más parecida a ref */
@@ -23099,6 +23128,58 @@ document.addEventListener('change',async e=>{if(e.target.id!=='rjF')return;const
     RJ={v,ok:L.length>0,msg:L.length?`Leí: ${L.join(' · ')}.${falta} Revisa que esté bien y toca «Guardar y calcular».`:`No encontré los datos en esa captura.${falta} Prueba con la pantalla donde sale el total de sueño o el pulso en reposo, o anótalos abajo.`}}
   catch(err){RJ={v:v0,msg:navigator.onLine===false||/baja|fetch|network|demora/i.test(String(err&&err.message))?'La primera vez el lector necesita internet para bajar sus piezas. Conéctate y prueba de nuevo, o anota los datos abajo.':'Este teléfono no pudo leer la captura. Anota los datos abajo: toma 20 segundos.'}}
   if(view==='reloj')render(1)});
+/* ===== CONEXIÓN AUTOMÁTICA: la APK 1.10 o más nueva (Android 14+) lee Health Connect y manda los datos crudos a yqReloj; aquí se calculan los días =====
+   Solo lectura y con permiso. Todo queda en st.rec de este teléfono; lo que la persona escribió a mano no se pisa. */
+const RELOJ_APPS={'com.sec.android.app.shealth':'Samsung Health','com.garmin.android.apps.connectmobile':'Garmin Connect','com.huami.watch.hmwatchmanager':'Zepp','com.xiaomi.wearable':'Mi Fitness','com.mi.health':'Mi Fitness','com.xiaomi.hm.health':'Zepp Life','com.google.android.apps.fitness':'Google Fit','com.fitbit.FitbitMobile':'Fitbit','com.ouraring.oura':'Oura','com.withings.wiscale2':'Withings','com.huawei.health':'Salud de Huawei','nl.appyhapps.healthsync':'Health Sync'};
+const rjApp=p=>RELOJ_APPS[p]||'la app de tu reloj';
+const rjFecha=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+/* d = {ses:[[inicio,fin,dormido,app]],rep:[[t,lpm,app]],vfc:[[t,ms,app]],pul:[[media hora,suma,n,app]]} → {fecha:{sue,fc,hrv,app,est}} · el sueño cuenta para el día en que se despierta, también si durmió de día por turno de noche */
+function relojDias(d){const o={},de=f=>o[f]=o[f]||{},med=a=>a.reduce((s,x)=>s+x,0)/a.length,noche={},G={};
+  for(const [i,f,du,app] of d.ses||[]){if(!(f>i)||f-i>16*36e5)continue;const k=rjFecha(f);((G[k]=G[k]||{})[app]=G[k][app]||[]).push([i,f,Math.min(du>0?du:f-i,f-i)])}
+  for(const k in G){let mejor=null;for(const app in G[k]){const u=[];for(const s of G[k][app].sort((a,b)=>b[2]-a[2]))if(!u.some(x=>Math.min(x[1],s[1])-Math.max(x[0],s[0])>.3*(s[1]-s[0])))u.push(s);   // la misma noche guardada dos veces cuenta una
+      const t=u.reduce((a,s)=>a+s[2],0);if(!mejor||t>mejor.t)mejor={t,app,u}}
+    const h=mejor.t/36e5;if(mejor.u[0][2]<2*36e5||h>14)continue;   // solo una siesta: ese día no se midió la noche
+    de(k).sue=Math.round(h*10)/10;o[k].app=mejor.app;noche[k]=mejor.u[0]}
+  for(const [t,v,app] of [...(d.rep||[])].sort((a,b)=>a[0]-b[0]))if(v>=30&&v<=120){const x=de(rjFecha(t));x.fc=Math.round(v);x.app=x.app||app}
+  // lo medido durmiendo es del día en que despierta, aunque haya sido antes de medianoche
+  const dia=t=>{for(const k in noche)if(t>=noche[k][0]&&t<=noche[k][1]+36e5)return [k,1];return [rjFecha(t),0]};
+  // sin pulso en reposo (Garmin no lo comparte): el promedio de media hora más bajo del día. No se mezcla con el otro: son medidas distintas
+  if(!(d.rep||[]).length){const P={};for(const [t,s,n,app] of d.pul||[]){if(n<3)continue;const k=dia(t)[0],v=s/n;if(v>=30&&v<=120&&(!P[k]||v<P[k][0]))P[k]=[v,app]}
+    for(const k in P)if(noche[k]){const x=de(k);x.fc=Math.round(P[k][0]);x.est=1}}
+  const V={};for(const [t,v,app] of d.vfc||[]){if(!(v>=5&&v<=250))continue;const [k,en]=dia(t);(V[k]=V[k]||[]).push([v,en,app])}
+  for(const k in V){const dn=V[k].filter(x=>x[1]),L=dn.length?dn:V[k],x=de(k);x.hrv=Math.round(med(L.map(y=>y[0])));x.app=x.app||L[0][2]}
+  return o}
+/* mezcla: un día automático se pone al día; en uno escrito a mano solo se llena lo que quedó vacío */
+function relojMezcla(D){let n=0;for(const k in D){if(k>TODAY)continue;const v=D[k],r=st.rec[k],q=r?{...r}:{en:0};let c=!r;
+    for(const z of ['sue','fc','hrv'])if(v[z]&&(!r||r.a||!(r[z]>0))&&q[z]!==v[z]){q[z]=v[z];c=true}
+    if(!c)continue;for(const z of ['sue','fc','hrv'])q[z]=q[z]||0;if(!r||r.a){q.a=v.app||'reloj';if(v.est)q.est=1;else delete q.est}st.rec[k]=q;n++}
+  const ks=Object.keys(st.rec).sort();while(ks.length>90)delete st.rec[ks.shift()];return n}
+const rjEstado=()=>{try{return window.AndroidApp&&typeof AndroidApp.saludEstado==='function'?JSON.parse(AndroidApp.saludEstado()):null}catch(e){return null}};
+let RJC={};
+function rjTrae(aviso){const e=rjEstado();if(!e||!e.hay||!e.dados)return false;if(RJC.va)return true;RJC={va:1,aviso};try{AndroidApp.saludLee(30)}catch(x){RJC={};return false}
+  setTimeout(()=>{if(RJC.va){RJC={msg:'Tu teléfono no contestó. Prueba de nuevo.'};if(view==='reloj')rjPinta()}},25000);return true}
+const rjPinta=()=>{const a=document.activeElement;if(!(a&&/INPUT|SELECT|TEXTAREA/.test(a.tagName)&&a.type!=='file'))render(1)};
+window.yqReloj=t=>{let o;try{o=typeof t==='string'?JSON.parse(t):t}catch(e){return}
+  if(o.t==='permiso'){if(o.dados){st.reloj={on:1};save();RJC={};rjTrae(1)}else RJC={no:1,msg:'No diste el permiso, así que YUNQUE no leyó nada. Si la pantalla del permiso no aparece, dalo desde Health Connect.'};if(view==='reloj')render(1);return}
+  if(o.t!=='datos')return;const D=relojDias(o.d||{}),dias=Object.keys(D),n=relojMezcla(D),h=D[TODAY],ap=(dias.sort().map(k=>D[k].app).filter(Boolean).pop())||'';
+  st.reloj={on:1,t:Date.now(),app:ap,n:dias.length};save();RJC={};
+  if(!dias.length)RJC.msg='';if(view==='reloj'||(n&&view==='hoy'))rjPinta();if(o.d&&dias.length&&n&&h&&view!=='reloj')toast('Tu reloj ya mandó los datos de hoy')};
+const RJ_PASOS=[['Samsung','Samsung Health → Ajustes → Health Connect.'],['Garmin','Garmin Connect → Más → Ajustes → Apps conectadas → Health Connect. Si no aparece, actualiza la app.'],['Xiaomi','Mi Fitness → Perfil → Datos de terceros → Health Connect.'],['Amazfit','Zepp → Perfil → Ajustes → Health Connect.'],['Huawei','No se conecta directo: usa la captura. La app Health Sync, que es de otra empresa y de pago, hace de puente.'],['Otros','Busca «Health Connect» en los ajustes de la app de tu reloj y activa sueño y pulso.']];
+const rjPasos=ab=>`<details class="rj-d"${ab?' open':''}><summary>Cómo activarlo en la app de tu reloj</summary><div class="dvars">${RJ_PASOS.map(([n,t])=>`<div><b>${n}</b><span>${t}</span></div>`).join('')}</div></details>`;
+function rjConecta(){const e=rjEstado();
+  if(!e){return window.AndroidApp&&!document.documentElement.dataset.tienda?`<section class="box rj"><b class="rj-t">Conecta tu reloj</b><p class="meta">Con la app nueva, tu sueño y tu pulso llegan solos a YUNQUE si tienes Samsung, Garmin, Xiaomi, Amazfit u otro reloj que use Health Connect.</p><button class="go rj-b" data-menu="upd">Buscar la app nueva</button></section>`:''}
+  if(!e.hay)return e.motivo==='android'?`<section class="box rj"><b class="rj-t">Conecta tu reloj</b><p class="meta">La conexión automática necesita Android 14 o más nuevo. En este teléfono usa una captura, aquí abajo.</p></section>`:'';
+  const R=st.reloj||{},va=RJC.va,msg=RJC.msg?`<p class="rj-m" role="status">${esc(RJC.msg)}</p>`:'';
+  if(!e.dados)return `<section class="box rj"><b class="rj-t">Conecta tu reloj</b><p class="meta">Tu sueño, tu pulso en reposo y la variabilidad llegan solos a YUNQUE. Sirve con Samsung, Garmin, Xiaomi, Amazfit y otros que usen Health Connect.</p>
+  <button class="go rj-b" data-rj="pide">Conectar mi reloj</button>${msg}${RJC.no?'<button class="ghost" data-rj="abre">Abrir Health Connect</button>':''}${rjPasos()}<p class="small">YUNQUE solo lee, y los datos quedan en tu teléfono.</p></section>`;
+  const r=st.rec[TODAY],hoy=r&&'a' in r?[r.sue>0&&'dormiste '+rjHM(r.sue),r.fc>0&&'pulso '+(r.est?'más bajo ':'en reposo ')+r.fc,r.hrv>0&&'variabilidad '+r.hrv+' ms'].filter(Boolean).join(' · '):'',hace=R.t?Math.round((Date.now()-R.t)/60000):0,cuando=!R.t?'':hace<2?'recién':hace<60?`hace ${hace} min`:hace<1440?`hace ${Math.round(hace/60)} h`:'hace más de un día';
+  return `<section class="box rj"><b class="rj-t">Reloj conectado</b>${R.n?`<p class="rj-m">${hoy?`Hoy: ${esc(hoy)}.`:'Todavía no hay datos de hoy.'} ${R.n===1?'Tienes 1 día':`Tienes ${R.n} días`} de ${esc(rjApp(R.app))}.</p>`:va?'':'<p class="rj-m">Falta un paso: la app de tu reloj todavía no comparte datos con Health Connect.</p>'}${r&&r.est&&hoy?'<p class="small">Tu reloj no comparte el pulso en reposo, así que YUNQUE usa tu media hora de pulso más bajo.</p>':''}${msg}
+  <div class="rj-f"><button class="go rj-b" data-rj="trae"${va?' disabled':''}>${va?'Leyendo…':'Actualizar'}</button><button class="ghost" data-rj="abre">Ver o quitar permisos</button></div>${cuando&&!va?`<p class="small">Actualizado ${cuando}. YUNQUE lo revisa cada vez que abres la app.</p>`:''}${R.n?'':rjPasos(1)}${e.dados<e.total?'<p class="small">Diste solo algunos permisos: lo que falte puedes anotarlo a mano.</p>':''}</section>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rj]');if(!b)return;const k=b.dataset.rj;if(k==='pide'){RJC={};AndroidApp.saludPide()}else if(k==='abre')AndroidApp.saludAbre();else if(k==='trae'){rjTrae(1);render(1)}});
+/* al abrir la app y al volver a ella: si ya hay permiso, trae lo nuevo sin pedir nada (a lo más cada 10 minutos) */
+const rjSolo=()=>{if(document.hidden)return;const e=rjEstado();if(!e||!e.hay)return;if(!e.dados){if(st.reloj&&st.reloj.on){st.reloj={};save();if(view==='reloj')rjPinta()}return}
+  if(!(st.reloj||{}).on){st.reloj={on:1};save()}if(Date.now()-(st.reloj.t||0)>6e5||(view==='reloj'&&!st.reloj.n))rjTrae()};
+setTimeout(rjSolo,2500);document.addEventListener('visibilitychange',()=>setTimeout(rjSolo,600));
 const M3D=(()=>{
 const ml=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],ad=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sb=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
   dt=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
@@ -23758,12 +23839,14 @@ function legalHtml(){const mail=LEGAL.email?`<b>${esc(LEGAL.email)}</b>`:'el cor
   return `<h2 class="h">Política de privacidad</h2><p class="meta">Última actualización: ${LEGAL.updated}. Responsable: ${esc(LEGAL.owner)}, ${esc(LEGAL.city)}. Contacto: ${mail}.</p>
   <p><b>Qué datos usamos.</b> Tu registro y perfil (nombre, celular, peso, estatura, edad, objetivo), tus entrenamientos y marcas, tus turnos, lo que registras de comida y las molestias que marcas en Kine. Las molestias y el peso son datos de salud: en Chile la ley los considera datos sensibles, y solo los tratamos con tu consentimiento expreso.</p>
   <p><b>Para qué.</b> Solo para armar y ajustar tu rutina, tu nutrición y tus estadísticas. No vendemos datos, no hacemos publicidad con ellos y no los usamos para otros fines.</p>
+  <p><b>Datos de tu reloj.</b> Son opcionales. Si conectas tu reloj en la app de Android, YUNQUE lee de Health Connect tu sueño, tu pulso en reposo, la variabilidad del pulso y el pulso del día, solo para decirte si hoy conviene entrenar fuerte, suave o descansar. Solo lee: no escribe ni borra nada. Si eliges una captura de pantalla, se lee dentro del teléfono. Estos datos quedan en tu teléfono, no se envían a nuestro servidor ni a tu gimnasio, no se venden y no se usan para publicidad. Puedes quitar el permiso cuando quieras en Health Connect.</p>
   <p><b>Dónde se guardan.</b> En tu teléfono, salvo lo que se explica en el punto siguiente. Si borras la app o sus datos, se borran.</p>
-  <p><b>Cuándo salen de tu teléfono.</b> Solo cuando tú lo pides: al escanear un código de barras se envía ese número a Open Food Facts; al analizar una foto de comida, la imagen y lo que escribas para corregirla van a un servicio de inteligencia artificial (Gemini de Google o Claude de Anthropic) solo para decir qué es y qué tiene; nosotros no la guardamos, pero el proveedor puede usarla según sus propios términos; al conversar con Personal Trainer IA, lo que escribes, tu meta, tu nivel y la lista de ejercicios que puedes hacer van a Gemini, de Google, para armar la rutina, sin tu nombre, tu RUT ni tus molestias, y el proveedor puede guardarlo y revisarlo según sus propios términos, así que no escribas datos personales; al suscribirte, tu correo y el plan que eliges van a nuestro servidor y a Mercado Pago, que procesa el pago (YUNQUE nunca ve tu tarjeta); al pedirle un menú a Nutri IA, lo que escribes, los nombres de tus comidas y las recetas posibles van a Gemini, de Google, en las mismas condiciones (lo que no comes, tus calorías y tu peso se quedan en el teléfono); Kine IA funciona dentro del teléfono y no envía nada; si entras con el código de tu nutricionista, ella ve lo que registras en Nutri y los mensajes que le mandas; si aceptas compartir tu avance con tu kinesiólogo, él ve los ejercicios que marcas, tu dolor y tu comentario; si reportas una respuesta de la IA, nos llega esa respuesta y el motivo, sin tu nombre ni lo que escribiste; al abrir un video se abre YouTube; y al compartir un informe o rutina, el código viaja por donde tú lo envíes.</p>
+  <p><b>Cuándo salen de tu teléfono.</b> Solo cuando tú lo pides: al escanear un código de barras se envía ese número a Open Food Facts; al analizar una foto de comida, la imagen y lo que escribas para corregirla van a un servicio de inteligencia artificial (Gemini de Google o Claude de Anthropic) solo para decir qué es y qué tiene; nosotros no la guardamos, pero el proveedor puede usarla según sus propios términos; al conversar con Personal Trainer IA, lo que escribes, tu meta, tu nivel y la lista de ejercicios que puedes hacer van a Gemini, de Google, para armar la rutina, sin tu nombre, tu RUT ni tus molestias, y el proveedor puede guardarlo y revisarlo según sus propios términos, así que no escribas datos personales; al suscribirte, tu correo y el plan que eliges van a nuestro servidor y a Mercado Pago, que procesa el pago (YUNQUE nunca ve tu tarjeta); al pedirle un menú a Nutri IA, lo que escribes, los nombres de tus comidas y las recetas posibles van a Gemini, de Google, en las mismas condiciones (lo que no comes, tus calorías y tu peso se quedan en el teléfono); Kine IA funciona dentro del teléfono y no envía nada; si entras con el código de tu nutricionista, ella ve lo que registras en Nutri, lo que respondes en su cuestionario (como tu fecha de nacimiento y tu sexo) y los mensajes que le mandas; si aceptas compartir tu avance con tu kinesiólogo, él ve los ejercicios que marcas, tu dolor y tu comentario; si reportas una respuesta de la IA, nos llega esa respuesta y el motivo, sin tu nombre ni lo que escribiste; al abrir un video se abre YouTube; y al compartir un informe o rutina, el código viaja por donde tú lo envíes.</p>
   <p><b>Tus derechos.</b> Puedes acceder a tus datos, corregirlos, eliminarlos, oponerte a su uso y llevártelos (portabilidad). Para verlos o corregirlos usa Ajustes; para borrarlos, mira «Borrar tu cuenta y tus datos» más abajo; para llevártelos, copia tu código de respaldo abajo. Si tienes dudas escribe a ${mail}. También puedes reclamar ante la Agencia de Protección de Datos Personales.</p>
   <p><b>Edad.</b> YUNQUE es para personas de 16 años o más. Menores de 18 deben usarla con autorización de su madre, padre o tutor.</p>
   <h2 class="h">Seguridad</h2><ul class="hist"><li>Tus entrenamientos, comidas y molestias no se envían a servidores de YUNQUE, salvo que tú los compartas con un profesional.</li><li>Protege tu teléfono con clave o huella: quien lo desbloquee puede ver la app.</li><li>Los códigos de informe y rutina no están cifrados: compártelos solo con profesionales de confianza.</li><li>La app no pide permisos de contactos, ubicación ni micrófono. La cámara solo se usa si eliges sacar una foto.</li></ul>
   <h2 class="h">Aviso de salud</h2><p>YUNQUE no es un dispositivo médico y no diagnostica, trata, cura ni previene ninguna enfermedad. La kinesiología y la nutrición de la app son guías generales de prevención. Ante dolor, lesión, embarazo o cualquier condición de salud, consulta con un médico, kinesiólogo o nutricionista antes de entrenar o cambiar tu alimentación.</p>
+  <h2 class="h">Trato entre personas</h2><p>Si le escribes a tu nutricionista o apareces en el ranking de tu gimnasio, trata a los demás con respeto. No se permite insultar, amenazar, acosar, discriminar, mandar contenido sexual o violento, hacerse pasar por otra persona ni compartir datos de otros. Puedes reportar un mensaje, un apodo o un plan, y bloquear a quien lo escribió, en la misma pantalla donde lo ves. Al reportar nos llega lo reportado, el nombre de quien lo escribió y el motivo; tu nombre no va. Podemos quitar el apodo o cerrar el acceso de quien no cumpla.</p>
   <h2 class="h">Términos de la suscripción</h2><p>Los primeros 30 días incluyen YUNQUE PRO gratis en el gym. Nutri y Kine tienen 7 días gratis que parten cuando tú los activas; no pedimos tarjeta y no se cobran solos. Después, PRO cuesta ${esc(PAGO.precio)} al mes, o $39.990 al año (el primer año, $33.990). El plan mensual se renueva cada mes hasta que lo canceles, en la app o en Mercado Pago, y mantienes PRO hasta el fin del período pagado. El plan anual se paga una sola vez y no se renueva solo. El plan gratis siempre incluye la rutina, el registro de series, el temporizador, la biblioteca de ejercicios, marcar tus molestias, las señales de alerta y la pauta que te mande tu nutricionista o tu kinesiólogo.</p>`}
 function vLegal(){return `<h1 class="hi">Privacidad y seguridad</h1><p class="lead">Cómo cuidamos tus datos, explicado en simple.</p>${legalHtml()}
   ${st.p?`<h2 class="h">Tu respaldo de datos</h2><div class="box"><p class="meta">Guárdate este enlace (por ejemplo, mándatelo por WhatsApp). Contiene tu plan y tu historial completo, y sirve para pasarlos a otro teléfono.</p>${shareBox('B',{p:st.p,log:st.log,nut:st.nut,joints:st.joints,custom:st.custom,prog:st.prog},{intro:'Mi respaldo de YUNQUE'})}<p class="tl">Restaurar un respaldo</p>${importBox('B','Pega el enlace o escribe el código del respaldo')}</div>`:''}
@@ -23833,7 +23916,7 @@ function vReg(){return `<div class="reg"><svg class="reg-logo" viewBox="60 60 40
   <form id="regF" class="form box"><label class="fl1">Tu nombre<input name="name" maxlength="30" autocomplete="given-name" required placeholder="Ej: Braulio"></label>
   <label class="fl1">Tu celular<input name="phone" inputmode="tel" autocomplete="tel" required placeholder="+56 9 1234 5678"></label>
   <label class="fl1">Tu edad<input name="age" type="number" inputmode="numeric" min="5" max="110" required placeholder="Ej: 30"></label>
-  <label class="tog consent"><input type="checkbox" name="consent"> <span>Acepto la <button class="link" type="button" data-legal>política de privacidad</button> y autorizo que la app use mis datos, incluidos los de salud (peso y molestias), solo para personalizar mi plan.</span></label>
+  <label class="tog consent"><input type="checkbox" name="consent"> <span>Acepto los <button class="link" type="button" data-legal>términos y la política de privacidad</button> y autorizo que la app use mis datos, incluidos los de salud (peso y molestias), solo para personalizar mi plan.</span></label>
   <button class="go big" type="submit">Registrarme</button></form><p class="small">Tu registro queda guardado en este teléfono. Puedes cambiar tus datos cuando quieras en Ajustes.</p></div>`}
 document.addEventListener('submit',e=>{if(e.target.id!=='regF')return;e.preventDefault();const f=new FormData(e.target),name=String(f.get('name')||'').trim().slice(0,30),ph=phoneOk(f.get('phone'));
   if(name.length<2)return toast('Escribe tu nombre');if(!ph)return toast('Revisa tu celular. Si no es de Chile, parte con + y el código de tu país');if(f.get('consent')!=='on')return toast('Para continuar acepta la política de privacidad');
@@ -23892,8 +23975,8 @@ function vGuia(){return `<h1 class="hi">Cómo funciona YUNQUE</h1><p class="lead
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gjump]');if(!a)return;e.preventDefault();const t=document.getElementById('g-'+a.dataset.gjump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* ===== ACTUALIZACIÓN AUTOMÁTICA Y IA GRATUITA PARA LA FOTO DEL PLATO ===== */
 const SITE='https://yunquefit.github.io/';
-const WEBV=202612311; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
-if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.36: en Nutri, la foto de lo que comes ahora ve platos y jugos, y te dice qué tienen'),1200);st.webV=WEBV;
+const WEBV=202612313; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
+if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.39: conecta tu reloj en Reloj y recuperación. También puedes reportar o bloquear a quien te moleste'),1200);st.webV=WEBV;
 const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; /* URL del servidor de Google Apps Script con Gemini (ver yunque-ia.gs). Vacío = foto con IA desactivada fuera de Claude */
 const apkCode=()=>{const m=navigator.userAgent.match(/YunqueApp\/(\d+)/);return m?+m[1]:0};
 async function checkUpdate(){const cur=apkCode();if(!cur||!navigator.onLine)return;
@@ -23912,7 +23995,7 @@ async function iaPlato(img){if(sampleFn)return sampleFn.json(FOOD_PROMPT,{images
     if(!j.ok)throw{code:j.error==='limite'?'rate_limited':'ia'};return j}finally{clearTimeout(t)}}
 const FOOD_PROMPT='Eres nutricionista deportivo en Chile. Mira la foto de comida y estima cada alimento visible con su porción. Responde solo JSON con esta forma: {"items":[{"n":"nombre del alimento en español","g":gramos estimados,"kcal":calorías,"p":proteína en g,"c":carbohidratos en g,"f":grasa en g}],"nota":"una frase corta sobre qué tan segura es la estimación"}. Si en la foto no hay comida, responde {"items":[],"nota":"No se ve comida en la foto"}.';
 /* ===== MENÚS LATERALES: logo = entrenar (izquierda) · Más = cuenta y ajustes (derecha) ===== */
-const APPV='1.38';
+const APPV='1.39';
 const ICO={
  gimnasios:'M4 20V8l8-4 8 4v12M2.500 20h19M9 20v-5h6v5M8.500 11h.1M12 11h.1M15.500 11h.1',gdesc:'M12 3a6 6 0 0 0-3.500 10.900V17h7v-3.100A6 6 0 0 0 12 3zM9.500 20.500h5',
  crear:'M12 5v14M5 12h14',equipo:'M4 20V9h16v11M4 9l8-5 8 5M8 20v-6h8v6M8 17h8',coachia:'M4 5h16v11H10l-4 4v-4H4zM8 9h8M8 12h5',maq:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z',wod:'M12 8v5l3 2M9 2h6M12 4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',
@@ -24515,7 +24598,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vb],[data-
     if (!gym) { avisar('Primero marca tu asistencia con el QR de tu gimnasio. Después podrás enlazarte con tu profesional.'); return { ok: false, error: 'sin_gimnasio' }; }
     const u = await unirse(gym, yo); if (!u.ok) return u;
     const r = await api('enlazar', { codigo });
-    if (r.ok) { guardarPro(r.profesional); avisar('Quedaste enlazado con ' + r.profesional.nombre + '. Ahora puede enviarte rutinas y planes.'); setTimeout(() => abrirProfesionales(), 600); }
+    if (r.ok) { const y = bloq(); y.pros = y.pros.filter(n => n !== r.profesional.nombre); guardarBloq(y); guardarPro(r.profesional); avisar('Quedaste enlazado con ' + r.profesional.nombre + '. Ahora puede enviarte rutinas y planes.'); setTimeout(() => abrirProfesionales(), 600); }
     else avisar(r.error === 'codigo' ? 'Ese código no existe en tu gimnasio.' : r.error === 'red' ? 'Sin señal: inténtalo cuando tengas internet.' : 'No se pudo enlazar.');
     return r;
   }
@@ -24567,13 +24650,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vb],[data-
     const pl = planes();
     for (const x of r.envios) {
       const quien = x.de ? x.de.nombre : 'Tu profesional', cont = String(x.contenido || '').replace(/^'/, '');
+      if (bloq().pros.includes(quien)) continue; // bloqueado: no entra nada suyo
       if (x.tipo === 'rutina') {
         try { const rr = importRoutine(cont); avisar(quien + ' te envió una rutina: ' + x.titulo + '. Ya está en tus rutinas.'); if (rr && typeof save === 'function') save(); }
         catch (e) { pl.push({ fecha: x.fecha, de: quien, titulo: x.titulo + ' (código de rutina)', texto: cont }); }
       } else pl.push({ fecha: x.fecha, de: quien, rol: x.de ? x.de.rol : '', titulo: x.titulo, texto: cont });
     }
     guardarPlanes(pl);
-    if (r.envios.some(x => x.tipo === 'plan')) setTimeout(() => abrirProfesionales('planes'), 800);
+    if (r.envios.some(x => x.tipo === 'plan' && !(x.de && bloq().pros.includes(x.de.nombre)))) setTimeout(() => abrirProfesionales('planes'), 800);
     return r;
   }
 
@@ -24582,21 +24666,27 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vb],[data-
     const r = e.gym ? await api('pros') : { ok: false, error: 'sin_gimnasio' };
     if (r.ok) await actualizarMisPros();
     const enl = (E().pros || []).map(x => x.id);
-    const tarjeta = p => `<div class="item" style="align-items:flex-start"><span style="display:flex;gap:10px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">` : '<span style="width:52px;height:52px;border-radius:50%;background:var(--line,#2a303c);display:grid;place-items:center;font-size:22px">👤</span>'}
+    const tarjeta = p => `<div class="item" style="display:block"><span style="display:flex;gap:10px">${p.foto ? `<img src="${esc(p.foto)}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">` : '<span style="width:52px;height:52px;flex:none;border-radius:50%;background:var(--line,#2a303c);display:grid;place-items:center;font-size:22px">👤</span>'}
       <span><b>${esc(p.nombre)}</b><small>${esc(ROLN[p.rol] || p.rol)}${p.especialidad ? ' · ' + esc(p.especialidad) : ''}</small>${enl.includes(p.id) ? '<small style="color:var(--ok,#2fbf71)">Enlazado contigo</small>' : ''}</span></span>
-      <span class="fila" style="margin:0;justify-content:flex-end">${p.whatsapp ? `<a class="btn" href="https://wa.me/${esc(p.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line,#2a303c);border-radius:10px;color:inherit;text-decoration:none">WhatsApp</a>` : ''}
+      <span class="fila" style="margin:10px 0 0">${p.whatsapp ? `<a class="btn" href="https://wa.me/${esc(p.whatsapp.replace(/\D/g, ''))}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid var(--line,#2a303c);border-radius:10px;color:inherit;text-decoration:none">WhatsApp</a>` : ''}
       ${enl.includes(p.id) ? `<button data-comp="${esc(p.id)}">Compartir mi avance</button><button data-quitar="${esc(p.id)}">Quitar enlace</button>` : ''}</span></div>`;
-    const pl = planes().slice().reverse();
+    const bp = bloq().pros, pl = planes().filter(x => !bp.includes(x.de)).reverse();
     caja.innerHTML = `<h2>Mis profesionales</h2>
       ${!e.gym ? '<p>Primero marca tu asistencia con el QR de tu gimnasio. Después verás aquí a sus profesionales.</p>' : r.ok ? (r.profesionales.length ? r.profesionales.map(tarjeta).join('') : '<p>Tu gimnasio aún no tiene profesionales en YUNQUE.</p>') : '<p>Sin conexión: muestro los que ya tenías.</p>' + (e.pros || []).map(tarjeta).join('')}
       <label style="display:block;margin-top:12px;font-weight:700" for="yqc-cod">¿Tu profesional te dio un código?</label>
       <div class="fila" style="margin-top:6px"><input type="text" id="yqc-cod" placeholder="YQC-ENLACE-XXXXXX" autocapitalize="characters" style="flex:1;min-width:180px"><button class="si" data-enl>Enlazar</button></div>
-      <details ${vista === 'planes' ? 'open' : ''}><summary>Planes e indicaciones recibidas (${pl.length})</summary>${pl.length ? pl.map(x => `<div class="item" style="display:block"><b>${esc(x.titulo)}</b><small>${esc(x.de)} · ${esc(String(x.fecha).slice(0, 10))}</small><p style="white-space:pre-wrap;color:inherit">${esc(x.texto)}</p></div>`).join('') : '<p>Aún no recibes planes.</p>'}</details>
+      <details ${vista === 'planes' ? 'open' : ''}><summary>Planes e indicaciones recibidas (${pl.length})</summary>${pl.length ? pl.map((x, i) => `<div class="item" style="display:block"><b>${esc(x.titulo)}</b><small>${esc(x.de)} · ${esc(String(x.fecha).slice(0, 10))}</small><p style="white-space:pre-wrap;color:inherit">${esc(x.texto)}</p><button data-rplan="${i}" aria-label="Reportar ${esc(x.titulo)}">Reportar o bloquear</button></div>`).join('') : '<p>Aún no recibes planes.</p>'}</details>
+      ${bp.length ? `<details><summary>Bloqueados (${bp.length})</summary>${bp.map(n => `<div class="item"><span>${esc(n)}</span><button data-despro="${esc(n)}">Desbloquear</button></div>`).join('')}</details>` : ''}
       <p class="yqc-chico">Tus profesionales solo ven los datos que tú decides compartir. Puedes retirar el permiso en Privacidad.</p>
       <div class="fila"><button data-cerrar>Cerrar</button></div>`;
     const todos = (r.ok ? r.profesionales : []).concat(e.pros || []);
     caja.querySelector('[data-cerrar]').onclick = () => f.remove();
     caja.querySelector('[data-enl]').onclick = () => { const c = caja.querySelector('#yqc-cod').value; f.remove(); enlazarConCodigo(c); };
+    caja.querySelectorAll('[data-rplan]').forEach(b => b.onclick = () => { const x = pl[+b.dataset.rplan], pro = todos.find(p => p.nombre === x.de && enl.includes(p.id)); f.remove();
+      abrirReporte({ tipo: 'plan', que: 'Plan de un profesional', nombre: x.de, texto: x.titulo + '\n' + x.texto, titulo: 'Reportar este plan', tapar: 'Bloquear a ' + x.de, vuelve: () => abrirProfesionales('planes'),
+        bloquear: async () => { const y = bloq(); y.pros = y.pros.filter(n => n !== x.de).concat(x.de).slice(-50); guardarBloq(y);
+          if (pro) { const z = await api('desenlazar', { pro: pro.id }); if (z.ok) { const s2 = E(); s2.pros = (s2.pros || []).filter(p => p.id !== pro.id); guardar(s2); } else avisar('Quedó bloqueado en este teléfono. Para que deje de ver tus datos, quita el enlace cuando tengas señal.'); } } }); });
+    caja.querySelectorAll('[data-despro]').forEach(b => b.onclick = () => { const y = bloq(); y.pros = y.pros.filter(n => n !== b.dataset.despro); guardarBloq(y); f.remove(); abrirProfesionales(); });
     caja.querySelectorAll('[data-comp]').forEach(b => b.onclick = async () => { const p = todos.find(x => x.id === b.dataset.comp); b.disabled = true; f.remove(); await compartirAvance(p); });
     caja.querySelectorAll('[data-quitar]').forEach(b => b.onclick = async () => {
       if (b.dataset.seguro !== '1') { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Toca de nuevo'; return; }
@@ -24630,23 +24720,52 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vb],[data-
     return { ok: true, enviados: total };
   }
 
+  /* ---------- Reportar o bloquear a otra persona (Google Play lo pide donde se ve algo escrito por otros) ----------
+     Bloquear queda en este teléfono: en el ranking se oculta el apodo; a un profesional se le quita el enlace y sus planes dejan de verse. */
+  const MOT = [['ofensiva', 'Me ofende o falta el respeto'], ['acoso', 'Me acosa o me molesta'], ['peligrosa', 'Me puede hacer daño'], ['otro', 'Otro motivo']];
+  const bloq = () => { const b = E().bloq || {}; return { apodos: b.apodos || [], pros: b.pros || [] }; };
+  const guardarBloq = b => { const e = E(); e.bloq = b; guardar(e); };
+  async function reportar(o, k) {
+    const base = { motivo: k, texto: String(o.texto).slice(0, 900), dev: 'yqc' + String(E().id || '').slice(0, 20) };
+    let r = await api('ia_reporte', Object.assign({ asistente: o.tipo, nombre: o.nombre || '' }, base));
+    /* servidor que aún no conoce estos tipos: entra igual, con la nota clara */
+    if (!r.ok && r.error === 'datos') r = await api('ia_reporte', Object.assign({}, base, { asistente: 'gym', motivo: k === 'acoso' ? 'ofensiva' : k, nota: 'NO ES LA IA. ' + o.que + (o.nombre ? ' de ' + o.nombre : '') + '. Motivo: ' + MOT.find(x => x[0] === k)[1] }));
+    return r;
+  }
+  /* o = { tipo, que, nombre, texto, titulo, tapar, bloquear() , vuelve() } */
+  function abrirReporte(o) {
+    const f = modal(`<h2>${esc(o.titulo)}</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">«${esc(String(o.texto).slice(0, 240))}»</p><p><b>¿Qué tiene de malo?</b></p><div style="display:grid;gap:8px">${MOT.map(([k, t]) => `<button data-mot="${k}" style="text-align:left">${t}</button>`).join('')}</div>
+      <p class="yqc-chico">Al equipo de YUNQUE le llega esto y el motivo. Tu nombre no va.</p><p data-msg role="status"></p>
+      <div class="fila"><button data-tapa>${esc(o.tapar)}</button><button data-cerrar>Cancelar</button></div>`), c = f.querySelector('.yqc');
+    const fin = () => { f.remove(); if (o.vuelve) o.vuelve(); };
+    c.querySelector('[data-cerrar]').onclick = fin;
+    c.querySelector('[data-tapa]').onclick = async b => { b.target.disabled = true; await o.bloquear(); fin(); };
+    c.querySelectorAll('[data-mot]').forEach(b => b.onclick = async () => {
+      c.querySelectorAll('[data-mot]').forEach(x => x.disabled = true); const r = await reportar(o, b.dataset.mot), m = c.querySelector('[data-msg]');
+      if (r.ok) { c.querySelectorAll('[data-mot]').forEach(x => x.remove()); m.textContent = 'Reporte enviado. Lo vamos a revisar.'; c.querySelector('[data-cerrar]').textContent = 'Cerrar'; }
+      else { c.querySelectorAll('[data-mot]').forEach(x => x.disabled = false); m.textContent = r.error === 'limite' ? 'Ya mandaste varios reportes. Prueba en una hora.' : 'No se pudo mandar. Revisa tu señal y prueba otra vez.'; }
+    });
+  }
+
   /* ---------- Ranking y desafíos del gimnasio (opcional, con apodo) ---------- */
   async function abrirRanking() {
     const f = modal('<h2>Ranking del gimnasio</h2><p>Cargando…</p>'), caja = f.querySelector('.yqc');
     if (!E().gym || !E().llave) { caja.innerHTML = '<h2>Ranking del gimnasio</h2><p>Primero marca tu asistencia con el QR de tu gimnasio. Después podrás ver el ranking y los desafíos.</p><div class="fila"><button data-cerrar>Cerrar</button></div>'; caja.querySelector('[data-cerrar]').onclick = () => f.remove(); return; }
-    const r = await api('ranking');
+    const r = await api('ranking'), oc = bloq().apodos;
     if (!r.ok) { caja.innerHTML = `<h2>Ranking del gimnasio</h2><p>${r.error === 'red' ? 'Sin conexión. El ranking necesita internet.' : 'No se pudo cargar.'}</p><div class="fila"><button data-cerrar>Cerrar</button></div>`; caja.querySelector('[data-cerrar]').onclick = () => f.remove(); return; }
     const barra = (a, b) => `<span style="display:block;height:8px;border-radius:9px;background:var(--line,#2a303c);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100, Math.round(a / b * 100))}%;background:var(--acc,#e63946)"></i></span>`;
-    const des = r.desafios.map(d => `<div class="item" style="display:block"><b>${esc(d.titulo)}</b><small>${d.mio >= d.meta ? '¡Logrado! ' : ''}${Math.min(d.mio, d.meta)} de ${d.meta} ${d.tipo === 'semanas' ? 'semanas con 3 visitas' : 'visitas'} · hasta el ${esc(d.hasta.slice(8, 10) + '/' + d.hasta.slice(5, 7))}</small>${barra(d.mio, d.meta)}${d.logrado.length ? `<small>Ya lo lograron: ${d.logrado.map(esc).join(', ')}</small>` : ''}</div>`).join('');
+    const des = r.desafios.map(d => `<div class="item" style="display:block"><b>${esc(d.titulo)}</b><small>${d.mio >= d.meta ? '¡Logrado! ' : ''}${Math.min(d.mio, d.meta)} de ${d.meta} ${d.tipo === 'semanas' ? 'semanas con 3 visitas' : 'visitas'} · hasta el ${esc(d.hasta.slice(8, 10) + '/' + d.hasta.slice(5, 7))}</small>${barra(d.mio, d.meta)}${d.logrado.length ? `<small>Ya lo lograron: ${d.logrado.filter(a => !oc.includes(a)).map(esc).join(', ')}</small>` : ''}</div>`).join('');
     caja.innerHTML = `<h2>Ranking del gimnasio</h2><p>Este mes llevas <b>${r.misVisitas} ${r.misVisitas === 1 ? 'visita' : 'visitas'}</b>${r.participo && r.puesto ? ` y vas en el <b>${r.puesto}° lugar</b> de ${r.participantes}` : ''}.</p>
       ${des ? `<h3 style="margin:14px 0 4px;font-size:17px">Desafíos</h3>${des}` : ''}
       <h3 style="margin:14px 0 4px;font-size:17px">Visitas del mes</h3>
-      ${r.top.length ? r.top.map(x => `<div class="item"${x.yo ? ' style="color:var(--acc,#e63946)"' : ''}><span><b>${x.puesto}°</b> ${esc(x.apodo)}${x.yo ? ' (tú)' : ''}</span><b>${x.visitas}</b></div>`).join('') : '<p>Aún nadie se suma al ranking este mes.</p>'}
+      ${r.top.length ? r.top.map(x => `<div class="item"${x.yo ? ' style="color:var(--acc,#e63946)"' : ''}><span><b>${x.puesto}°</b> ${oc.includes(x.apodo) && !x.yo ? 'Persona bloqueada' : esc(x.apodo)}${x.yo ? ' (tú)' : ''}</span><span style="display:flex;align-items:center;gap:10px"><b>${x.visitas}</b>${x.yo ? '' : oc.includes(x.apodo) ? `<button data-ver="${esc(x.apodo)}">Desbloquear</button>` : `<button data-rap="${esc(x.apodo)}" aria-label="Reportar o bloquear a ${esc(x.apodo)}">Reportar</button>`}</span></div>`).join('') : '<p>Aún nadie se suma al ranking este mes.</p>'}
       ${r.participo ? `<p class="yqc-chico">Apareces como «${esc(r.apodo)}». Los demás solo ven tu apodo y tus visitas.</p><div class="fila"><button data-salir>Salir del ranking</button><button data-cerrar>Cerrar</button></div>`
         : `<label class="op" style="display:block"><b>¿Quieres aparecer?</b><small>Elige un apodo. Los demás socios verán solo tu apodo y cuántas veces viniste este mes; nunca tu nombre, tu celular ni tus datos de salud. Puedes salir cuando quieras.</small>
           <input type="text" id="yqc-apodo" maxlength="16" placeholder="Tu apodo (3 a 16 letras)" style="margin-top:8px" autocomplete="off"></label>
           <div class="fila"><button class="si" data-unir>Participar</button><button data-cerrar>Ahora no</button></div><p data-msg></p>`}`;
     caja.querySelector('[data-cerrar]').onclick = () => f.remove();
+    caja.querySelectorAll('[data-rap]').forEach(b => b.onclick = () => { const a = b.dataset.rap; f.remove(); abrirReporte({ tipo: 'apodo', que: 'Apodo del ranking', nombre: 'gimnasio ' + E().gym, texto: a, titulo: 'Reportar este apodo', tapar: 'Bloquear', bloquear: () => { const x = bloq(); x.apodos = x.apodos.filter(y => y !== a).concat(a).slice(-100); guardarBloq(x); }, vuelve: abrirRanking }); });
+    caja.querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { const x = bloq(); x.apodos = x.apodos.filter(y => y !== b.dataset.ver); guardarBloq(x); f.remove(); abrirRanking(); });
     const u = caja.querySelector('[data-unir]');
     if (u) u.onclick = async () => { u.disabled = true; const x = await api('ranking_unirse', { apodo: caja.querySelector('#yqc-apodo').value });
       if (x.ok) { f.remove(); abrirRanking(); } else { u.disabled = false; caja.querySelector('[data-msg]').textContent = { apodo: 'Usa de 3 a 16 letras o números, sin groserías.', apodo_usado: 'Ese apodo ya lo usa otra persona.', red: 'Sin conexión.' }[x.error] || 'No se pudo.'; } };
