@@ -1233,6 +1233,62 @@ label.fi input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--acc)
 .alert.red{border-color:#f0484d;background:color-mix(in srgb,#f0484d 15%,var(--card))}
 .fi-c .wcard .wc-h{display:none}.eqv .tl{margin-bottom:14px}.go.big.crb{width:100%;margin-top:18px}.crf+.fis{margin-top:14px}
 :root[data-theme=light] .n1{--nv:#0a7a56}:root[data-theme=light] .n2{--nv:#9a5a00}:root[data-theme=light] .n3{--nv:#c4282e}:root[data-theme=light] .keva button.on{color:#fff}
+
+/* ===== ENTRADA: la primera vez (js/entrada.js) ===== */
+body.entrada>.bar,body.entrada nav#nav,body.entrada #bur,body.entrada #burT,body.entrada #coachTab{display:none!important}
+body.entrada{padding-bottom:0}body.entrada main#app{padding:0;max-width:560px;margin:0 auto}body.entrada main#app>.ent{margin:0}
+.ent{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ent h1{font:900 clamp(38px,11.4vw,54px)/.96 'Big Shoulders Display',Oswald,Impact,sans-serif;letter-spacing:-.005em;text-wrap:balance;margin:0;outline:0}
+.ent-t{padding:0 20px 20px;display:flex;flex-direction:column;gap:14px}
+.ent-t>p{margin:0;font-size:17px;line-height:1.45;color:var(--mut)}
+.ent .go.big{margin:0;min-height:58px;font-size:21px;background:var(--acc);color:var(--on-acc,#fff)}
+.ent-k{align-self:center;min-height:46px;padding:0 14px;border:0;background:none;color:var(--ink);font-weight:700;font-size:16px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}
+.ent-t>.ent-x{font-size:14px;line-height:1.45}.ent-x .link{font-size:inherit;min-height:0;padding:0;display:inline}
+/* la figura: de borde a borde, y se funde con el fondo */
+.ent-s{position:relative;flex:1 1 auto;min-height:230px}
+.ent-f{position:absolute;inset:0;-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}
+.ent-f .fig{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;aspect-ratio:auto;box-shadow:none;pointer-events:none;background:radial-gradient(ellipse 80% 62% at 50% 44%,color-mix(in srgb,var(--acc) 26%,#151922) 0,#10131a 58%,transparent 100%)}
+.ent-2d svg{width:100%;height:100%;display:block}
+[data-theme=light] .ent-f .fig{background:radial-gradient(ellipse 80% 62% at 50% 44%,#39404e 0,#262b36 60%,#1b1f28 100%)}
+.ent-m{position:absolute;right:18px;top:12px;z-index:2;margin:0;text-align:right;display:grid;gap:1px;font-size:14px;color:#c9d0dc;text-shadow:0 1px 8px #000}
+.ent-m b{color:#fff;font-size:15px}
+.ent-l{position:absolute;z-index:2;top:calc(14px + env(safe-area-inset-top));left:20px}.ent-l b{font:900 26px/1 'Big Shoulders Display',Oswald,sans-serif;letter-spacing:.03em;color:#fff;text-shadow:0 1px 10px #000}
+.ep0 .ent-s{min-height:42dvh}.ep0 .ent-m{top:calc(15px + env(safe-area-inset-top))}
+/* preguntas */
+.ent-c{display:flex;align-items:center;gap:10px;padding:10px 20px 6px 8px;position:relative;z-index:2}
+.ent-a{width:46px;height:46px;border:0;background:none;color:var(--ink);display:grid;place-items:center;flex:none}.ent-a svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ent-p{flex:1;display:flex;gap:6px}.ent-p i{flex:1;height:5px;border-radius:9px;background:var(--line)}.ent-p .ya{background:var(--acc)}
+.ent-o{display:grid;gap:10px}
+.ent-o button,.ent-r button{display:grid;gap:2px;text-align:left;padding:13px 16px;min-height:66px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);transition:border-color .15s,background .15s}
+.ent-o b{font-size:18px;line-height:1.25}.ent-o small,.ent-r small{font-size:14.5px;color:var(--mut)}
+.ent button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--card))}
+.ep4 .ent-t,.ep5 .ent-t{flex:1;padding-top:12px;gap:18px}
+.ent-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.ent-w[hidden]{display:none}
+.ent-w button{height:60px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:17px;text-transform:capitalize;padding:0}
+.ent-w button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc,#fff)}
+.ent-t>.ent-v{color:var(--ink);font-weight:700;margin-top:-6px}
+.ent-r{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ent-r b{font-size:19px}
+.ent-g{display:grid;gap:10px}.ent-g>b{font-size:16px}.ent-g>div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.ent-g button{min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:16px;padding:0 4px}
+.ent-i{display:grid;gap:7px;font-weight:700;font-size:15px}.ent-i>span{position:relative;display:block}.ent-i input{width:100%;min-height:60px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;font-weight:700;padding:0 12px}.ent-i input[type=date]{font-size:17px}
+.ent-i i{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:600;font-size:14px;color:var(--mut);pointer-events:none}.ent-i input::placeholder{color:color-mix(in srgb,var(--mut) 55%,transparent)}
+.ent-i input:focus{border-color:var(--acc);outline:0}
+.ent-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ent-y{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:var(--mut)}.ent-y input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--acc)}
+.ent-b{margin-top:auto;display:grid;gap:4px;justify-items:center;padding-top:10px}.ent-b .go{width:100%}
+.ep5 .ent-e{margin-top:-6px}
+/* armando y plan listo */
+.ent-z{list-style:none;margin:6px 0 24px;padding:0;display:grid;gap:16px}.ent-z li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;font-size:18px;line-height:1.4;color:var(--mut);opacity:.32;transition:opacity .35s,color .35s}
+.ent-z svg{width:30px;height:30px;padding:5px;border-radius:50%;background:var(--card2);fill:none;stroke:transparent;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:background .3s}.ent-z .ya{opacity:1;color:var(--ink)}.ent-z .ya svg{background:var(--ok);stroke:#04140e}
+.ep7 .ent-t{padding-top:26px;gap:18px}
+.ent-sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.ent-sem div{display:grid;justify-items:center;gap:6px;font-size:14px;color:var(--mut);text-transform:capitalize}.ent-sem b{width:100%;height:46px;display:grid;place-items:center;border-radius:12px;background:var(--card2);font:800 24px/1 'Big Shoulders Display',Oswald,sans-serif}.ent-sem .on b{background:var(--acc);color:var(--on-acc,#fff)}.ent-sem .on{color:var(--ink);font-weight:700}
+.ent-d{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}.ent-dh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:16px 16px 10px;font-size:17px}.ent-dh span{color:var(--mut);white-space:nowrap}
+.ent-d ul{list-style:none;margin:0;padding:0 16px 10px}.ent-d li{display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;padding:8px 0}.ent-d .fig{width:76px;height:76px;aspect-ratio:1;margin:0;border:0;border-radius:12px;overflow:hidden}.ent-d li b{display:block;font-size:16px;line-height:1.3}.ent-d li span,.ent-d>p{color:var(--mut);font-size:15px}.ent-d>p{margin:0;padding:0 16px 16px}
+.ent-com{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;border-radius:18px;padding:16px;background:color-mix(in srgb,#8fc75f 15%,var(--card))}.ent-com span{display:block;font-size:14.5px;color:var(--mut)}.ent-com b{font:900 42px/1.05 'Big Shoulders Display',Oswald,sans-serif}.ent-com small{margin-left:5px;font-size:15px;color:var(--mut)}.ent-com p{grid-column:1/-1;margin:0;font-size:16px;line-height:1.4}
+.ep7>.ent-b{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:20px 20px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 24%)}
+@media (max-height:700px){.ent h1{font-size:clamp(32px,9.4vw,44px)}.ent-s{min-height:180px}.ent-o button{min-height:58px;padding:10px 14px}}
+@media (prefers-reduced-motion:reduce){.ent *{transition:none!important}}
+.ent h1:focus,.ent h1:focus-visible{outline:0!important}
 </style>
 </head>
 <body>
@@ -16019,7 +16075,7 @@ function cands(pat,p){let c=[...CAND[pat][p.eq]];if(p.lvl==='pri')c=c.filter(x=>
 function calBase(p,N){
   const t0=day0(),out=[],plan=buildPlanBase(p);
   if(p.reg==='0'){const wd=[...p.wd].sort((a,b)=>a-b);
-    for(let i=0;i<N;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);const w=(d.getDay()+6)%7,k=wd.indexOf(w);out.push({d,kind:k>=0?'gym':'libre',s:k>=0?k%plan.length:-1,light:false})}return out}
+    for(let i=0;i<N;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);const w=(d.getDay()+6)%7,k=wd.indexOf(w);out.push({d,kind:k>=0?'gym':'libre',s:k>=0?(k-(+p.g0||0)%wd.length+wd.length)%wd.length%plan.length:-1,light:false})}return out}
   const [W,F]=REG[p.reg],Pp=W+F,start=fromIso(p.start||TODAY),a0=p.rest1?1:0,m=effDays(p);
   const pos=m===1?[F-1]:Array.from({length:m},(_,k)=>a0+Math.round(k*(F-1-a0)/(m-1)));
   for(let i=0;i<N;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);const off=((Math.round((d-start)/864e5)%Pp)+Pp)%Pp;
@@ -23834,16 +23890,16 @@ function reporteIA(C){
   return {html:i=>`<div class="rep" data-repcaja="${K}" data-i="${i}">${dentro(i)}</div>`}}
 
 /* ===== PRIVACIDAD, SEGURIDAD Y TÉRMINOS ===== */
-const LEGAL={owner:'Braulio Alfonso Araya Medina (YUNQUE)',city:'San Fernando, Región de O’Higgins, Chile',email:'Braulio.araya.m@gmail.com',updated:'29 de diciembre de 2026'};
+const LEGAL={owner:'Braulio Alfonso Araya Medina (YUNQUE)',city:'San Fernando, Región de O’Higgins, Chile',email:'Braulio.araya.m@gmail.com',updated:'1 de enero de 2027'};
 function legalHtml(){const mail=LEGAL.email?`<b>${esc(LEGAL.email)}</b>`:'el correo de contacto publicado en la ficha de la app';
   return `<h2 class="h">Política de privacidad</h2><p class="meta">Última actualización: ${LEGAL.updated}. Responsable: ${esc(LEGAL.owner)}, ${esc(LEGAL.city)}. Contacto: ${mail}.</p>
-  <p><b>Qué datos usamos.</b> Tu registro y perfil (nombre, celular, peso, estatura, edad, objetivo), tus entrenamientos y marcas, tus turnos, lo que registras de comida y las molestias que marcas en Kine. Las molestias y el peso son datos de salud: en Chile la ley los considera datos sensibles, y solo los tratamos con tu consentimiento expreso.</p>
+  <p><b>Qué datos usamos.</b> Tu perfil (objetivo, nivel y días, y si los das, tu edad, peso, estatura, nombre y celular), tus entrenamientos y marcas, tus turnos, lo que registras de comida y las molestias que marcas en Kine. Las molestias y el peso son datos de salud: en Chile la ley los considera datos sensibles, y solo los tratamos con tu consentimiento expreso.</p>
   <p><b>Para qué.</b> Solo para armar y ajustar tu rutina, tu nutrición y tus estadísticas. No vendemos datos, no hacemos publicidad con ellos y no los usamos para otros fines.</p>
   <p><b>Datos de tu reloj.</b> Son opcionales. Si conectas tu reloj en la app de Android, YUNQUE lee de Health Connect tu sueño, tu pulso en reposo, la variabilidad del pulso y el pulso del día, solo para decirte si hoy conviene entrenar fuerte, suave o descansar. Solo lee: no escribe ni borra nada. Si eliges una captura de pantalla, se lee dentro del teléfono. Estos datos quedan en tu teléfono, no se envían a nuestro servidor ni a tu gimnasio, no se venden y no se usan para publicidad. Puedes quitar el permiso cuando quieras en Health Connect.</p>
   <p><b>Dónde se guardan.</b> En tu teléfono, salvo lo que se explica en el punto siguiente. Si borras la app o sus datos, se borran.</p>
   <p><b>Cuándo salen de tu teléfono.</b> Solo cuando tú lo pides: al escanear un código de barras se envía ese número a Open Food Facts; al analizar una foto de comida, la imagen y lo que escribas para corregirla van a un servicio de inteligencia artificial (Gemini de Google o Claude de Anthropic) solo para decir qué es y qué tiene; nosotros no la guardamos, pero el proveedor puede usarla según sus propios términos; al conversar con Personal Trainer IA, lo que escribes, tu meta, tu nivel y la lista de ejercicios que puedes hacer van a Gemini, de Google, para armar la rutina, sin tu nombre, tu RUT ni tus molestias, y el proveedor puede guardarlo y revisarlo según sus propios términos, así que no escribas datos personales; al suscribirte, tu correo y el plan que eliges van a nuestro servidor y a Mercado Pago, que procesa el pago (YUNQUE nunca ve tu tarjeta); al pedirle un menú a Nutri IA, lo que escribes, los nombres de tus comidas y las recetas posibles van a Gemini, de Google, en las mismas condiciones (lo que no comes, tus calorías y tu peso se quedan en el teléfono); Kine IA funciona dentro del teléfono y no envía nada; si entras con el código de tu nutricionista, ella ve lo que registras en Nutri, lo que respondes en su cuestionario (como tu fecha de nacimiento y tu sexo) y los mensajes que le mandas; si aceptas compartir tu avance con tu kinesiólogo, él ve los ejercicios que marcas, tu dolor y tu comentario; si reportas una respuesta de la IA, nos llega esa respuesta y el motivo, sin tu nombre ni lo que escribiste; al abrir un video se abre YouTube; y al compartir un informe o rutina, el código viaja por donde tú lo envíes.</p>
   <p><b>Tus derechos.</b> Puedes acceder a tus datos, corregirlos, eliminarlos, oponerte a su uso y llevártelos (portabilidad). Para verlos o corregirlos usa Ajustes; para borrarlos, mira «Borrar tu cuenta y tus datos» más abajo; para llevártelos, copia tu código de respaldo abajo. Si tienes dudas escribe a ${mail}. También puedes reclamar ante la Agencia de Protección de Datos Personales.</p>
-  <p><b>Edad.</b> YUNQUE es para personas de 16 años o más. Menores de 18 deben usarla con autorización de su madre, padre o tutor.</p>
+  <p><b>Edad.</b> YUNQUE es para personas de 18 años o más. Si un gimnasio inscribe a alguien menor de 18, lo hace con la autorización de su madre, padre o tutor, y la inteligencia artificial queda cerrada para esa persona.</p>
   <h2 class="h">Seguridad</h2><ul class="hist"><li>Tus entrenamientos, comidas y molestias no se envían a servidores de YUNQUE, salvo que tú los compartas con un profesional.</li><li>Protege tu teléfono con clave o huella: quien lo desbloquee puede ver la app.</li><li>Los códigos de informe y rutina no están cifrados: compártelos solo con profesionales de confianza.</li><li>La app no pide permisos de contactos, ubicación ni micrófono. La cámara solo se usa si eliges sacar una foto.</li></ul>
   <h2 class="h">Aviso de salud</h2><p>YUNQUE no es un dispositivo médico y no diagnostica, trata, cura ni previene ninguna enfermedad. La kinesiología y la nutrición de la app son guías generales de prevención. Ante dolor, lesión, embarazo o cualquier condición de salud, consulta con un médico, kinesiólogo o nutricionista antes de entrenar o cambiar tu alimentación.</p>
   <h2 class="h">Trato entre personas</h2><p>Si le escribes a tu nutricionista o apareces en el ranking de tu gimnasio, trata a los demás con respeto. No se permite insultar, amenazar, acosar, discriminar, mandar contenido sexual o violento, hacerse pasar por otra persona ni compartir datos de otros. Puedes reportar un mensaje, un apodo o un plan, y bloquear a quien lo escribió, en la misma pantalla donde lo ves. Al reportar nos llega lo reportado, el nombre de quien lo escribió y el motivo; tu nombre no va. Podemos quitar el apodo o cerrar el acceso de quien no cumpla.</p>
@@ -23975,7 +24031,7 @@ function vGuia(){return `<h1 class="hi">Cómo funciona YUNQUE</h1><p class="lead
 document.addEventListener('click',e=>{const a=e.target.closest('[data-gjump]');if(!a)return;e.preventDefault();const t=document.getElementById('g-'+a.dataset.gjump);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 /* ===== ACTUALIZACIÓN AUTOMÁTICA Y IA GRATUITA PARA LA FOTO DEL PLATO ===== */
 const SITE='https://yunquefit.github.io/';
-const WEBV=202612313; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
+const WEBV=202701011; /* versión del contenido: debe ser igual a "web" en version.json al publicar (la APK baja el contenido nuevo sola) */
 if(st.webV&&st.webV<WEBV)setTimeout(()=>toast('YUNQUE 1.39: conecta tu reloj en Reloj y recuperación. También puedes reportar o bloquear a quien te moleste'),1200);st.webV=WEBV;
 const IA_URL='https://script.google.com/macros/s/AKfycbzAuqArSFC8rwAzfBYA1PSwSeh6h8VXj1a2-eCw19k2nQ2lKEE-W8pJn3qTDG5obt2R/exec'; /* URL del servidor de Google Apps Script con Gemini (ver yunque-ia.gs). Vacío = foto con IA desactivada fuera de Claude */
 const apkCode=()=>{const m=navigator.userAgent.match(/YunqueApp\/(\d+)/);return m?+m[1]:0};
@@ -24430,6 +24486,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vb],[data-
 .yqc .fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.yqc button{font:700 15px system-ui,sans-serif;min-height:46px;border-radius:12px;padding:0 16px;cursor:pointer;border:1px solid var(--line,#2a303c);background:transparent;color:var(--ink,#f4f6fa)}
 .yqc button.si{background:var(--acc,#e63946);border-color:var(--acc,#e63946);color:var(--on-acc,#fff)}.yqc button:disabled{opacity:.4;cursor:default}.yqc button.peligro{color:#ff6b78;border-color:#ff6b78}
 .yqc details{margin-top:8px}.yqc summary{cursor:pointer;font-weight:700}.yqc .item{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line,#2a303c);padding:10px 0}
+.yqc #yqc-nom,.yqc #yqc-cel{display:block;width:100%;min-height:52px;margin:6px 0 14px;background:var(--card,#181c24);color:var(--ink,#f4f6fa);border:1px solid var(--line,#2a303c);border-radius:12px;padding:0 13px;font:600 17px inherit}
 .yqc textarea,.yqc input[type=text]{width:100%;background:var(--card,#181c24);color:var(--ink,#f4f6fa);border:1px solid var(--line,#2a303c);border-radius:10px;padding:10px;font:14px monospace}
 .yqc .yqc-chico{font-size:13px}.yqc :focus-visible{outline:3px solid var(--warm,#f59e0b);outline-offset:2px}`;
     document.head.appendChild(s);
@@ -24527,6 +24584,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vb],[data-
   function guardarPend(l) { try { raiz.localStorage.setItem(LS_PEND, JSON.stringify(l.slice(-20))); } catch (e) { } }
   function datosApp() { try { return (typeof st !== 'undefined' && st && st.reg) ? { nombre: st.reg.name || '', celular: st.reg.phone || '' } : null; } catch (e) { return null; } }
 
+  /* Quien entró sin registrarse (js/entrada.js) no dio nombre ni celular: se piden recién cuando su gimnasio los necesita. Devuelve null si prefiere no darlos. */
+  function pideDatos() {
+    const yo = datosApp(); if (!yo) return Promise.resolve(null); if (yo.nombre && yo.celular) return Promise.resolve(yo);
+    return new Promise(listo => {
+      const f = modal(`<h2>¿Cómo te llamas?</h2><p>Tu gimnasio necesita tu nombre y tu celular para reconocerte.</p><label>Nombre<input id="yqc-nom" maxlength="30" autocomplete="given-name" value="${esc(yo.nombre)}"></label><label>Celular<input id="yqc-cel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678" value="${esc(yo.celular)}"></label><div class="fila"><button class="si" data-si>Seguir</button><button data-no>Ahora no</button></div>`);
+      f.querySelector('[data-no]').onclick = () => { f.remove(); listo(null); };
+      f.querySelector('[data-si]').onclick = () => {
+        const n = f.querySelector('#yqc-nom').value.trim().slice(0, 30), c = phoneOk(f.querySelector('#yqc-cel').value);
+        if (n.length < 2) return avisar('Escribe tu nombre.'); if (!c) return avisar('Revisa tu celular. Si no es de Chile, parte con + y el código de tu país.');
+        st.reg.name = n; st.reg.phone = c; if (st.p && !st.p.name) st.p.name = n; save(); f.remove(); listo(datosApp());
+      };
+    });
+  }
   /* Pide permiso para unirse al gimnasio (nombre y celular). Devuelve true si acepta. */
   function permisoGimnasio(gym, qr) {
     return new Promise(listo => {
@@ -24570,9 +24640,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vb],[data-
   }
   function visitasQR() { try { const v = JSON.parse(raiz.localStorage.getItem(LS_VISITAS) || '[]'); return Array.isArray(v) ? v.filter(x => /^\d{4}-\d\d-\d\d$/.test(x)) : []; } catch (e) { return []; } }
   async function marcarDesdeQR(gym, qr) {
-    const yo = datosApp();
-    if (!yo || !yo.nombre) { avisar('Primero termina tu registro en la app y vuelve a escanear el QR.'); return { ok: false, error: 'registro' }; }
+    if (!datosApp()) { avisar('Primero arma tu plan en la app y vuelve a escanear el QR.'); return { ok: false, error: 'registro' }; }
     if (!CFG.url) { avisar('Este gimnasio aún no tiene la asistencia activada.'); return { ok: false, error: 'sin_servidor' }; }
+    const yo = await pideDatos(); if (!yo) return { ok: false, error: 'registro' };
     const u = await unirse(gym, yo, true); if (!u.ok) return u;
     const cuando = Date.now(), r = await api('asistencia', { qr });
     if (r.error === 'red') { guardarPend(pendientes().concat([{ qr, cuando }])); anotarVisita(cuando); avisar('Sin señal: tu visita quedó guardada y se enviará sola.'); return { ok: true, pendiente: true }; }
@@ -24592,10 +24662,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vb],[data-
   async function enlazarConCodigo(codigo, gymOpcional) {
     codigo = String(codigo || '').trim().toUpperCase();
     if (!/^YQC-ENLACE-[A-Z0-9]{6}$/.test(codigo)) { avisar('Ese código no es válido. Pídeselo de nuevo a tu profesional.'); return { ok: false, error: 'codigo' }; }
-    const yo = datosApp();
-    if (!yo || !yo.nombre) { avisar('Primero termina tu registro en la app.'); return { ok: false, error: 'registro' }; }
+    if (!datosApp()) { avisar('Primero arma tu plan en la app.'); return { ok: false, error: 'registro' }; }
     const gym = gymOpcional || E().gym;
     if (!gym) { avisar('Primero marca tu asistencia con el QR de tu gimnasio. Después podrás enlazarte con tu profesional.'); return { ok: false, error: 'sin_gimnasio' }; }
+    const yo = await pideDatos(); if (!yo) return { ok: false, error: 'registro' };
     const u = await unirse(gym, yo); if (!u.ok) return u;
     const r = await api('enlazar', { codigo });
     if (r.ok) { const y = bloq(); y.pros = y.pros.filter(n => n !== r.profesional.nombre); guardarBloq(y); guardarPro(r.profesional); avisar('Quedaste enlazado con ' + r.profesional.nombre + '. Ahora puede enviarte rutinas y planes.'); setTimeout(() => abrirProfesionales(), 600); }
@@ -25742,7 +25812,99 @@ function pule(){const D=document,B=D.body;
   if(B.classList.contains('first')){const n=D.querySelector('#app [name=name][placeholder^="Ej: B"]');if(n)n.placeholder='Ej: Camila';altaMuestra()}else B.classList.remove('alta2');
   const q=D.getElementById('ayudaB');if(q){const g=!B.classList.contains('first')&&!B.classList.contains('enfoco')&&gDe(view);q.hidden=!g;if(g){q.dataset.guia=g.id;q.setAttribute('aria-label','Cómo se usa '+g.n)}}
   if(view==='plan'){const c=D.querySelector('#app .chips .chip.on[data-sel]');if(c){const f=c.parentNode;if(c.offsetLeft+c.offsetWidth>f.scrollLeft+f.clientWidth||c.offsetLeft<f.scrollLeft)f.scrollLeft=c.offsetLeft-f.offsetLeft-20}}
-  clearTimeout(gOfT);if(view!=='hoy')gOfertaFuera();else if(st.p&&st.reg&&!st.guiaOf)gOfT=setTimeout(gOferta,1100)}
+  clearTimeout(gOfT);if(view!=='hoy')gOfertaFuera();else if(st.p&&st.reg&&!st.guiaOf&&!entActiva())gOfT=setTimeout(gOferta,1100)}
+/* Con la marca de un gimnasio, o si llega con el enlace de su gimnasio, se usa el registro de siempre (vReg): el gimnasio necesita el nombre y el celular. */
+const ENT={i:0,fin:0,n:0,rot:0,tm:0,d:{goal:'',lvl:'',eq:'',reg:'0',wd:[0,2,4],len:60,start:DEFP.start,days:3,sex:'',age:'',bw:'',h:''}};
+const ENT_N=5;
+const entInv=/[?&]c=YQC-ENLACE-/i.test(location.search)||!!gymCortoHash;
+const entActiva=()=>!enGym()&&!(entInv&&ENT.i<1)&&(!st.reg||!st.p||ENT.i>=6&&!ENT.fin);
+const ENT_DIAS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const ENT_INICIO=['pressBanca','pesoMuerto','pullup','remoBarra'];
+const ENT_META={musculo:['Ganar músculo','Más volumen y fuerza visible','pressBanca'],fuerza:['Ganar fuerza','Mover más peso, con menos repeticiones','pesoMuerto'],grasa:['Bajar grasa','Mantener el músculo mientras bajas','zancada'],salud:['Sentirme mejor','Más energía, postura y movilidad','flexorE']};
+const ENT_LVL={pri:['Estoy empezando','O vuelvo después de mucho tiempo','goblet'],int:['Ya entreno','Hace más de 6 meses y conozco la técnica','pullup']};
+const ENT_LUG={gym:['En un gimnasio','Barras, máquinas y poleas','cableCross'],db:['En casa, con mancuernas','Mancuernas y una banca','curl'],casa:['En casa, sin equipo','Tu cuerpo, una silla y una mochila','burpee']};
+const entY=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a[a.length-1];
+const entN=n=>Math.round(n).toLocaleString('es-CL');
+/* figura de la parte de arriba: 3D si el teléfono puede; si no, el dibujo animado de siempre */
+const entMus=e=>entY([...(e.pri||[])].slice(0,2).map(k=>MUSCLES[k].n.toLowerCase().replace(/^pectoral.*/,'pecho')));
+function entFig(id){const e=EX[id];
+  return `<div class="ent-f" aria-hidden="true">${fig3On(id)?`<div class="fig fig3" data-f3="${id}"><canvas class="f3c"></canvas></div>`:`<div class="fig ent-2d"><svg viewBox="0 0 200 150" data-ex="${id}" data-glow="1"></svg></div>`}</div><p class="ent-m"><b>${esc(e.n)}</b><span>${esc(entMus(e))}</span></p>`}
+/* cambia el ejercicio sin volver a dibujar la pantalla: la figura sigue viva */
+function entPone(id){const f=document.querySelector('.ent-s'),c=f&&f.querySelector('.fig3');if(!f)return;if(c&&fig3On(id)){c.dataset.f3=id;c._t0=0;const e=EX[id],m=f.querySelector('.ent-m');m.innerHTML=`<b>${esc(e.n)}</b><span>${esc(entMus(e))}</span>`;return}
+  f.innerHTML=entFig(id);entMira()}
+function entMira(){for(const s of app.querySelectorAll('.ent svg[data-ex]')){s.innerHTML=drawEx(s.dataset.ex,.5,1);io.observe(s)}}
+const entIds=()=>[ENT_INICIO[ENT.rot%ENT_INICIO.length],(ENT_META[ENT.d.goal]||ENT_META.musculo)[2],(ENT_LVL[ENT.d.lvl]||ENT_LVL.pri)[2],(ENT_LUG[ENT.d.eq]||ENT_LUG.gym)[2],'pullup'];
+function entOps(k,O){return `<div class="ent-o">${Object.entries(O).map(([v,x])=>`<button type="button" data-ent="${k}|${v}" aria-pressed="${ENT.d[k]===v}"><b>${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div>`}
+function entCab(){return `<div class="ent-c"><button type="button" class="ent-a" data-entva="${ENT.i-1}" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ent-p" role="progressbar" aria-valuemin="1" aria-valuemax="${ENT_N}" aria-valuenow="${ENT.i}" aria-label="Pregunta ${ENT.i} de ${ENT_N}">${Array.from({length:ENT_N},(_,i)=>`<i class="${i<ENT.i?'ya':''}"></i>`).join('')}</div></div>`}
+function vEntrada(){const i=st.reg&&!st.p&&ENT.i<1?(ENT.i=1):ENT.i,d=ENT.d;
+  if(i>=6)return vEntPlan();
+  if(!i)return `<section class="ent ep0"><div class="ent-l"><b>YUNQUE</b></div><div class="ent-s">${entFig(entIds()[0])}</div>
+   <div class="ent-t"><h1>Tu comida se ajusta a lo que entrenas</h1><p>Rutina, nutrición y movilidad en una sola app. Responde cinco preguntas y tienes tu plan.</p>
+   <button type="button" class="go big" data-entva="1">Armar mi plan</button><button type="button" class="ent-k" data-entbk>Ya uso YUNQUE en otro teléfono</button>
+   <p class="ent-x">Al seguir confirmas que tienes 18 años o más y aceptas los <button class="link" type="button" data-legal>términos y la política de privacidad</button></p></div></section>`;
+  const P={1:['¿Qué quieres lograr?',entOps('goal',ENT_META)],2:['¿Cuánto has entrenado?',entOps('lvl',ENT_LVL)],3:['¿Dónde vas a entrenar?',entOps('eq',ENT_LUG)+'<p class="ent-x">Después puedes marcar qué máquinas hay en tu gimnasio.</p>'],4:['¿Qué días puedes?',entDias()],5:['Tus datos, para calcular tu comida',entCuerpo()]}[i];
+  return `<section class="ent ep${i}">${entCab()}${i<4?`<div class="ent-s">${entFig(entIds()[i])}</div>`:''}<div class="ent-t"><h1>${P[0]}</h1>${P[1]}</div></section>`}
+function entDias(){const d=ENT.d,T=d.reg!=='0';
+  return `<div class="ent-w"${T?' hidden':''}>${ENT_DIAS.map((w,i)=>`<button type="button" data-entwd="${i}" aria-pressed="${d.wd.includes(i)}" aria-label="${w}">${w.slice(0,2)}</button>`).join('')}</div>
+  ${T?`<div class="ent-r">${Object.entries(REG).filter(r=>r[1]).map(([k,r])=>`<button type="button" data-ent="reg|${k}" aria-pressed="${d.reg===k}"><b>${k.replace('x',' x ')}</b><small>${r[0]} de trabajo, ${r[1]} libres</small></button>`).join('')}</div><label class="ent-i">¿Qué día parte tu próximo turno?<input type="date" data-entin="start" value="${esc(d.start)}"></label><div class="ent-g"><b>Entrenamientos en tu semana libre</b><div>${[2,3,4,5].map(n=>`<button type="button" data-ent="days|${n}" aria-pressed="${+d.days===n}">${n}</button>`).join('')}</div></div>`:`<p class="ent-v" aria-live="polite">${d.wd.length?`${d.wd.length} ${d.wd.length===1?'entrenamiento':'entrenamientos'} por semana`:'Elige al menos un día'}</p>`}
+  <button type="button" class="ent-k" data-ent="reg|${T?'0':'7x7'}">${T?'Tengo días fijos':'Trabajo por turnos'}</button>
+  <div class="ent-g"><b>Tiempo por entrenamiento</b><div>${[[45,'45 min'],[60,'1 hora'],[75,'1 h 15'],[90,'1 h 30']].map(([v,t])=>`<button type="button" data-ent="len|${v}" aria-pressed="${+d.len===v}">${t}</button>`).join('')}</div></div>
+  <div class="ent-b"><button type="button" class="go big" data-entva="5">Seguir</button></div>`}
+function entCuerpo(){const d=ENT.d,I=(k,t,p,u)=>`<label class="ent-i">${t}<span><input data-entin="${k}" inputmode="decimal" autocomplete="off" maxlength="5" placeholder="${p}" value="${esc(d[k])}"><i>${u}</i></span></label>`;
+  return `<p class="ent-e">Con esto sabemos cuánto comer el día que entrenas y el día que descansas.</p><div class="ent-g ent-2"><div>${[['h','Hombre'],['m','Mujer']].map(([v,t])=>`<button type="button" data-ent="sex|${v}" aria-pressed="${d.sex===v}">${t}</button>`).join('')}</div></div>
+  <div class="ent-3">${I('age','Edad','30','años')}${I('bw','Peso','70','kg')}${I('h','Estatura','170','cm')}</div>
+  <label class="ent-y"><input type="checkbox" id="entOk"${d.ok?' checked':''}><span>Autorizo a YUNQUE a usar mi edad, peso y estatura para calcular mi plan. Quedan guardados en este teléfono.</span></label>
+  <div class="ent-b"><button type="button" class="go big" data-entfin="1">Crear mi plan</button><button type="button" class="ent-k" data-entfin="0">Prefiero no darlos ahora</button></div>`}
+/* arma el plan con lo que respondió. La primera rutina siempre es el Día A: p.g0 corre el orden de la semana */
+function entArma(con){const d=ENT.d;let bw='',h='',age='';
+  if(con){bw=vNum(d.bw,30,250);h=vH(d.h);age=vNum(d.age,1,110);
+    if(!d.sex)return toast('Elige hombre o mujer: cambia el cálculo de tu comida');
+    if(!age)return toast('Revisa tu edad');if(age<18)return toast('YUNQUE es para personas de 18 años o más');
+    if(!bw)return toast('Revisa tu peso: entre 30 y 250 kg');if(!h)return toast('Revisa tu estatura: entre 120 y 230 cm');
+    if(!d.ok)return toast('Marca la autorización para usar tus datos, o sigue sin darlos')}
+  const p={...DEFP,goal:d.goal||'musculo',lvl:d.lvl||'pri',eq:d.eq||'gym',reg:d.reg,wd:[...d.wd].sort((a,b)=>a-b),days:+d.days,len:+d.len,start:d.start||DEFP.start,sex:d.sex||'h',bw:bw||'',foam:false};
+  if(p.reg==='0'&&!p.wd.length)return toast('Elige al menos un día de la semana');
+  if(p.eq!=='gym')st.casa=p.eq==='db'?{...st.casa,db:1,banco:1}:{...st.casa,db:0};
+  p.g0=entG0(p);st.reg=st.reg||{name:'',phone:'',age:age||'',d:TODAY};if(age)st.reg.age=age;
+  st.nut={...st.nut,...(con?{h,age:Math.min(90,age)}:{})};if(con)st.consent=TODAY;st.terms=TODAY;
+  st.swap={};st.sets={};st.p=p;st.blockStart=TODAY;if(d.sex)st.fig3=d.sex;save();ENT.i=6;ENT.n=0;ENT.fin=0;entDibuja();entAvanza()}
+function entG0(p){if(p.reg!=='0')return 0;const w0=(day0().getDay()+6)%7,wd=[...p.wd].sort((a,b)=>a-b);for(let i=0;i<7;i++){const k=wd.indexOf((w0+i)%7);if(k>=0)return k}return 0}
+/* lo que se va mostrando mientras aparece el plan: cada línea es un resultado de verdad */
+function entDatos(){const p=st.p,plan=buildPlan(p),cal=calendar(p,14),n=cal.find(c=>c.kind==='gym'),day=plan[n?n.s:0]||plan[0],T=kcalTarget(),K=k=>Math.round(T.kcal*k/10)*10;
+  const min=blocksOfDay(day,{deload:deloadActive()}).reduce((a,b)=>a+b[1],0),ids=new Set(plan.flatMap(x=>x.items.map(i=>i.ex)));
+  return{p,plan,cal,n,day,min,T,si:T?K(1.05):0,no:T?K(.95):0,ids,tot:Object.keys(EX).length}}
+function vEntPlan(){const D=entDatos(),{p,cal,n,day,T}=D,paso=ENT.n,hoy=n&&iso(n.d)===TODAY;
+  const L=[['rut',`${entN(D.tot)} ejercicios revisados, ${D.ids.size} elegidos para ${ENT_META[p.goal][0].toLowerCase()}`],['dia',p.reg==='0'?`Entrenas ${entY(p.wd.map(i=>ENT_DIAS[i]))}`:`Plan ajustado a tu turno ${p.reg.replace('x',' x ')}`],['com',T?`${entN(D.si)} kcal cuando entrenas, ${entN(D.no)} cuando descansas`:'Tu comida queda lista para cuando agregues tu peso']];
+  if(paso<4)return `<section class="ent ep6"><div class="ent-s">${entFig(day.items[0]&&fig3On(day.items[0].ex)?day.items[0].ex:ENT_META[p.goal][2])}</div><div class="ent-t"><h1>Armando tu plan</h1><ul class="ent-z" aria-live="polite">${L.map((x,i)=>`<li class="${i<paso?'ya':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg><span>${x[1]}</span></li>`).join('')}</ul></div></section>`;
+  const it=day.items.slice(0,6);
+  return `<section class="ent ep7"><div class="ent-t"><h1>Tu semana está lista</h1>
+  <div class="ent-sem">${cal.slice(0,7).map(c=>{const x=c.s>=0?D.plan[c.s]:null;return `<div class="${x?'on':c.kind==='turno'?'tu':''}"><span>${fmt(c.d,{weekday:'short'}).replace('.','')}</span><b>${x?x.name.slice(4):c.kind==='turno'?'T':''}</b></div>`}).join('')}</div>
+  ${T?`<div class="ent-com"><div><span>Cuando entrenas</span><b>${entN(D.si)}</b><small>kcal</small></div><div><span>Cuando descansas</span><b>${entN(D.no)}</b><small>kcal</small></div><p>${entN(T.pro)} g de proteína todos los días.</p></div>`:`<div class="ent-com"><p>Agrega tu peso y tu estatura en Nutri cuando quieras, y tu comida se ajusta a lo que entrenas.</p></div>`}
+  <div class="ent-d"><div class="ent-dh"><b>${hoy?'Hoy':'Tu primer entrenamiento'}: ${esc(day.title.split(':')[0].toLowerCase())}</b><span>${Math.round(D.min*(day.pace||1)/5)*5} min</span></div>
+  <ul>${it.map(x=>{const s=dose(x,{deload:deloadActive()});return `<li>${fig3Mini(x.ex)||`<div class="fig ent-2d f3mini"><svg viewBox="0 0 200 150" data-ex="${x.ex}" data-glow="1"></svg></div>`}<div><b>${esc(EX[x.ex].n)}</b><span>${s.s} series de ${s.f||`${s.lo} a ${s.hi}`}${s.unit==='seg'?' segundos':''}</span></div></li>`}).join('')}</ul>${day.items.length>6?`<p>y ${day.items.length-6} más</p>`:''}</div>
+  ${trialLeft()>0&&!proPagado()?`<p class="ent-x">Tienes todo abierto por ${trialLeft()} días, sin poner una tarjeta.</p>`:''}</div>
+  <div class="ent-b"><button type="button" class="go big" data-entsale="1">${hoy?'Empezar a entrenar':'Hacerlo hoy'}</button><button type="button" class="ent-k" data-entsale="0">Conocer la app primero</button></div></section>`}
+function entDibuja(){const v=app.querySelector('.ent-s');render();scrollTo(0,0);const s=app.querySelector('.ent-s');if(v&&s&&v!==s&&v.querySelector('.fig3')&&s.querySelector('.fig3')){const id=s.querySelector('.fig3').dataset.f3,a=v.querySelector('.fig3').dataset.f3;s.replaceWith(v);if(id!==a)entPone(id)}}
+function entAvanza(){clearTimeout(ENT.tm);if(ENT.i!==6||ENT.n>=4)return;ENT.tm=setTimeout(()=>{ENT.n++;if(ENT.n>=4)return entDibuja();const l=app.querySelectorAll('.ent-z li')[ENT.n-1];if(l)l.classList.add('ya');entAvanza()},ENT.n?(reduce?250:850):(reduce?100:500))}
+function entVa(i){if(i<0)return;if(i===5&&ENT.d.reg==='0'&&!ENT.d.wd.length)return toast('Elige al menos un día');ENT.i=i;entDibuja();const h=app.querySelector('.ent h1');if(h&&i){h.tabIndex=-1;h.focus({preventScroll:true})}}
+function entSale(ya){const D=entDatos();ENT.fin=1;ENT.i=0;if(ya){st.guiaOf=st.guiaOf||TODAY;save();sel=D.day.di;go('plan');sel=D.day.di;runOn=true;focusI=0;runGuarda();render();return scrollTo(0,0)}go('hoy',1)}
+/* en la portada la figura cambia sola de ejercicio */
+setInterval(()=>{if(ENT.i||document.hidden||reduce||!document.querySelector('.ep0'))return;ENT.rot++;entPone(entIds()[0])},6500);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ent],[data-entva],[data-entwd],[data-entfin],[data-entsale],[data-entbk]');if(!b||!document.querySelector('.ent'))return;const d=b.dataset;
+  if(d.entva!==undefined)return entVa(+d.entva);if(d.entfin!==undefined)return entArma(d.entfin==='1');if(d.entsale!==undefined)return entSale(d.entsale==='1');
+  if(d.entbk!==undefined)return gm(`<div class="m-h"><h3>Trae tus datos</h3><button class="ghost" data-close>Cerrar</button></div><p class="meta">En tu otro teléfono abre Más, Mi perfil, Tu respaldo de datos, y mándate el enlace. Pégalo aquí:</p>${importBox('B','Pega el enlace o escribe el código')}`);
+  if(d.entwd!==undefined){const w=+d.entwd,W=ENT.d.wd,k=W.indexOf(w);k<0?W.push(w):W.splice(k,1);return render(1)}
+  const [k,v]=d.ent.split('|');ENT.d[k]=v;
+  if(ENT.i>3||k==='reg'||k==='sex'){if(k==='sex'){st.fig3=v;fig3Pon()}return render(1)}
+  for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b);entPone({goal:ENT_META,lvl:ENT_LVL,eq:ENT_LUG}[k][v][2]);const i=ENT.i;clearTimeout(ENT.tm);ENT.tm=setTimeout(()=>{if(ENT.i===i)entVa(i+1)},reduce?150:900)});
+/* Permiso de salud: quien se lo saltó en la entrada lo da recién cuando va a escribir un dato de salud (peso, estatura, edad o cómo está una zona). Va en captura: antes que los demás. */
+let salFn=null;
+function salPide(fn){salFn=fn;gm(`<div class="m-h"><h3>Tu permiso para usar este dato</h3><button class="ghost" data-close>Cerrar</button></div><p>YUNQUE usa tu edad, tu peso, tu estatura y cómo se siente tu cuerpo solo para armar tu plan. Son datos de salud y quedan guardados en este teléfono.</p><button type="button" class="go big" data-salok>Autorizo</button><button type="button" class="ghost big" data-close>Ahora no</button>`)}
+const salFalta=()=>!!st.p&&!st.consent;
+document.addEventListener('submit',e=>{const f=e.target;if(!salFalta())return;if(f.id==='nutF'||f.id==='f'&&f.bw&&f.bw.value.trim()&&vNum(f.bw.value,30,250)!==+st.p.bw){e.preventDefault();e.stopImmediatePropagation();salPide(()=>f.requestSubmit())}},true);
+document.addEventListener('click',e=>{const k=e.target.closest('[data-salok]');if(k){const fn=salFn;salFn=null;st.consent=TODAY;save();closeModals();if(fn)fn();return}
+  const b=e.target.closest('[data-bwadd],[data-keva]');if(b&&salFalta()){e.preventDefault();e.stopImmediatePropagation();salPide(()=>b.click())}},true);
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.entin;if(k)ENT.d[k]=e.target.value;if(e.target.id==='entOk')ENT.d.ok=e.target.checked});
 
 /* ===== EVENTOS YUNQUE 3 ===== */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cr],[data-crmake],[data-crsave],[data-crgo],[data-crdel],[data-pg],[data-skw],[data-ktool],[data-ntab],[data-nday],[data-mswap],[data-eat],[data-fdel],[data-scan],[data-fpick],[data-foodadd],[data-foodback],[data-bcgo],[data-codeadd],[data-aiadd],[data-aidel],[data-aifac],[data-rec],[data-rf],[data-shopreset]');if(!b)return;const d=b.dataset;
@@ -25801,9 +25963,9 @@ function render(keep){
   if(view!=='plan'||!selK)selHoy();
   const y=window.scrollY,first=!st.p;
   document.body.classList.toggle('first',first||!st.reg);
-  const area=st.reg&&st.p?vArea():(MOD.oculta(),null);
-  app.innerHTML=area!==null?area:!st.reg?vReg():first?vSet(true):view==='hoy'?vHoy():view==='plan'?(focusI>=0?vFocus():vPlan()):view==='turnos'?vTurnos():view==='kine'?vKine():view==='anat'?vAnat():view==='prog'?vProg():view==='skills'?vSkills():view==='nutdat'?vNutDatos():view==='crear'?(isPro()?vCrear():lock('Crear rutina para mí')):view==='coachia'?(isPro()?vCoachIA():lock('Personal Trainer IA')):view==='legal'?vLegal():view==='pro'?vPro():view==='gimnasios'?vGimnasios():view==='tec'?vTec():view==='func'?vFunc():view==='reloj'?vReloj():view==='maq'?vMaq():view==='equipo'?vEquipo():view==='admin'?vAdmin():view==='guia'?vGuiaViva():view==='cuerpo'?vCuerpo():vSet(false);
-  document.body.dataset.mode=st.p?st.p.mode:'';document.getElementById('coachTab').hidden=true;/* lo del profesional va en «Tu gimnasio» o en Kine > Mi pauta */BUR.mostrar(iaBurbuja()&&areaDe(view)==='gym'&&view!=='gimnasios'&&view!=='pro');dibujaAreas();pintaNav();medirAreas();
+  const ent=entActiva();document.body.classList.toggle('entrada',ent);const area=!ent&&st.reg&&st.p?vArea():(MOD.oculta(),null);
+  app.innerHTML=ent?vEntrada():area!==null?area:!st.reg?vReg():first?vSet(true):view==='hoy'?vHoy():view==='plan'?(focusI>=0?vFocus():vPlan()):view==='turnos'?vTurnos():view==='kine'?vKine():view==='anat'?vAnat():view==='prog'?vProg():view==='skills'?vSkills():view==='nutdat'?vNutDatos():view==='crear'?(isPro()?vCrear():lock('Crear rutina para mí')):view==='coachia'?(isPro()?vCoachIA():lock('Personal Trainer IA')):view==='legal'?vLegal():view==='pro'?vPro():view==='gimnasios'?vGimnasios():view==='tec'?vTec():view==='func'?vFunc():view==='reloj'?vReloj():view==='maq'?vMaq():view==='equipo'?vEquipo():view==='admin'?vAdmin():view==='guia'?vGuiaViva():view==='cuerpo'?vCuerpo():vSet(false);
+  document.body.dataset.mode=st.p?st.p.mode:'';document.getElementById('coachTab').hidden=true;/* lo del profesional va en «Tu gimnasio» o en Kine > Mi pauta */BUR.mostrar(!ent&&iaBurbuja()&&areaDe(view)==='gym'&&view!=='gimnasios'&&view!=='pro');dibujaAreas();pintaNav();medirAreas();
   if(st.p){const M=MODES[st.p.mode]||MODES.hyp;{const ac=MARCA&&MARCA.colores&&MARCA.colores.acento?MARCA.colores.acento:M.col;document.documentElement.style.setProperty('--acc',ac);const h=/^#[0-9a-f]{6}$/i.test(ac)?ac:'',L=h?(.299*parseInt(h.slice(1,3),16)+.587*parseInt(h.slice(3,5),16)+.114*parseInt(h.slice(5,7),16))/255:0;document.documentElement.style.setProperty('--on-acc',L>.62?'#101114':'#fff')}}document.getElementById('modeBtn').hidden=true;/* sin modos: YUNQUE es solo gimnasio */
   const pl=document.getElementById('proPill'),enNK=areaDe(view)!=='gym'&&!proPagado(),nk=enNK&&st.nk.d0;const tl=nk?nkLeft():trialLeft();pl.textContent=proPagado()?'PRO':enNK&&!nk?'7 días gratis':tl?(nk?`Gratis ${tl}d`:`PRO ${tl}d`):'Hazte PRO';pl.classList.toggle('off',!isPro());pl.style.display=enGym()?'none':'';
   vis.clear();io.disconnect();for(const s of app.querySelectorAll('svg[data-ex]')){s.innerHTML=drawEx(s.dataset.ex,.5,s.dataset.glow==='1');io.observe(s)}
@@ -25823,6 +25985,7 @@ window.yqAtras=()=>{const $=s=>{for(const e of document.querySelectorAll(s))if(e
   if(GU.g){GU.i?gIr(GU.i-1,-1):guiaCierra();return 'si'}
   if(toca('#guiOf [data-guiano]'))return 'si';
   if($('.modal-bg')){closeModals();return 'si'}
+  if(entActiva()){if(ENT.i>=6){entSale(0);return 'si'}if(ENT.i>(st.reg?1:0)){entVa(ENT.i-1);return 'si'}return 'no'}
   if(!st.reg)return 'no';
   if(!st.p){if(!ALTA.i||!$('#altaN'))return 'no';altaVa(ALTA.i-1);return 'si'}
   const f=MOD.cual&&MOD.f[MOD.cual];if(f)try{const D=f.contentDocument,d=D.querySelector('dialog[open]'),m=D.querySelector('.md.on [data-cerrar]');if(d){d.close();return 'si'}if(m){m.click();return 'si'}if(D.documentElement.classList.contains('burOn'))return 'web'}catch(e){}
@@ -25969,6 +26132,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e
   if(String(f.get('bw')||'').trim()&&!p.bw)return toast('Revisa tu peso: debe estar entre 30 y 250 kg');if(!st.p&&!st.consent&&f.get('consent')!=='on')return toast('Para crear tu plan acepta la política de privacidad');if(!st.p)st.consent=TODAY;
   if(p.reg==='0'&&!p.wd.length)return toast('Elige al menos un día de la semana');
   if(!st.p||st.p.eq!==p.eq||st.p.days!==p.days||st.p.reg!==p.reg||String(st.p.wd)!==String(p.wd)||st.p.lvl!==p.lvl||st.p.mode!==p.mode||st.p.sport!==p.sport||st.p.sportOn!==p.sportOn){st.swap={};st.sets={};st.bench={};st.wodRes={}}
+  if(st.p&&st.p.g0&&p.reg==='0'&&String(st.p.wd)===String(p.wd))p.g0=st.p.g0;if(p.g0&&p.lenVar){const a=p.lenD;p.lenD=a.map((_,i)=>a[(i+p.g0)%a.length])}
   const first=!st.p;st.p=p;if(first||!st.blockStart)st.blockStart=TODAY;save();sel=0;toast(first?(enGym()?'Plan listo':'Plan listo. Tienes 30 días de PRO gratis'):'Plan actualizado');go('hoy')});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(st.p&&(NAV.some(n=>n[0]===h)||['kine','nutri',...VISTAS_AREA,'set','skills','anat','crear','coachia','legal','pro','gimnasios','guia','maq','equipo','tec','reloj','func','cuerpo'].includes(h))&&h!==view){view=h;focusI=-1;render()}});
 {const h=location.hash.slice(1);if(NAV.some(n=>n[0]===h)||['kine','nutri',...VISTAS_AREA,'set','skills','anat','crear','coachia','legal','pro','gimnasios','guia','maq','equipo','tec','reloj','func','cuerpo'].includes(h))view=h}

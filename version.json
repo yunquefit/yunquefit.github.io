@@ -1,10 +1,10 @@
 {
- "web": 202612313,
+ "web": 202701011,
  "apk": {
   "code": 13,
   "name": "1.10",
   "url": "https://yunquefit.github.io/yunque.apk",
   "notas": "Conecta tu reloj. Con Samsung, Garmin, Xiaomi, Amazfit y otros que usan Health Connect, tu sueño y tu pulso llegan solos a YUNQUE (Android 14 o más nuevo). Si tienes Huawei o iPhone, sigue sirviendo la captura."
  },
- "sha": "741f599659e744d4abf5758a56894fb81dcc986ea6835476c0702c29432c6c52"
+ "sha": "9e2abf6e5c50d8331a587c912c9b7427253ad6ce7fbec2841bbb4146afaaf02f"
 }
